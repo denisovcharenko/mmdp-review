@@ -11,12 +11,46 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #140A0D; }
 iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #140A0D; }
 /* between slides the camera pans sideways (GSAP, below): the old slide travels out, the next one in, edge to edge */
-.hud { position: fixed; right: 16px; bottom: 12px; font: 500 12px/1 'Circular Std', 'Figtree', Arial, sans-serif; letter-spacing: .08em; color: rgba(255, 255, 255, .4); pointer-events: none; z-index: 2; }
+/* the control bar: ← n / 42 → and the overview button; it fades in when the mouse moves and out when it rests */
+.bar { position: fixed; right: 16px; bottom: 14px; z-index: 20; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px;
+	font: 500 12px/1 'Circular Std', 'Figtree', Arial, sans-serif; letter-spacing: .08em; color: rgba(255, 255, 255, .45);
+	transition: background .4s, box-shadow .4s; }
+.bar button { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; opacity: 0; transition: opacity .4s, background .2s; }
+.bar button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; }
+.bar button:hover { background: rgba(255, 255, 255, .14); }
+.bar .hud { padding: 0 8px; min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+.awake .bar { background: rgba(20, 10, 13, .72); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); backdrop-filter: blur(8px); color: rgba(255, 255, 255, .85); }
+.awake .bar button { opacity: 1; }
+.awake { cursor: auto; }
+
+/* the overview: every slide as a tile; scroll through them, click one to zoom into it */
+.overview { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: #140A0D; padding: 44px; box-sizing: border-box; visibility: hidden; opacity: 0; }
+.overview.open { visibility: visible; }
+.overview .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; color: #F8F6F6; font: 500 14px/1 'Circular Std', 'Figtree', Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.overview .top button { all: unset; cursor: pointer; color: rgba(255, 255, 255, .7); font: inherit; letter-spacing: inherit; padding: 10px 16px; border-radius: 999px; box-shadow: inset 0 0 0 1.25px rgba(255, 255, 255, .3); }
+.overview .top button:hover { color: #fff; box-shadow: inset 0 0 0 1.25px #fff; }
+.overview .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 24px; }
+.tile { all: unset; cursor: pointer; display: block; }
+.tile img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s; }
+.tile:hover img, .tile:focus-visible img { transform: translateY(-4px); box-shadow: 0 0 0 2px rgba(255, 255, 255, .7), 0 18px 40px rgba(0, 0, 0, .45); }
+.tile.now img { box-shadow: 0 0 0 2px #D74E62; }
+.tile .name { display: flex; gap: 12px; margin-top: 12px; color: rgba(248, 246, 246, .85); font: 400 16px/1.2 'Circular Std', 'Figtree', Arial, sans-serif; }
+.tile .name small { color: rgba(248, 246, 246, .45); font-size: 13px; letter-spacing: .08em; padding-top: 2px; }
+.zoomer { position: fixed; z-index: 40; object-fit: cover; border-radius: 6px; pointer-events: none; }
 </style>
 <script src="slides/assets/vendor/gsap/gsap.min.js"></script>
 </head>
 <body>
-<div class="hud" id="hud"></div>
+<div class="bar" id="bar">
+	<button id="all" title="All slides (G)" aria-label="All slides"><svg viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/></svg></button>
+	<button id="prev" title="Back (←)" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M14 8H3M7.5 3.5 3 8l4.5 4.5"/></svg></button>
+	<div class="hud" id="hud"></div>
+	<button id="next" title="Next (→)" aria-label="Next"><svg viewBox="0 0 16 16"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg></button>
+</div>
+<div class="overview" id="overview" aria-label="All slides">
+	<div class="top"><span>All slides</span><button id="close">Close · Esc</button></div>
+	<div class="grid" id="grid"></div>
+</div>
 <script>
 const SLIDES = [
 	'slides/01-introduction.html',
@@ -51,8 +85,9 @@ function open(i, atEnd, cut) {
 	const dir = forward ? 1 : -1;
 	// wait off-screen until it has loaded, then pan
 	if (old) gsap.set(f, cut ? {opacity: 0} : {xPercent: 100 * dir});
-	document.body.appendChild(f);
+	document.body.insertBefore(f, document.getElementById('bar'));
 	f.addEventListener('load', () => {
+		hook(f);
 		f.contentWindow.focus();
 		const go = () => f.contentWindow && f.contentWindow.postMessage({mmdp: 'go'}, '*');
 		if (!old) { go(); busy = false; return; }
@@ -73,6 +108,113 @@ function open(i, atEnd, cut) {
 	count();
 }
 
+// names for the overview, in the same order as SLIDES
+const NAMES = ['Introduction', 'Two young people', 'And then?', 'Behind every song', 'So they leave', 'A name that travels',
+	'The talent is here', 'The programme', 'Back to our songwriter', 'Proven elsewhere', 'Who is behind it', 'Monaco’s values'];
+const thumb = (i) => `slides/assets/thumbs/${String(i + 1).padStart(2, '0')}.jpg`;
+
+// ← → buttons: the same as the keys, sent to the slide that is playing
+const send = (m) => frame && frame.contentWindow.postMessage({mmdp: m}, '*');
+document.getElementById('prev').onclick = () => send('prev');
+document.getElementById('next').onclick = () => send('next');
+
+// the bar wakes on any mouse movement (over the slide too) and rests after a while
+let rest = 0;
+function wake() { document.body.classList.add('awake'); clearTimeout(rest); rest = setTimeout(() => document.body.classList.remove('awake'), 2600); }
+addEventListener('mousemove', wake);
+
+// where the slide's 1920×1080 picture sits in the window (the slides letterbox to fit)
+function stageRect() {
+	const k = Math.min(innerWidth / 1920, innerHeight / 1080), w = 1920 * k, h = 1080 * k;
+	return {left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h};
+}
+function zoomer(i, from) {
+	const z = new Image(); z.src = thumb(i); z.className = 'zoomer';
+	Object.assign(z.style, {left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px'});
+	document.body.appendChild(z);
+	return z;
+}
+const box = (r) => ({left: r.left, top: r.top, width: r.width, height: r.height});
+
+// the overview: the slide shrinks into its tile among all the others
+const overview = document.getElementById('overview'), grid = document.getElementById('grid');
+SLIDES.forEach((_, i) => {
+	const t = document.createElement('button');
+	t.className = 'tile';
+	t.innerHTML = `<img src="${thumb(i)}" alt="" loading="lazy"><div class="name"><small>${String(i + 1).padStart(2, '0')}</small>${NAMES[i]}</div>`;
+	t.onclick = () => enter(i);
+	grid.appendChild(t);
+});
+let showing = false;
+function showAll() {
+	if (showing) return;
+	showing = true;
+	const tiles = [...grid.children];
+	tiles.forEach((t, j) => t.classList.toggle('now', j === index));
+	overview.classList.add('open');
+	const tile = tiles[index].querySelector('img');
+	tile.scrollIntoView({block: 'center'});
+	gsap.set(tile, {opacity: 0});
+	const z = zoomer(index, stageRect());
+	gsap.timeline({onComplete: () => { gsap.set(tile, {opacity: 1}); z.remove(); }})
+		.to(overview, {opacity: 1, duration: .5, ease: 'sine.out'}, .1)
+		.to(z, {...box(tile.getBoundingClientRect()), duration: .75, ease: 'power3.inOut'}, 0);
+	grid.children[index].focus({preventScroll: true});
+}
+function hideAll() {
+	if (!showing) return;
+	enter(index, true);
+}
+// a tile grows back to the full slide, and the slide starts over (or carries on, for the one we left)
+function enter(i, same) {
+	if (!showing) return;
+	const tile = grid.children[i].querySelector('img');
+	const z = zoomer(i, box(tile.getBoundingClientRect()));
+	gsap.set(tile, {opacity: 0});
+	const done = () => { showing = false; overview.classList.remove('open'); gsap.set(tile, {opacity: 1}); };
+	gsap.timeline()
+		.to(z, {...stageRect(), borderRadius: 0, duration: .75, ease: 'power3.inOut'}, 0)
+		.to(overview, {opacity: 0, duration: .45, ease: 'sine.in'}, .2)
+		.call(() => {
+			done();
+			if (same || i === index) { gsap.to(z, {opacity: 0, duration: .4, delay: .1, onComplete: () => z.remove()}); frame && frame.contentWindow.focus(); return; }
+			jump(i, z);
+		}, null, .75);
+}
+// straight to any slide: it loads under the picture of it, then the picture lifts away
+function jump(i, cover) {
+	busy = true;
+	const old = frame;
+	const f = document.createElement('iframe');
+	f.src = SLIDES[i];
+	f.title = `Slide ${i + 1}`;
+	document.body.insertBefore(f, document.getElementById('bar'));
+	f.addEventListener('load', () => {
+		hook(f);
+		f.contentWindow.focus();
+		if (old) old.remove();
+		gsap.to(cover, {opacity: 0, duration: .45, delay: .15, onComplete: () => { cover.remove(); busy = false; }});
+		setTimeout(() => f.contentWindow && f.contentWindow.postMessage({mmdp: 'go'}, '*'), 250);
+	}, {once: true});
+	frame = f;
+	index = i;
+	count();
+}
+// G opens the overview, Esc closes it, and the mouse wakes the bar — also while a slide has the focus
+function hook(f) {
+	try {
+		f.contentWindow.addEventListener('keydown', keys, true);
+		f.contentWindow.addEventListener('mousemove', wake);
+	} catch (e) { /* opened from disk */ }
+}
+function keys(e) {
+	if (e.key === 'g' || e.key === 'G') { e.preventDefault(); e.stopPropagation(); showing ? hideAll() : showAll(); }
+	else if (e.key === 'Escape' && showing) { e.preventDefault(); hideAll(); }
+}
+addEventListener('keydown', keys, true);
+document.getElementById('all').onclick = showAll;
+document.getElementById('close').onclick = hideAll;
+
 // the slides tell us when they have no more steps
 addEventListener('message', (e) => {
 	if (!frame || e.source !== frame.contentWindow) return;
@@ -83,7 +225,7 @@ addEventListener('message', (e) => {
 // keys pressed while the player itself has focus go to the current slide
 addEventListener('keydown', (e) => {
 	const map = {ArrowRight: 'next', ArrowDown: 'next', PageDown: 'next', ' ': 'next', Enter: 'next', ArrowLeft: 'prev', ArrowUp: 'prev', PageUp: 'prev'};
-	if (map[e.key] && frame) { e.preventDefault(); frame.contentWindow.postMessage({mmdp: map[e.key]}, '*'); }
+	if (map[e.key] && frame && !showing) { e.preventDefault(); frame.contentWindow.postMessage({mmdp: map[e.key]}, '*'); }
 });
 // the counter runs over every step of the whole deck, like the client's version (e.g. 31 / 47)
 function count() {
