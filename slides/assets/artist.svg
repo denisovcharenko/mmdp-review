@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-75 0 845 845" width="900" height="900">
 <style>
-.wave{transform-box:view-box;transform-origin:590px 725px;animation:wave 6.5s ease-in-out infinite}
+.wave{transform-box:view-box;transform-origin:0px 0px;animation:wave 6.5s ease-in-out infinite}
 @keyframes wave{0%,58%,100%{transform:rotate(0)}63%{transform:rotate(-8deg)}68%{transform:rotate(5deg)}73%{transform:rotate(-8deg)}78%{transform:rotate(5deg)}84%{transform:rotate(0)}}
 .lid{opacity:0;animation:blink 5.3s steps(1) infinite}
 @keyframes blink{0%,93%{opacity:0}93.5%,96%{opacity:1}96.5%,100%{opacity:0}}
@@ -41,14 +41,14 @@
 <path d="M613.108 442.478C613.133 443.093 612.558 449.226 612.344 450C611.021 454.785 613.625 465.811 611.287 468.996C605.557 462.132 608.924 449.356 613.108 442.478Z" fill="white"/>
 <path d="M554.169 760.324C557.223 763.027 557.935 768.59 555.168 771.94L552.292 771.31C550.786 767.873 552.807 764.226 554.169 760.324Z" fill="#FAECEB"/>
 </g>
-<clipPath id="hand"><polygon points="592,380 680,380 694,640 645,735 565,748 528,690 535,600 560,480"/></clipPath>
-<mask id="nohand" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="2000"><rect x="-500" y="-500" width="2000" height="2000" fill="#fff"/><polygon points="592,380 680,380 694,640 645,735 565,748 528,690 535,600 560,480" fill="#000"/></mask></defs>
+<clipPath id="hand"><polygon points="0,0"/></clipPath>
+<mask id="nohand" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="2000"><rect x="-500" y="-500" width="2000" height="2000" fill="#fff"/><polygon points="0,0" fill="#000"/></mask></defs>
 <rect x="-500" y="-500" width="2000" height="2000" fill="#fff"/>
 <g class="body">
-<use href="#fig" mask="url(#nohand)"/>
+<use href="#fig"/>
 
 <g class="lid" style="animation-delay:0s"><ellipse cx="348" cy="268" rx="30" ry="20" fill="#fff"/><path d="M322 270 Q348 283.0 374 270" fill="none" stroke="#890E26" stroke-width="7" stroke-linecap="round"/></g><g class="lid" style="animation-delay:0s"><ellipse cx="467" cy="246" rx="28" ry="22" fill="#fff"/><path d="M443 248 Q467 262.5 491 248" fill="none" stroke="#890E26" stroke-width="7" stroke-linecap="round"/></g>
-<g class="wave"><use href="#fig" clip-path="url(#hand)"/></g>
+
 </g>
 
 </svg>
