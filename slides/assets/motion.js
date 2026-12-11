@@ -36,7 +36,7 @@
 	function pose(t) {
 		const cs = getComputedStyle(t);
 		return {opacity: +cs.opacity, transform: cs.transform === 'none' ? 'translate(0px, 0px)' : cs.transform, clipPath: clip(cs.clipPath),
-			dur: sec(cs.transitionDuration), delay: sec(cs.transitionDelay)};
+			dur: sec(cs.transitionDuration), delay: cs.getPropertyValue('--win').trim() && cs.getPropertyValue('--delay').trim() ? sec(cs.getPropertyValue('--delay')) : sec(cs.transitionDelay)};
 	}
 	function easeFor(el, appearing) {
 		if (!appearing) return 'power3.in';

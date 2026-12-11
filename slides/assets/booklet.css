@@ -45,7 +45,7 @@
 	/* Caption: small notes under a stop (Scto / Barlow Light) */
 	--caption-font: var(--font-text); --caption-weight: 300; --caption-size: 19px; --caption-leading: 1.25; --caption-tracking: 0;
 	/* Label: section lozenges and small caps headers (Scto / Barlow Bold) */
-	--label-font: var(--font-text); --label-weight: 700; --label-size: 15px; --label-leading: 1; --label-tracking: .2em;
+	--label-font: var(--font-text); --label-weight: 700; --label-size: 15px; --label-leading: 1; --label-tracking: .1em;
 	/* Running head: the three-column page line at the top (Circular Medium + Scto / Barlow Regular) */
 	--head-font: var(--font-text); --head-weight: 400; --head-size: 15px; --head-leading: .8; --head-tracking: -0.06em;
 }
@@ -193,7 +193,7 @@ b { font-weight: var(--accent-weight); }
 
 /* ───────── v3: the path that works turns green (only the career line and the programme's mark) ───────── */
 :root { --success: #2F8A55; }
-.win.on { transition: background-color .9s ease var(--win, 0s), color .9s ease var(--win, 0s), box-shadow .9s ease var(--win, 0s) !important; }
+.win.on { transition: background-color .9s ease var(--win, 0s), color .9s ease var(--win, 0s), box-shadow .9s ease var(--win, 0s) !important; }  /* only the green; motion.js times the entrance from --delay */
 .path.win.on, .node.win.on, .career.win.on { background-color: var(--success); }
 .career.win.on { box-shadow: 0 0 0 8px rgba(47, 138, 85, .18); }
 .career-label.win.on { color: var(--success); }

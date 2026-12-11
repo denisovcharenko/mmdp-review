@@ -46,7 +46,8 @@
 			const v = {x: tx, y: ty, rad: farC * 1.15, soft: 520};
 			bloom.style.opacity = 0;
 			const mask = () => { const m = `radial-gradient(circle at ${v.x}px ${v.y}px, transparent ${v.rad}px, #000 ${v.rad + v.soft}px)`; bloom.style.webkitMaskImage = m; bloom.style.maskImage = m; };
-			bloom.style.clipPath = 'none'; mask();
+			bloom.style.clipPath = 'none';
+			mover.style.zIndex = 95;   // she stays in front; the whole page behind her simply fades to black
 			const cur = getComputedStyle(mover).transform;
 			const tl2 = gsap.timeline({onComplete: done});
 			const r0 = (mover.offsetWidth || o.w || 150) / 2;
@@ -54,9 +55,7 @@
 			// 1 · she walks to the centre while the rest of the slide steps back
 			tl2.to(rest, {opacity: 0, duration: 1.2, ease: 'sine.inOut'}, 0)
 				.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x + m0.e, y: ty - o.y + m0.f, scale: ts, duration: 1.8, ease: 'power2.inOut'}, .2)
-			// 2 · then the dark slowly fades in around her
 			// 2 · then everything around her simply fades into the dark (no spotlight)
-				.set(v, {rad: r0 * ts, soft: 2, onComplete: mask}, 1.9)
 				.fromTo(bloom, {opacity: 0}, {opacity: 1, duration: 2.4, ease: 'sine.inOut', immediateRender: false}, 1.9)
 				.to(slide.querySelector('.meta'), {opacity: 0, duration: 1}, 2.6)
 				.to({}, {duration: .3});
