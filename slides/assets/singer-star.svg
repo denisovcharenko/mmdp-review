@@ -1,5 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1160" viewBox="40 58 1160 1160" role="img" aria-labelledby="badge-title">
   <title id="badge-title">Persona stage guitarist with gold sparkles</title>
+    <style>
+    /* idle life once the transformation is over: she grooves with the guitar, the sparkles twinkle */
+    #guitarist { transform-box: view-box; transform-origin: 620px 1230px; animation: groove 1.6s ease-in-out infinite alternate; }
+    @keyframes groove { from { transform: rotate(-1.6deg) translateY(0); } to { transform: rotate(1.6deg) translateY(-10px); } }
+    #gold-sparkles path { transform-box: fill-box; transform-origin: center; animation: twinkle 2.2s ease-in-out infinite; }
+    #sparkle-2 { animation-delay: -.55s !important; } #sparkle-3 { animation-delay: -1.1s !important; } #sparkle-4 { animation-delay: -1.65s !important; }
+    @keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(.45) rotate(45deg); opacity: .55; } }
+    @media (prefers-reduced-motion: reduce) { #guitarist, #gold-sparkles path { animation: none; } }
+  </style>
   <defs>
     <clipPath id="badge-clip"><ellipse cx="620" cy="638.5" rx="574" ry="584"/></clipPath>
     <linearGradient id="hair-gradient-1" gradientUnits="userSpaceOnUse" x1="402" y1="343" x2="676" y2="187">
