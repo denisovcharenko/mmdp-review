@@ -461,7 +461,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	const F = {x: 960, y: 500};          // our songwriter: where her emblem stood
 	const S0 = 23.5;                      // the first frame: her glyph is as big as her emblem
 	const PATH = [[300, 760], [700, 330], [1520, 330], [960, 500]];   // searches the crowd, ends on her
-	const R = 118;                        // lens radius
+	const R = 150;                        // lens radius
 
 	let seed = 7;
 	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -586,7 +586,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		octx.clearRect(0, 0, R * 2, R * 2);
 		octx.fillStyle = '#0D0407';
 		octx.fillRect(0, 0, R * 2, R * 2);
-		field(octx, st, 1, 2.8, L.x, L.y, R - L.x, R - L.y, true);
+		field(octx, st, 1, 3.8, L.x, L.y, R - L.x, R - L.y, true);
 		ctx.save();
 		ctx.globalAlpha = st.lensO;
 		const RINGS = 26;
