@@ -112,9 +112,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .draw { --ease-fx: var(--ease-in-out); }
 .draw[data-step]:not(.on) { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); }
 .draw.on { clip-path: inset(0 0 0 0); }
-/* the path segments clip in px (a % clip tweens against the wrong width, so the line started late and stalled) */
-.path.thick.draw[data-step]:not(.on) { clip-path: inset(0px var(--w) 0px 0px); }
-.path.thick.draw.on { clip-path: inset(0px 0px 0px 0px); }
+/* the path segments are drawn by one clock in the script below, together with the token: a composited scaleX, no clip */
+.path.seg { transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
 .linear { --ease-fx: linear; }
 /* lines of a heading slide up from behind their own baseline */
 .line { overflow: hidden; padding: 0 .15em .16em 0; margin-bottom: -.16em; }
@@ -200,7 +199,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	100% { opacity: 1; transform: none; }
 }
 /* she is a rock star now: the transformation plays as the slide opens, then the star drawing stays; at "Not there in Monaco yet" she is back to the confused songwriter */
-.emblem .portrait .rise, .emblem .portrait .star { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease-in-out); }
+.emblem .portrait .rise, .emblem .portrait .star { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease-in-out); will-change: opacity; }
 .emblem .portrait .rise.play { opacity: 1; }
 .emblem .portrait .star.show { opacity: 1; }
 .emblem.confused .portrait .rise, .emblem.confused .portrait .star { opacity: 0 !important; transition-duration: 1s; }
@@ -215,7 +214,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .path.thick { height: 2.5px; }
 .path.dash.stone { background: repeating-linear-gradient(90deg, var(--stone) 0 8px, transparent 8px 16px); }
 /* the song travelling from songwriter to listener */
-.token { position: absolute; left: 308px; top: 578px; width: 44px; height: 44px; border-radius: 50%; background: var(--burgundy); color: var(--ivory); display: flex; align-items: center; justify-content: center; font-size: 24px; opacity: 0; }
+.token { will-change: transform, opacity; position: absolute; left: 308px; top: 578px; width: 44px; height: 44px; border-radius: 50%; background: var(--burgundy); color: var(--ivory); display: flex; align-items: center; justify-content: center; font-size: 24px; opacity: 0; }
 /* the token rides the tip of the line: the script below reads where the line has drawn to */
 @keyframes travel { from { transform: translateX(0); opacity: 1; } 99% { opacity: 1; } to { transform: translateX(1328px); opacity: 0; } }
 
@@ -281,10 +280,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<div class="pcard-dash"></div>
 
 		<!-- the path from songwriter to listener; its middle breaks at step 3 -->
-		<div class="path thick draw linear" data-step="0" style="left: 302px; top: 598.75px; width: 458px; --w: 458px; --delay: 1.46s; --dur: 3.16s"></div>
-		<div class="mid"><div class="path thick draw linear" data-step="0" style="left: 760px; top: 598.75px; width: 400px; --w: 400px; --delay: 4.62s; --dur: 2.76s"></div></div>
+		<div class="path thick seg" data-at="1.46" data-for="3.16" style="left: 302px; top: 598.75px; width: 458px"></div>
+		<div class="mid"><div class="path thick seg" data-at="4.62" data-for="2.76" style="left: 760px; top: 598.75px; width: 400px"></div></div>
 		<div class="mid-dash"><div class="path thick dash stone" style="left: 760px; top: 598.75px; width: 400px"></div></div>
-		<div class="path thick draw linear" data-step="0" style="left: 1160px; top: 598.75px; width: 498px; --w: 498px; --delay: 7.38s; --dur: 3.44s"></div>
+		<div class="path thick seg" data-at="7.38" data-for="3.44" style="left: 1160px; top: 598.75px; width: 498px"></div>
 
 		<div class="group other">
 			<div class="gnode pop" data-step="0" style="left: 540px; --delay: 2.89s; --dur: .53s"></div>
@@ -317,7 +316,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			</ul>
 		</div>
 
-		<div class="token once" data-step="0" data-out="1">♪</div>
+		<div class="token">♪</div>
 
 		<!-- the two ends of the journey -->
 		<div class="abs emblem" data-step="0" data-class="3:confused@1" style="left: 115px; top: 505px; --delay: .13s"><div class="portrait"><img src="assets/singer.svg" alt="" onload="this.closest('.emblem').classList.add('has-photo')"><video class="rise" src="assets/singer-rise.mp4" muted playsinline preload="auto"></video><img class="star" src="assets/singer-star.svg" alt=""></div><svg viewBox="0 0 200 200" width="190" height="190" style="--c: var(--burgundy); --a: var(--stone); --f: var(--ivory)" aria-label="songwriter"><circle class="bg" cx="100" cy="100" r="94"/><circle class="ring" cx="100" cy="100" r="94" pathLength="1"/><circle class="dots" cx="100" cy="100" r="84"/><g class="figure"><g class="bob"><path d="M53 205 C54 130 78 114 100 114 C122 114 146 130 147 205"/><g class="head"><path class="hair" d="M79 88 C72 62 85 50 101 50 C117 50 129 62 122 88 M79 88 C80 101 76 109 70 114 M122 88 C122 101 126 109 132 114"/><circle cx="100" cy="80" r="21"/></g><g class="guitar" transform="translate(76 154) rotate(-38)"><line x1="33" y1="0" x2="80" y2="0"/><rect x="80" y="-5" width="13" height="10" rx="2"/><path class="gbody" d="M0 -16 C8 -16 11 -10 12 -9 C14 -12 18 -12 22 -12 C29 -12 34 -7 34 0 C34 7 29 12 22 12 C18 12 14 12 12 9 C11 10 8 16 0 16 C-9 16 -16 9 -16 0 C-16 -9 -9 -16 0 -16 Z"/><circle cx="9" cy="0" r="4"/></g><g class="notes"><g transform="translate(150 110) scale(0.80)"><g class="note n1"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g><g transform="translate(154 110) scale(0.92)"><g class="note n2"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g><g transform="translate(158 110) scale(1.04)"><g class="note n3"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g></g></g></g><g class="qs"><g transform="rotate(-14 52 60)"><text class="q q1" x="52" y="60" font-size="36">?</text></g><g transform="rotate(0 150 52)"><text class="q q2" x="150" y="52" font-size="48">?</text></g><g transform="rotate(14 162 112)"><text class="q q3" x="162" y="112" font-size="36">?</text></g></g></svg></div>
@@ -475,6 +474,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	const rise = document.querySelector('.emblem .rise'), star = document.querySelector('.emblem .star');
 	let timer;
 	rise.addEventListener('ended', () => { star.classList.add('show'); setTimeout(() => rise.classList.remove('play'), 500); });
+	const starEl = document.querySelector('.emblem .star'); if (starEl && starEl.decode) starEl.decode().catch(() => {});
 	document.addEventListener('slidestep', (e) => {
 		const {step, jump} = e.detail;
 		if (jump || step > 0) { clearTimeout(timer); rise.pause(); rise.classList.remove('play'); star.classList.add('show'); return; }
@@ -484,32 +484,31 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 })();
 </script>
 <script>
-/* the song rides the tip of the line as it draws, all the way into the phone */
+/* the line draws from songwriter to phone and the song rides its tip: one clock moves both, so they never drift apart */
 (() => {
 	const token = document.querySelector('.token');
-	const paths = [...document.querySelectorAll('.path.thick.draw')];
+	const segs = [...document.querySelectorAll('.path.seg')].map((el) => ({el, at: +el.dataset.at, dur: +el.dataset.for, x: el.offsetLeft, w: el.offsetWidth}));
 	const X0 = 330, END = 1658;            // the token's centre at rest; the phone's edge
-	let raf = 0;
-	const tip = () => {
+	let raf = 0, t0 = 0;
+	const draw = (t) => {
 		let x = 0;
-		for (const p of paths) {
-			const m = /inset\(\S+ ([\d.]+)(px|%)/.exec(getComputedStyle(p).clipPath);
-			const cut = !m ? 0 : m[2] === '%' ? parseFloat(m[1]) / 100 : parseFloat(m[1]) / p.offsetWidth;
-			const shown = Math.max(0, Math.min(1, 1 - cut));
-			if (shown > 0.001) x = Math.max(x, p.offsetLeft + p.offsetWidth * shown);
+		for (const s of segs) {
+			const f = Math.max(0, Math.min(1, (t - s.at) / s.dur));
+			s.el.style.transform = `scaleX(${f})`;
+			if (f > 0) x = s.x + s.w * f;
 		}
 		return x;
 	};
-	const run = () => {
-		const x = tip();
-		token.style.transform = `translateX(${Math.max(0, x - X0)}px)`;
+	const run = (now) => {
+		const x = draw((now - t0) / 1000);
+		token.style.transform = `translate3d(${Math.max(0, x - X0)}px,0,0)`;
 		token.style.opacity = x < X0 - 10 || x >= END - 2 ? 0 : 1;
 		if (x < END - 2) raf = requestAnimationFrame(run);
 	};
 	document.addEventListener('slidestep', (e) => {
 		cancelAnimationFrame(raf);
-		if (e.detail.step === 0 && !e.detail.jump) raf = requestAnimationFrame(run);
-		else token.style.opacity = 0;
+		if (e.detail.step === 0 && !e.detail.jump) { t0 = performance.now(); draw(0); raf = requestAnimationFrame(run); }
+		else { draw(1e9); token.style.opacity = 0; }
 	});
 })();
 </script>

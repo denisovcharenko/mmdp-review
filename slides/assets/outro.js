@@ -3,7 +3,9 @@
    slide in on that same ground. Set it on the slide section:
      data-exit-to="light | dark | black"      the next slide's ground
      data-exit-from="#selector" or "x,y"      where it grows from (slide pixels); default the centre
+                                              @lens: the lens; @hero: her white disc inside the lens
      data-exit-shape="circle | card"          card: the element itself opens up to full screen
+     data-exit-tint="var(--burgundy)"          card: fill in this colour first, then melt into the ground
 */
 (() => {
 	const slide = document.querySelector('.slide[data-exit-to]');
@@ -13,6 +15,7 @@
 
 	function origin() {
 		const from = slide.dataset.exitFrom || '960,540';
+		if (from === '@hero' && window.heroNow) { const L = window.heroNow; return {x: L.x, y: L.y, w: 0, h: 0, r: L.r, el: null, hero: true}; }
 		if (from === '@lens' && window.lensNow) { const L = window.lensNow; return {x: L.x, y: L.y, w: 0, h: 0, r: L.r, el: null}; }
 		if (/^\d/.test(from)) { const [x, y] = from.split(',').map(Number); return {x, y, w: 0, h: 0, el: null}; }
 		const el = slide.querySelector(from);
@@ -24,7 +27,8 @@
 	// an element's four corner radii, in slide pixels, for a clip that starts in its exact shape
 	function corners(el) {
 		const cs = getComputedStyle(el), k = slide.getBoundingClientRect().width / W, h = el.getBoundingClientRect().height / k;
-		const px = (v) => { const n = parseFloat(v) || 0; return /%/.test(v) ? n / 100 * h : n; };
+		const w = el.getBoundingClientRect().width / k, cap = Math.min(w, h) / 2;   // a pill's 999px is really half its height
+		const px = (v) => { const n = parseFloat(v) || 0; return Math.min(cap, /%/.test(v) ? n / 100 * h : n); };
 		return {c1: px(cs.borderTopLeftRadius), c2: px(cs.borderTopRightRadius), c3: px(cs.borderBottomRightRadius), c4: px(cs.borderBottomLeftRadius)};
 	}
 
@@ -32,7 +36,11 @@
 		const o = origin();
 		const card = slide.dataset.exitShape === 'card' && o.el;
 		const bloom = document.createElement('div');
-		bloom.style.cssText = `position:absolute;inset:0;z-index:90;pointer-events:none;background:${GROUND[slide.dataset.exitTo] || GROUND.light}`;
+		const ground = GROUND[slide.dataset.exitTo] || GROUND.light, tint = slide.dataset.exitTint;
+		bloom.style.cssText = `position:absolute;inset:0;z-index:90;pointer-events:none;background:${tint || ground}`;
+		// a tint: the shape first turns that colour, opens out in it, and only then melts into the next slide's ground
+		const melt = tint ? document.createElement('div') : null;
+		if (melt) { melt.style.cssText = `position:absolute;inset:0;opacity:0;background:${ground}`; bloom.appendChild(melt); }
 		const rest = [...slide.children].filter((c) => !(o.el && c.contains(o.el)) && !c.classList.contains('meta'));
 		const p = card
 			? {t: o.y - o.h / 2, l: o.x - o.w / 2, b: H - (o.y + o.h / 2), r: W - (o.x + o.w / 2), ...corners(o.el)}
@@ -76,9 +84,13 @@
 			// the colour first fills the card in its own shape (its arch included), then morphs out to the full screen
 			tl.set(bloom, {opacity: 0}, 0)
 				.to(bloom, {opacity: 1, duration: .45, ease: 'sine.inOut'}, .2)
-				.to(p, {t: 0, l: 0, b: 0, r: 0, c1: 0, c2: 0, c3: 0, c4: 0, duration: 1.2, ease: 'power3.inOut', onUpdate: paint}, .7);
+				.to(p, {t: 0, l: 0, b: 0, r: 0, c1: 0, c2: 0, c3: 0, c4: 0, duration: 1.2, ease: 'power3.inOut', onUpdate: paint}, .7)
+			if (melt) tl.to(melt, {opacity: 1, duration: .8, ease: 'sine.inOut'}, 1.75);
 		} else {
-			tl.to(p, keep ? {rad: far, duration: 1.7, ease: 'power2.inOut', onUpdate: paint} : {rad: far, duration: 1.35, ease: 'power3.inOut', onUpdate: paint}, keep ? 0 : .3);
+			// out of her white disc: the white settles on her first, then opens out gently over the whole slide
+			if (o.hero) tl.set(bloom, {opacity: 0}, 0).to(bloom, {opacity: 1, duration: .5, ease: 'sine.inOut'}, 0)
+				.to(p, {rad: far, duration: 2, ease: 'power2.in', onUpdate: paint}, .45);
+			else tl.to(p, keep ? {rad: far, duration: 1.7, ease: 'power2.inOut', onUpdate: paint} : {rad: far, duration: 1.35, ease: 'power3.inOut', onUpdate: paint}, keep ? 0 : .3);
 		}
 		tl.to(slide.querySelector('.meta'), {opacity: 0, duration: .5}, .8);
 	});
