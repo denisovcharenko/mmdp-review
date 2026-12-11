@@ -1,0 +1,486 @@
+{
+ "mode": "fitH",
+ "cols": 7,
+ "rows": 3,
+ "align": 50,
+ "alignX": 50,
+ "radius": 100,
+ "bleed": 3,
+ "bg": "#871735",
+ "gray": 0,
+ "contrast": 100,
+ "bright": 100,
+ "tint": "#871735",
+ "tintOp": 0,
+ "blend": "multiply",
+ "gen": {
+  "seed": 1,
+  "photoPct": 100,
+  "big": 0,
+  "bigSize": 2,
+  "wSquare": 10,
+  "wQuarter": 0,
+  "wArch": 0,
+  "wLeaf": 0,
+  "wCircle": 0,
+  "photoSquare": 100,
+  "colors": [
+   "burgundy",
+   "deep",
+   "rose",
+   "coral"
+  ],
+  "unique": true
+ },
+ "ov": {
+  "on": false,
+  "play": true,
+  "speed": 500,
+  "size": 90,
+  "zoneMode": "corners",
+  "zone": 5,
+  "falloff": 2.9,
+  "cTL": true,
+  "cTR": true,
+  "cBL": true,
+  "cBR": true,
+  "depth": 2,
+  "eT": true,
+  "eB": true,
+  "eL": true,
+  "eR": true,
+  "max": 36,
+  "spawn": 5,
+  "life": 33,
+  "lifeVar": 37,
+  "wSquare": 4,
+  "wQuarter": 6,
+  "ground": true,
+  "groundColor": "burgundy",
+  "colors": [
+   "burgundy",
+   "deep",
+   "rose",
+   "coral"
+  ],
+  "opacity": 100,
+  "blend": "normal",
+  "anim": "pop",
+  "seed": 1
+ },
+ "rot": {
+  "on": true,
+  "every": 2200,
+  "count": 1,
+  "fade": 900,
+  "wSwap": 5,
+  "wMove": 3,
+  "blink": true,
+  "blinkEvery": 450,
+  "blinkCount": 2,
+  "blinkOff": 35,
+  "blinkQuarter": 60
+ },
+ "photosOff": [],
+ "tiles": [
+  {
+   "id": "tunioz7n",
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "coral",
+   "photo": "exodity-brothers",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "t6j5ivd7",
+   "x": 1,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "c": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "fill": "deep",
+   "color": "deep",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tzslhzxv",
+   "x": 2,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "burgundy",
+   "photo": "aliette",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tfkrr13k",
+   "x": 0,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "rose",
+   "photo": "cha-dav",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "t5bd3ohq",
+   "x": 1,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "rose",
+   "photo": "lie-lou-1x1",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "trq3kn55",
+   "x": 2,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "coral",
+   "photo": "alex-lowen",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "t6z0b9s0",
+   "x": 0,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "fill": "rose",
+   "color": "rose",
+   "photo": "bella-alexandras-2",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tsf9862q",
+   "x": 1,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "coral",
+   "photo": "tay-red",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "t81v2wby",
+   "x": 2,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "fill": "coral",
+   "color": "coral",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "typnc74b",
+   "x": 3,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "coral",
+   "photo": "matisse-jones",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "t12qisgu",
+   "x": 3,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "coral",
+   "photo": "bella-alexandras-1",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tblud5f0",
+   "x": 3,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "deep",
+   "photo": "exodity-brothers",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tlecpuu1",
+   "x": 4,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "fill": "rose",
+   "color": "rose",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tc4rsxeo",
+   "x": 4,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "fill": "deep",
+   "color": "deep",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tr97l83m",
+   "x": 4,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "rose",
+   "photo": "hf-20261203-183614-85175cf9-819e-4689-9d",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tz837u66",
+   "x": 5,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "fill": "coral",
+   "color": "coral",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "teir4zs7",
+   "x": 5,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "c": [
+    1,
+    0,
+    0,
+    0
+   ],
+   "fill": "coral",
+   "color": "coral",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "t3px4lro",
+   "x": 5,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "fill": "photo",
+   "color": "rose",
+   "photo": "olivia-dorato",
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "t1g3nd8m",
+   "x": 6,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "fill": "rose",
+   "color": "rose",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tdk4ebe5",
+   "x": 6,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "fill": "rose",
+   "color": "rose",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  },
+  {
+   "id": "tah807vr",
+   "x": 6,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "c": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "fill": "coral",
+   "color": "coral",
+   "photo": null,
+   "zoom": 1,
+   "px": 0.5,
+   "py": 0.5
+  }
+ ]
+}

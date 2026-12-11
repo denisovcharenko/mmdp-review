@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6b. The talent is here · Monaco Music Development Programme</title>
+<style>
+/* ───────── The talent is here ─────────
+   A full-bleed wall of Monaco's artists. Portraits change with a plain cross-fade; the brand cells
+   (squares and quarter discs in the booklet palette) simply blink, like the reference video.
+   The layout comes from the collage editor (collage/editor.html → "Копіювати налаштування"):
+   paste a new set of settings over CONFIG below to change it. Photos live in assets/artists/. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #140A0D; }
+.stage {
+	position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; overflow: hidden;
+	transform: translate(-50%, -50%) scale(var(--fit, .5));
+}
+.cell { position: absolute; overflow: hidden; }
+.cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ghost { z-index: 5; pointer-events: none; }
+/* the wall comes in cell by cell when the slide opens */
+.stage.wait .cell { opacity: 0; }
+.cell.in { animation: cellIn .7s ease-out both; }
+@keyframes cellIn { from { opacity: 0; } }
+.hud { position: fixed; right: 16px; bottom: 12px; font: 500 12px/1 Arial, sans-serif; letter-spacing: .08em; color: rgba(255, 255, 255, .4); }
+</style>
+</head>
+<body>
+<div class="stage wait" id="stage"></div>
+
+<script>
+/* ───────── Settings from the collage editor ───────── */
+const CONFIG = {"cols":7,"rows":3,"alignX":50,"radius":100,"bleed":3,"bg":"#871735","gen":{"colors":["burgundy","deep","rose","coral"]},"rot":{"on":true,"every":2200,"count":1,"fade":900,"wSwap":5,"wMove":3,"blink":true,"blinkEvery":450,"blinkCount":2,"blinkOff":35,"blinkQuarter":60},"tiles":[{"x":0,"y":0,"c":[0,0,0,0],"fill":"rose","photo":null},{"x":1,"y":0,"c":[0,0,0,0],"fill":"photo","photo":"cha-dav"},{"x":2,"y":0,"c":[0,0,0,0],"fill":"burgundy","photo":null},{"x":3,"y":0,"c":[0,0,0,0],"fill":"photo","photo":"lie-lou"},{"x":4,"y":0,"c":[0,0,0,0],"fill":"photo","photo":"alex-lowen"},{"x":5,"y":0,"c":[0,0,0,0],"fill":"photo","photo":"hf-20261203-183614-85175cf9-819e-4689-9d"},{"x":6,"y":0,"c":[0,0,0,0],"fill":"rose","photo":null},{"x":0,"y":1,"c":[0,0,0,0],"fill":"burgundy","photo":null},{"x":1,"y":1,"c":[0,0,0,0],"fill":"photo","photo":"aliette"},{"x":2,"y":1,"c":[0,0,0,0],"fill":"photo","photo":"tay-red"},{"x":3,"y":1,"c":[0,0,0,0],"fill":"photo","photo":"exodity-brothers"},{"x":4,"y":1,"c":[0,0,0,0],"fill":"photo","photo":"bella-alexandras-2"},{"x":5,"y":1,"c":[0,0,0,1],"fill":"coral","photo":null},{"x":6,"y":1,"c":[0,0,0,0],"fill":"burgundy","photo":null},{"x":0,"y":2,"c":[0,0,0,0],"fill":"burgundy","photo":null},{"x":1,"y":2,"c":[0,0,0,1],"fill":"coral","photo":null},{"x":2,"y":2,"c":[0,1,0,0],"fill":"rose","photo":null},{"x":3,"y":2,"c":[0,0,0,0],"fill":"photo","photo":"olivia-dorato"},{"x":4,"y":2,"c":[0,0,0,0],"fill":"photo","photo":"matisse-jones"},{"x":5,"y":2,"c":[0,0,0,0],"fill":"burgundy","photo":null},{"x":6,"y":2,"c":[0,0,0,1],"fill":"deep","photo":null}]};
+
+(() => {
+	const W = 1920, H = 1080, C = CONFIG, R = C.rot;
+	const stage = document.getElementById('stage');
+	const PALETTE = { burgundy: '#871735', deep: '#6B112A', rose: '#C2214C', coral: '#EA4D4D', mist: '#F4F4F4', white: '#FFFFFF' };
+	const PHOTOS = ['alex-lowen', 'aliette', 'bella-alexandras-1', 'bella-alexandras-2', 'cha-dav', 'cha-dav-1x1', 'exodity-brothers',
+		'hf-20261203-183614-85175cf9-819e-4689-9d', 'lie-lou', 'lie-lou-1x1', 'lie-lou-2', 'matisse-jones', 'olivia-dorato', 'tay-red'];
+	const src = (p) => 'assets/artists/' + p + '.jpg';
+	// several files can show one artist (lie-lou, lie-lou-2…): the wall never shows the same artist twice
+	const artistOf = (p) => (p ? p.replace(/-(1x1|\d)$/, '') : null);
+	const colorOf = (c) => PALETTE[c] || c;
+	const brand = C.gen.colors.filter((k) => colorOf(k).toLowerCase() !== C.bg.toLowerCase());
+	const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+	/* geometry: square cells sized to the height, the row of columns centred (cells past the edge are cropped) */
+	const size = H / C.rows, ox = (W - C.cols * size) * C.alignX / 100;
+	stage.style.background = C.bg;
+	const box = (t) => ({ L: ox + t.x * size, T: t.y * size });
+	const visible = (t) => { const { L } = box(t); return Math.max(0, Math.min(W, L + size) - Math.max(0, L)) / size >= .5; };
+	const tiles = C.tiles.map((t) => Object.assign({}, t));
+	const isPhoto = (t) => t.fill === 'photo' && !!t.photo;
+
+	function draw(t, el = t.el) {
+		const { L, T } = box(t), b = C.bleed, r = size * C.radius / 100;
+		Object.assign(el.style, { left: L + 'px', top: T + 'px', width: size + b + 'px', height: size + b + 'px' });
+		el.style.borderRadius = t.c.map((v) => (v ? r + 'px' : '0')).join(' ');
+		if (isPhoto(t)) {
+			el.style.background = C.bg;
+			if (!el.firstChild) el.appendChild(new Image());
+			if (el.firstChild.dataset.p !== t.photo) { el.firstChild.src = src(t.photo); el.firstChild.dataset.p = t.photo; }
+		} else {
+			el.textContent = '';
+			el.style.background = colorOf(t.fill);
+		}
+	}
+	/* one photo per artist, and no portrait in a cell hidden behind the slide edge */
+	const seen = new Set();
+	tiles.forEach((t) => {
+		if (!isPhoto(t)) return;
+		if (!visible(t) || seen.has(artistOf(t.photo))) { t.fill = pick(brand); t.photo = null; return; }
+		seen.add(artistOf(t.photo));
+	});
+	tiles.forEach((t) => { t.el = document.createElement('div'); t.el.className = 'cell'; draw(t); stage.appendChild(t.el); });
+	PHOTOS.forEach((p) => { new Image().src = src(p); });
+
+	/* ───────── the living wall ───────── */
+	const busy = new Set(), incoming = new Set(), shownAt = new Map(), changedAt = new Map();
+	const onWall = (except) => new Set([...tiles.filter((t) => !except.includes(t) && isPhoto(t)).map((t) => artistOf(t.photo)), ...incoming]);
+	const nextPhoto = (except, avoid) => {
+		const taken = onWall(except);
+		return PHOTOS.filter((p) => p !== avoid && !taken.has(artistOf(p))).sort((a, b) => (shownAt.get(a) || 0) - (shownAt.get(b) || 0))[0] || null;
+	};
+	const oldest = (list) => list.slice().sort((a, b) => (changedAt.get(a) || 0) - (changedAt.get(b) || 0) || Math.random() - .5)[0];
+	const touching = (a, b) => Math.abs(a.x - b.x) <= 1 && Math.abs(a.y - b.y) <= 1;
+	const loaded = (p) => { const im = new Image(); im.src = src(p); return im.decode().catch(() => {}); };
+
+	// a plain cross-fade: a snapshot of the old look fades out over the new one
+	async function fade(t, apply, preload) {
+		busy.add(t);
+		if (preload) await loaded(preload);
+		const ghost = t.el.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('in');
+		stage.appendChild(ghost);
+		apply(); changedAt.set(t, Date.now()); draw(t);
+		await ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: R.fade, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+		ghost.remove(); busy.delete(t);
+	}
+	const toPhoto = (t, p) => () => Object.assign(t, { fill: 'photo', photo: p, c: [0, 0, 0, 0] });
+
+	function portraitStep() {
+		const free = tiles.filter((t) => !busy.has(t) && visible(t));
+		let photos = free.filter(isPhoto), shapes = free.filter((t) => !isPhoto(t));
+		for (const b of shapes.slice()) {   // artists first: an artist off the wall takes the next free cell
+			const p = nextPhoto([b]); if (!p) break;
+			incoming.add(artistOf(p)); shapes = shapes.filter((o) => o !== b);
+			fade(b, () => { incoming.delete(artistOf(p)); toPhoto(b, p)(); }, p);
+		}
+		const tot = R.wSwap + R.wMove;
+		for (let i = 0; i < R.count && tot; i++) {
+			if (Math.random() * tot < R.wSwap) {   // same cell, another photo
+				const t = oldest(photos), p = t && nextPhoto([t], t.photo);
+				if (!t || !p) continue;
+				photos = photos.filter((o) => o !== t); shownAt.set(t.photo, Date.now()); incoming.add(artistOf(p));
+				fade(t, () => { incoming.delete(artistOf(p)); toPhoto(t, p)(); }, p);
+			} else {                                // a portrait leaves its cell, then shows up in a brand cell elsewhere
+				const a = oldest(photos), b = oldest(shapes.filter((s) => !a || !touching(s, a))) || oldest(shapes);
+				if (!a || !b) continue;
+				photos = photos.filter((o) => o !== a); shapes = shapes.filter((o) => o !== b);
+				const p = a.photo, look = { fill: b.fill, c: b.c.slice() };
+				busy.add(b); incoming.add(artistOf(p));
+				fade(a, () => Object.assign(a, look, { photo: null }))
+					.then(() => { busy.delete(b); incoming.delete(artistOf(p)); return fade(b, toPhoto(b, p), p); });
+			}
+		}
+	}
+	// brand cells blink: an instant cut to another colour or corner, or off to the bare ground
+	function blinkStep() {
+		const shapes = tiles.filter((t) => !isPhoto(t) && !busy.has(t)).sort(() => Math.random() - .5);
+		for (const t of shapes.slice(0, R.blinkCount)) {
+			if (Math.random() * 100 < R.blinkOff) { t.fill = 'burgundy'; t.c = [0, 0, 0, 0]; }
+			else {
+				const others = brand.filter((k) => k !== t.fill);
+				t.fill = pick(others.length ? others : brand);
+				t.c = Math.random() * 100 < R.blinkQuarter ? [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]][Math.floor(Math.random() * 4)] : [0, 0, 0, 0];
+			}
+			draw(t);
+		}
+	}
+	let timers = [];
+	function play(jump) {
+		if (timers.length) return;
+		stage.classList.remove('wait');
+		if (!jump) {   // the wall comes in, left to right, a little out of order
+			tiles.forEach((t) => { t.el.style.animationDelay = (t.x * 90 + Math.random() * 160) + 'ms'; t.el.classList.add('in'); });
+		}
+		timers = [setInterval(portraitStep, R.every)];
+		if (R.blink) timers.push(setInterval(blinkStep, R.blinkEvery));
+	}
+
+	/* ───────── one step, and the same conversation with the player as every other slide ───────── */
+	const fit = () => stage.style.setProperty('--fit', Math.min(innerWidth / W, innerHeight / H));
+	addEventListener('resize', fit); fit();
+	const embedded = window.parent !== window;
+	if (!embedded) { const hud = document.createElement('div'); hud.className = 'hud'; hud.textContent = 'STEP 1 / 1   ← →'; document.body.appendChild(hud); }
+	if (embedded) parent.postMessage({ mmdp: 'step', step: 0, last: 0 }, '*');
+	const next = () => embedded && parent.postMessage({ mmdp: 'end' }, '*');
+	const prev = () => embedded && parent.postMessage({ mmdp: 'start' }, '*');
+	addEventListener('keydown', (e) => {
+		if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+		else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+	});
+	addEventListener('click', next);
+	let wheelAt = 0;
+	addEventListener('wheel', (e) => {
+		const t = Date.now();
+		if (Math.abs(e.deltaY) < 8 || t - wheelAt < 800) return;
+		wheelAt = t; e.deltaY > 0 ? next() : prev();
+	}, { passive: true });
+	addEventListener('message', (e) => {
+		const m = e.data && e.data.mmdp;
+		if (m === 'next') next(); else if (m === 'prev') prev();
+		else if (m === 'go') play(false);
+	});
+	window.slide = { show: () => play(true), next, prev, last: 0, get step() { return 0; } };
+	// on its own, or arriving backwards (#last), start at once; inside the player, wait for its "go" (or 4 seconds)
+	if (!embedded) setTimeout(() => play(false), 300);
+	else if (location.hash === '#last') play(true);
+	else setTimeout(() => play(false), 4000);
+})();
+</script>
+</body>
+</html>

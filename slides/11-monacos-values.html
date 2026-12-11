@@ -180,6 +180,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .value .num { margin-top: 24px; font-size: 18px; color: var(--stone); font-weight: 500; letter-spacing: .06em; }
 .value .name { margin-top: 28px; font-size: 52px; line-height: 1.05; }
 .artists { position: absolute; left: var(--margin); top: 340px; width: calc(1920px - 2 * var(--margin)); display: flex; flex-wrap: wrap; column-gap: 46px; row-gap: 18px; font-size: 92px; }
+/* step 2: the full-bleed collage from the collage editor, with the heading on a burgundy band over it */
+.collage-frame { position: absolute; inset: 0; z-index: 4; --dur: 1.2s; }
+.collage-frame iframe { width: 1920px; height: 1080px; border: 0; display: block; pointer-events: none; }
+.headline .over { background: var(--burgundy); padding: 6px 22px 10px; margin-left: -22px; }
 .amb-grid { position: absolute; left: var(--margin); top: 300px; width: calc(1920px - 2 * var(--margin)); display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 34px; }
 .amb { position: relative; }
 .amb .face { width: 220px; height: 220px; border-radius: 50%; overflow: hidden; background: var(--sphere-burgundy, #8E2440); display: grid; place-items: center; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
@@ -230,52 +234,11 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	</div>
 
 	<!-- Step 2 · our artists -->
-	<div class="abs headline" style="left: var(--margin); top: 160px; font-size: 76px">
-		<div class="line" data-step="2" data-out="3" style="--delay: .8s"><span>Many of them are <b>already here.</b></span></div>
+	<div class="abs headline" style="z-index: 5; left: var(--margin); top: 160px; font-size: 76px">
+		<div class="line" data-step="2" data-out="3" style="--delay: .8s"><span class="over">Many of them are <b>already here.</b></span></div>
 	</div>
-	<!-- the ambassadors: round photos; then each gets the white » mark: ready to go further -->
-	<div class="amb-grid">
-		<div class="amb">
-			<div class="face swell" data-step="2" data-out="3" style="--delay: 1.10s"><img src="assets/photos/aliette.jpg" alt="Aliette"></div>
-			<div class="go pop" data-step="2" data-out="3" style="--delay: 3.10s; --dur: .6s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12 L20 20 L12 28 M21 12 L29 20 L21 28"/></svg></div>
-			<div class="nm" data-step="2" data-out="3" style="--delay: 1.30s">Aliette</div>
-		</div>
-		<div class="amb">
-			<div class="face swell" data-step="2" data-out="3" style="--delay: 1.26s"><img src="assets/photos/bella-star.jpg" alt="Bella Star"></div>
-			<div class="go pop" data-step="2" data-out="3" style="--delay: 3.24s; --dur: .6s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12 L20 20 L12 28 M21 12 L29 20 L21 28"/></svg></div>
-			<div class="nm" data-step="2" data-out="3" style="--delay: 1.46s">Bella Star</div>
-		</div>
-		<div class="amb">
-			<div class="face swell" data-step="2" data-out="3" style="--delay: 1.42s"><img src="assets/photos/cha-dav.jpg" alt="Cha Dav"></div>
-			<div class="go pop" data-step="2" data-out="3" style="--delay: 3.38s; --dur: .6s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12 L20 20 L12 28 M21 12 L29 20 L21 28"/></svg></div>
-			<div class="nm" data-step="2" data-out="3" style="--delay: 1.62s">Cha Dav</div>
-		</div>
-		<div class="amb">
-			<div class="face swell" data-step="2" data-out="3" style="--delay: 1.58s"><img src="assets/photos/exodity-brothers.jpg" alt="Exodity Brothers"></div>
-			<div class="go pop" data-step="2" data-out="3" style="--delay: 3.52s; --dur: .6s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12 L20 20 L12 28 M21 12 L29 20 L21 28"/></svg></div>
-			<div class="nm" data-step="2" data-out="3" style="--delay: 1.78s">Exodity Brothers</div>
-		</div>
-		<div class="amb">
-			<div class="face swell" data-step="2" data-out="3" style="--delay: 1.74s"><span>JM</span></div>
-			<div class="go pop" data-step="2" data-out="3" style="--delay: 3.66s; --dur: .6s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12 L20 20 L12 28 M21 12 L29 20 L21 28"/></svg></div>
-			<div class="nm" data-step="2" data-out="3" style="--delay: 1.94s">Jacques Merlino</div>
-		</div>
-		<div class="amb">
-			<div class="face swell" data-step="2" data-out="3" style="--delay: 1.90s"><img src="assets/photos/leelou.jpg" alt="Leelou"></div>
-			<div class="go pop" data-step="2" data-out="3" style="--delay: 3.80s; --dur: .6s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12 L20 20 L12 28 M21 12 L29 20 L21 28"/></svg></div>
-			<div class="nm" data-step="2" data-out="3" style="--delay: 2.10s">Leelou</div>
-		</div>
-		<div class="amb">
-			<div class="face swell" data-step="2" data-out="3" style="--delay: 2.06s"><img src="assets/photos/matisse-jones.jpg" alt="Matisse Jones"></div>
-			<div class="go pop" data-step="2" data-out="3" style="--delay: 3.94s; --dur: .6s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12 L20 20 L12 28 M21 12 L29 20 L21 28"/></svg></div>
-			<div class="nm" data-step="2" data-out="3" style="--delay: 2.26s">Matisse Jones</div>
-		</div>
-		<div class="amb">
-			<div class="face swell" data-step="2" data-out="3" style="--delay: 2.22s"><img src="assets/photos/olivia-dorato.jpg" alt="Olivia Dorato"></div>
-			<div class="go pop" data-step="2" data-out="3" style="--delay: 4.08s; --dur: .6s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 12 L20 20 L12 28 M21 12 L29 20 L21 28"/></svg></div>
-			<div class="nm" data-step="2" data-out="3" style="--delay: 2.42s">Olivia Dorato</div>
-		</div>
-	</div>
+	<!-- the ambassadors: the collage built in the collage editor (collage/editor.html, its "my variant" preset) -->
+	<div class="collage-frame fade" data-step="2" data-out="3"><iframe id="collage" src="../collage/editor.html" title="Monaco artists" tabindex="-1"></iframe></div>
 
 	<!-- Step 3 · the closing message -->
 	<svg class="rings fade" width="1920" height="1080" aria-hidden="true" data-step="3" style="--period: 14.4s; --o: 0.25; --delay: 1.67s">
@@ -429,5 +392,21 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 })();
 </script>
 
+<script>
+/* load the editor's saved variant and show it clean, in its presentation view */
+(() => {
+	const f = document.getElementById('collage');
+	f.addEventListener('load', () => {
+		const d = f.contentDocument; if (!d) return;
+		const st = d.createElement('style');
+		st.textContent = '#toast,.toast{display:none!important}body{background:transparent}';
+		d.head.appendChild(st);
+		d.body.classList.add('present');
+		const mine = d.getElementById('bMine'); if (mine) mine.click();
+		f.contentWindow.dispatchEvent(new Event('resize'));
+		setTimeout(() => f.contentWindow.dispatchEvent(new Event('resize')), 300);
+	});
+})();
+</script>
 </body>
 </html>

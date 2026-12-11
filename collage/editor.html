@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>MMP · Колаж — редактор</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+	--ui: #151315; --ui2: #1d1a1d; --ui3: #262226; --line: #2f2a2f;
+	--txt: #ece7e9; --dim: #918a8d; --acc: #EA4D4D;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0b0a0b; color: var(--txt);
+	font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif; overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+#app { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+#viewport { display: flex; flex-direction: column; min-width: 0; }
+#topbar { height: 44px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+	border-bottom: 1px solid var(--line); background: var(--ui); }
+#topbar .title { font-weight: 600; letter-spacing: .02em; margin-right: 10px; }
+#topbar .sp { flex: 1; }
+#topbar .hint { color: var(--dim); }
+#wrap { flex: 1; position: relative; overflow: hidden; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0;
+	overflow: hidden; box-shadow: 0 30px 90px rgba(0,0,0,.65); }
+.tile { position: absolute; overflow: hidden; isolation: isolate; cursor: pointer; }
+.tile img { position: absolute; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.tile .tint { position: absolute; inset: 0; pointer-events: none; }
+.tile.sel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+	box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 7px rgba(0,0,0,.45); }
+.tile.drop::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,.25); }
+.tile.sel.pannable { cursor: grab; }
+#gridlines { position: absolute; inset: 0; pointer-events: none; z-index: 10001; }
+#overlay { position: absolute; inset: 0; pointer-events: none; z-index: 10000; }
+#overlay div { position: absolute; }
+body.present #app { grid-template-columns: 1fr; }
+body.present #panel, body.present #topbar { display: none; }
+body.present #stage { box-shadow: none; }
+body.present .tile.sel::after { display: none; }
+body.present #gridlines { display: none; }
+
+/* panel */
+#panel { background: var(--ui); border-left: 1px solid var(--line); overflow-y: auto; overflow-x: hidden; }
+#panel::-webkit-scrollbar { width: 8px; } #panel::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+details { border-bottom: 1px solid var(--line); }
+summary { padding: 11px 14px; cursor: pointer; font-weight: 600; text-transform: uppercase; letter-spacing: .08em;
+	font-size: 10.5px; color: #d9d2d5; list-style: none; display: flex; justify-content: space-between; }
+summary::after { content: '+'; color: var(--dim); } details[open] summary::after { content: '–'; }
+.body { padding: 2px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 112px 1fr 40px; align-items: center; gap: 8px; }
+.row > span { color: var(--dim); }
+.row output { text-align: right; font-variant-numeric: tabular-nums; color: #cfc8cb; }
+.row.two { grid-template-columns: 112px 1fr; }
+input[type=range] { width: 100%; accent-color: var(--acc); }
+input[type=color] { width: 100%; height: 24px; border: 1px solid var(--line); background: var(--ui2); border-radius: 4px; padding: 1px; }
+input[type=number], input[type=text], select { width: 100%; background: var(--ui2); border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; }
+.btn { background: var(--ui3); border: 1px solid #3a343a; border-radius: 6px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: #312b31; } .btn.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
+.btn:disabled { opacity: .35; cursor: default; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btns .btn { flex: 1; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { flex: 1; background: var(--ui2); border: 0; padding: 6px 4px; cursor: pointer; }
+.seg button.on { background: var(--acc); color: #fff; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+.sw.on { border-color: #fff; }
+.sw.off { opacity: .25; }
+.shapes { display: flex; gap: 6px; }
+.shape { width: 40px; height: 40px; display: grid; place-items: center; background: var(--ui2); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.shape.on { border-color: var(--acc); background: #2a1a1f; }
+.shape i { width: 18px; height: 18px; background: currentColor; display: block; }
+.corners { display: grid; grid-template-columns: 22px 46px 22px; grid-template-rows: 22px 46px 22px; gap: 2px; }
+.corners .prev { grid-column: 2; grid-row: 2; background: var(--acc); }
+.corners button { width: 22px; height: 22px; border: 1px solid var(--line); background: var(--ui2); border-radius: 4px; cursor: pointer; padding: 0; font-size: 10px; }
+.corners button.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+.muted { color: var(--dim); }
+.lib { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.th { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; cursor: pointer; background: #222; border: 2px solid transparent; }
+.th img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.th.off img { opacity: .25; filter: grayscale(1); }
+.th.cur { border-color: #fff; }
+.th .cnt { position: absolute; right: 3px; bottom: 3px; background: rgba(0,0,0,.7); border-radius: 8px; padding: 0 5px; font-size: 10px; }
+.th .eye { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0,0,0,.65);
+	font-size: 10px; display: grid; place-items: center; }
+.vers { display: flex; flex-direction: column; gap: 8px; }
+.ver { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; background: var(--ui2); border-radius: 6px; padding: 6px; }
+.ver img { width: 96px; aspect-ratio: 16/9; border-radius: 3px; display: block; cursor: pointer; }
+.ver .n { font-weight: 600; } .ver .d { color: var(--dim); font-size: 10.5px; }
+.ver .b { display: flex; gap: 4px; margin-top: 4px; } .ver .b .btn { padding: 3px 7px; }
+.keys { color: var(--dim); line-height: 1.7; }
+.keys b { color: #d6cfd2; font-weight: 600; background: var(--ui3); border-radius: 3px; padding: 0 4px; }
+#tileEmpty { color: var(--dim); padding: 2px 0 4px; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #fff; color: #111; padding: 8px 14px;
+	border-radius: 8px; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 10; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+	<div id="viewport">
+		<div id="topbar">
+			<span class="title">Колаж · MMP</span>
+			<button class="btn" id="bUndo" title="Cmd+Z">↶</button>
+			<button class="btn" id="bRedo" title="Cmd+Shift+Z">↷</button>
+			<button class="btn" id="bGrid" title="G">Сітка</button>
+			<button class="btn" id="bPlay">▶ Анімація</button>
+			<button class="btn" id="bPresent" title="P">⛶ Показ</button>
+			<button class="btn" id="bCopy" title="Скопіювати всі налаштування як JSON">⧉ Копіювати налаштування</button>
+			<span class="sp"></span>
+			<span class="hint" id="hint">Клік — вибрати · Shift+клік — кілька · тягни фото з бібліотеки на форму</span>
+		</div>
+		<div id="wrap"><div id="stage"><div id="overlay"></div><svg id="gridlines"></svg></div></div>
+	</div>
+
+	<aside id="panel">
+		<details open>
+			<summary>Сітка</summary>
+			<div class="body">
+				<div class="row two"><span>Режим</span>
+					<div class="seg" id="segMode"><button data-v="square">Квадратні клітинки</button><button data-v="fitH">Квадрати по висоті</button><button data-v="fit">Розтягнути</button></div></div>
+				<label class="row"><span>Колонки</span><input type="range" data-k="cols" min="2" max="20" step="1"><output></output></label>
+				<label class="row" id="rowRows"><span>Рядки</span><input type="range" data-k="rows" min="1" max="12" step="1"><output></output></label>
+				<label class="row" id="rowAlignX"><span>Зсув по горизонталі</span><input type="range" data-k="alignX" min="0" max="100" step="1"><output></output></label>
+				<label class="row" id="rowAlign"><span>Зсув по вертикалі</span><input type="range" data-k="align" min="0" max="100" step="1"><output></output></label>
+				<label class="row"><span>Радіус кривих, %</span><input type="range" data-k="radius" min="0" max="100" step="1"><output></output></label>
+				<label class="row two"><span>Колір фону</span><input type="color" data-k="bg"></label>
+				<div class="swatches" id="bgSw"></div>
+				<label class="row"><span>Перекриття швів, px</span><input type="range" data-k="bleed" min="0" max="3" step="0.1"><output></output></label>
+				<div class="muted" id="gridInfo"></div>
+			</div>
+		</details>
+
+		<details open>
+			<summary>Шар бренду поверх фото</summary>
+			<div class="body">
+				<button class="btn primary" id="bPreset">★ Фото артистів + бренд поверх</button>
+				<div class="muted">Сітка 4×3 з квадратних портретів (без повторів артистів), фото по черзі змінюються фейдом, у кутах з'являються окремі частинки бренду — квадрати й чверті кіл.</div>
+				<button class="btn" id="bMine">★ Мій варіант — 7×3</button>
+				<div class="muted" style="margin-top:4px">Жива сітка — артисти головні, графіка мигає</div>
+				<label class="row two"><span>Увімкнути</span><input type="checkbox" data-k="rot.on"></label>
+				<label class="row"><span>Зміна портрета кожні, мс</span><input type="range" data-k="rot.every" min="400" max="8000" step="100"><output></output></label>
+				<label class="row"><span>Портретів за раз</span><input type="range" data-k="rot.count" min="1" max="6" step="1"><output></output></label>
+				<label class="row"><span>Кросфейд, мс</span><input type="range" data-k="rot.fade" min="200" max="3000" step="50"><output></output></label>
+				<label class="row"><span>Інший артист у клітинці</span><input type="range" data-k="rot.wSwap" min="0" max="10" step="1"><output></output></label>
+				<label class="row"><span>Портрет переїжджає</span><input type="range" data-k="rot.wMove" min="0" max="10" step="1"><output></output></label>
+				<div class="muted">Графіка (клітинки без артиста) — просто мигає</div>
+				<label class="row two"><span>Мигання</span><input type="checkbox" data-k="rot.blink"></label>
+				<label class="row"><span>Мигає кожні, мс</span><input type="range" data-k="rot.blinkEvery" min="100" max="2000" step="10"><output></output></label>
+				<label class="row"><span>Клітинок за раз</span><input type="range" data-k="rot.blinkCount" min="1" max="8" step="1"><output></output></label>
+				<label class="row"><span>Гасне, %</span><input type="range" data-k="rot.blinkOff" min="0" max="90" step="1"><output></output></label>
+				<label class="row"><span>Чверть / квадрат, %</span><input type="range" data-k="rot.blinkQuarter" min="0" max="100" step="1"><output></output></label>
+				<div class="muted" id="rotInfo"></div>
+				<div class="muted" style="margin-top:4px">Брендові елементи — окремі частинки</div>
+				<label class="row two"><span>Показати шар</span><input type="checkbox" data-k="ov.on"></label>
+				<div class="btns">
+					<button class="btn" id="bOvPlay">⏸ Пауза</button>
+					<button class="btn" id="bOvNext">Крок ▶</button>
+					<button class="btn" id="bOvPrev">⟳ Заново</button>
+				</div>
+				<div class="muted" id="ovInfo"></div>
+				<div class="row two"><span>Де з'являються</span>
+					<div class="seg" id="segZone"><button data-v="corners">Кути</button><button data-v="edges">Краї</button><button data-v="all">Всюди</button></div></div>
+				<div id="zoneCorners" style="display:flex;flex-direction:column;gap:8px">
+					<label class="row"><span>Зона кута, клітинок</span><input type="range" data-k="ov.zone" min="2" max="24" step="1"><output></output></label>
+					<label class="row"><span>Згущення до кута</span><input type="range" data-k="ov.falloff" min="0" max="4" step="0.1"><output></output></label>
+					<div class="row two"><span>Кути</span>
+						<div class="btns ovToggles"><button class="btn" data-e="cTL">↖</button><button class="btn" data-e="cTR">↗</button><button class="btn" data-e="cBL">↙</button><button class="btn" data-e="cBR">↘</button></div></div>
+				</div>
+				<div id="zoneEdges" style="display:flex;flex-direction:column;gap:8px">
+					<label class="row"><span>Глибина смуги, клітинок</span><input type="range" data-k="ov.depth" min="1" max="8" step="1"><output></output></label>
+					<div class="row two"><span>Краї</span>
+						<div class="btns ovToggles"><button class="btn" data-e="eT">Верх</button><button class="btn" data-e="eB">Низ</button><button class="btn" data-e="eL">Ліво</button><button class="btn" data-e="eR">Право</button></div></div>
+				</div>
+				<label class="row two"><span>Розмір частинки</span>
+					<select data-k="ov.size" data-num="1"><option value="120">120 px (крупно)</option><option value="90">90 px</option><option value="60">60 px</option><option value="45">45 px</option><option value="40">40 px</option><option value="30">30 px (дрібно)</option></select></label>
+				<label class="row"><span>Максимум частинок</span><input type="range" data-k="ov.max" min="0" max="200" step="1"><output></output></label>
+				<label class="row"><span>Нових за крок</span><input type="range" data-k="ov.spawn" min="1" max="20" step="1"><output></output></label>
+				<label class="row"><span>Живе, кроків</span><input type="range" data-k="ov.life" min="1" max="40" step="1"><output></output></label>
+				<label class="row"><span>Розкид життя, %</span><input type="range" data-k="ov.lifeVar" min="0" max="100" step="1"><output></output></label>
+				<label class="row"><span>Крок, мс</span><input type="range" data-k="ov.speed" min="80" max="2000" step="10"><output></output></label>
+				<label class="row two"><span>Поява</span>
+					<select data-k="ov.anim"><option value="pop">Виростає з кута</option><option value="fade">Проявляється</option><option value="cut">Різко</option></select></label>
+				<div class="muted">Форми частинок</div>
+				<label class="row"><span>▢ Квадрат</span><input type="range" data-k="ov.wSquare" min="0" max="10" step="1"><output></output></label>
+				<label class="row"><span>◜ Чверть кола</span><input type="range" data-k="ov.wQuarter" min="0" max="10" step="1"><output></output></label>
+				<label class="row two"><span>Підкладка під чвертю</span><input type="checkbox" data-k="ov.ground"></label>
+				<label class="row two"><span>Колір підкладки</span>
+					<select data-k="ov.groundColor"><option value="burgundy">Бордовий</option><option value="deep">Темний бордовий</option><option value="rose">Малиновий</option><option value="coral">Кораловий</option></select></label>
+				<div class="muted">Кольори бренду</div>
+				<div class="swatches" id="ovSw"></div>
+				<label class="row"><span>Прозорість, %</span><input type="range" data-k="ov.opacity" min="10" max="100" step="1"><output></output></label>
+				<label class="row two"><span>Змішування</span>
+					<select data-k="ov.blend"><option value="normal">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="color">Color</option></select></label>
+				<label class="row two"><span>Seed</span><input type="number" data-k="ov.seed" min="1" step="1"></label>
+			</div>
+		</details>
+
+		<details open>
+			<summary>Генератор</summary>
+			<div class="body">
+				<label class="row"><span>Частка фото, %</span><input type="range" data-k="gen.photoPct" min="0" max="100" step="1"><output></output></label>
+				<label class="row"><span>Великих плиток</span><input type="range" data-k="gen.big" min="0" max="8" step="1"><output></output></label>
+				<label class="row"><span>Розмір великих</span><input type="range" data-k="gen.bigSize" min="2" max="4" step="1"><output></output></label>
+				<div class="muted">Вага форм (як часто трапляються)</div>
+				<label class="row"><span>▢ Квадрат</span><input type="range" data-k="gen.wSquare" min="0" max="10" step="1"><output></output></label>
+				<label class="row"><span>◜ Чверть кола</span><input type="range" data-k="gen.wQuarter" min="0" max="10" step="1"><output></output></label>
+				<label class="row"><span>⌒ Арка</span><input type="range" data-k="gen.wArch" min="0" max="10" step="1"><output></output></label>
+				<label class="row"><span>◆ Листок</span><input type="range" data-k="gen.wLeaf" min="0" max="10" step="1"><output></output></label>
+				<label class="row"><span>Фото в квадратах, %</span><input type="range" data-k="gen.photoSquare" min="0" max="100" step="1"><output></output></label>
+				<div class="muted">Кольори плиток без фото</div>
+				<div class="swatches" id="genSw"></div>
+				<label class="row two"><span>Фото без повторів</span><input type="checkbox" data-k="gen.unique"></label>
+				<label class="row two"><span>Seed</span><input type="number" data-k="gen.seed" min="1" step="1"></label>
+				<button class="btn primary" id="bGen">⟳ Згенерувати новий</button>
+				<div class="btns">
+					<button class="btn" id="bShufPh">Перемішати фото</button>
+					<button class="btn" id="bShufSh">Форми</button>
+					<button class="btn" id="bShufCol">Кольори</button>
+				</div>
+			</div>
+		</details>
+
+		<details open id="tileSec">
+			<summary>Вибрана форма <span id="selCount" class="muted"></span></summary>
+			<div class="body">
+				<div id="tileEmpty">Нічого не вибрано — клікни форму на слайді.</div>
+				<div id="tileCtl" style="display:flex;flex-direction:column;gap:8px">
+					<div class="shapes" id="shapes"></div>
+					<div style="display:flex;gap:12px;align-items:center">
+						<div class="corners" id="corners">
+							<button data-c="0" style="grid-column:1;grid-row:1">↖</button>
+							<button data-c="1" style="grid-column:3;grid-row:1">↗</button>
+							<div class="prev" id="cprev"></div>
+							<button data-c="3" style="grid-column:1;grid-row:3">↙</button>
+							<button data-c="2" style="grid-column:3;grid-row:3">↘</button>
+						</div>
+						<div class="btns" style="flex-direction:column;flex:1">
+							<button class="btn" id="bRot">↻ Повернути (Q)</button>
+							<button class="btn" id="bFlipH">⇋ Віддзеркалити</button>
+						</div>
+					</div>
+					<div class="muted">Заливка</div>
+					<div class="swatches" id="fillSw"></div>
+					<label class="row two"><span>Свій колір</span><input type="color" id="fillCustom"></label>
+					<label class="row two"><span>Фото</span><select id="tPhoto"></select></label>
+					<label class="row"><span>Масштаб фото</span><input type="range" id="tZoom" min="1" max="4" step="0.01"><output id="oZoom"></output></label>
+					<label class="row"><span>Кадр X</span><input type="range" id="tPx" min="0" max="100" step="0.5"><output id="oPx"></output></label>
+					<label class="row"><span>Кадр Y</span><input type="range" id="tPy" min="0" max="100" step="0.5"><output id="oPy"></output></label>
+					<div class="muted">Тягни вибране фото мишкою — кадрування, колесо — масштаб.</div>
+					<div class="row two"><span>Розмір (клітинок)</span>
+						<div class="btns"><button class="btn" id="bWm">W−</button><button class="btn" id="bWp">W+</button><button class="btn" id="bHm">H−</button><button class="btn" id="bHp">H+</button></div></div>
+					<div class="btns">
+						<button class="btn" id="bMerge">Об'єднати (M)</button>
+						<button class="btn" id="bSplit">Розбити (S)</button>
+						<button class="btn" id="bSwap">Поміняти 2</button>
+						<button class="btn" id="bReframe">Скинути кадр</button>
+					</div>
+					<div class="muted" id="tInfo"></div>
+				</div>
+			</div>
+		</details>
+
+		<details open>
+			<summary>Бібліотека фото</summary>
+			<div class="body">
+				<div class="muted">Клік — поставити у вибрані форми. Тягни на форму. ● — вмикає/вимикає фото для генератора.</div>
+				<div class="lib" id="lib"></div>
+			</div>
+		</details>
+
+		<details>
+			<summary>Обробка фото</summary>
+			<div class="body">
+				<label class="row"><span>Ч/Б, %</span><input type="range" data-k="gray" min="0" max="100" step="1"><output></output></label>
+				<label class="row"><span>Контраст, %</span><input type="range" data-k="contrast" min="50" max="160" step="1"><output></output></label>
+				<label class="row"><span>Яскравість, %</span><input type="range" data-k="bright" min="50" max="150" step="1"><output></output></label>
+				<label class="row two"><span>Тонування</span><input type="color" data-k="tint"></label>
+				<label class="row"><span>Сила тону, %</span><input type="range" data-k="tintOp" min="0" max="100" step="1"><output></output></label>
+				<label class="row two"><span>Режим змішування</span>
+					<select data-k="blend"><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="soft-light">Soft light</option><option value="color">Color</option><option value="normal">Normal</option></select></label>
+			</div>
+		</details>
+
+		<details open>
+			<summary>Версії та експорт</summary>
+			<div class="body">
+				<div style="display:flex;gap:6px"><input type="text" id="vName" placeholder="Назва версії"><button class="btn primary" id="bSave">Зберегти</button></div>
+				<div class="vers" id="vers"></div>
+				<div class="btns">
+					<button class="btn" id="bPng">PNG 1920</button>
+					<button class="btn" id="bPng2">PNG 3840</button>
+					<button class="btn" id="bHtml">HTML слайд</button>
+				</div>
+				<div class="btns">
+					<button class="btn" id="bCopy2">⧉ Копіювати налаштування</button>
+					<button class="btn" id="bJson">Експорт JSON</button>
+					<button class="btn" id="bImport">Імпорт JSON</button>
+					<button class="btn" id="bReset">Скинути все</button>
+				</div>
+				<input type="file" id="fImport" accept=".json,application/json" hidden>
+			</div>
+		</details>
+
+		<details>
+			<summary>Клавіші</summary>
+			<div class="body keys">
+				<b>1</b> квадрат · <b>2</b> чверть · <b>3</b> арка · <b>4</b> листок · <b>5</b> коло<br>
+				<b>Q</b> повернути · <b>F</b> фото/колір · <b>C</b> наступний колір<br>
+				<b>M</b> об'єднати · <b>S</b> розбити · <b>←↑→↓</b> перейти до сусідньої<br>
+				<b>O</b> шар бренду · <b>Пробіл</b> пауза бренду · <b>.</b> крок частинок<br>
+				<b>G</b> сітка · <b>P</b> показ · <b>Esc</b> зняти вибір / вийти з показу<br>
+				<b>⌘Z</b> / <b>⌘⇧Z</b> скасувати / повторити · <b>⌘A</b> вибрати всі
+			</div>
+		</details>
+	</aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const W = 1920, H = 1080;
+const PHOTOS = ['alex-lowen','aliette','bella-alexandras-1','bella-alexandras-2','cha-dav','cha-dav-1x1','exodity-brothers',
+	'hf-20261203-183614-85175cf9-819e-4689-9d','lie-lou','lie-lou-1x1','lie-lou-2','matisse-jones','olivia-dorato','tay-red'];
+const PALETTE = { burgundy: '#871735', deep: '#6B112A', rose: '#C2214C', coral: '#EA4D4D', mist: '#F4F4F4', white: '#FFFFFF', black: '#010101' };
+const SHAPES = { square: [0,0,0,0], quarter: [1,0,0,0], arch: [1,1,0,0], leaf: [1,0,1,0], circle: [1,1,1,1] };
+const SHAPE_KEYS = Object.keys(SHAPES);
+const STORE = 'mmp-collage-current', VSTORE = 'mmp-collage-versions';
+const src = p => 'photos/' + p + '.jpg';
+// several files can show the same artist (lie-lou, lie-lou-2, lie-lou-1x1): a canvas never shows one artist twice
+const artistOf = p => p ? p.replace(/-(1x1|\d)$/, '') : null;
+const $ = s => document.querySelector(s);
+
+/* Brand layer defaults, from the identity manual: squares + quarter discs only, no full circles, no white,
+   burgundy as the ground, set along the slide's edges. */
+const OV_BRAND = () => ({ on: false, play: true, speed: 450, size: 60, zoneMode: 'corners', zone: 7, falloff: 1.4,
+	cTL: true, cTR: true, cBL: true, cBR: true, depth: 2, eT: true, eB: true, eL: true, eR: true,
+	max: 36, spawn: 3, life: 10, lifeVar: 60, wSquare: 5, wQuarter: 5, ground: true, groundColor: 'burgundy',
+	colors: ['burgundy', 'deep', 'rose', 'coral'], opacity: 100, blend: 'normal', anim: 'pop', seed: 1 });
+function defaults() {
+	return {
+		mode: 'square', cols: 8, rows: 4, align: 50, alignX: 50, radius: 100, bleed: 0.6, bg: '#871735',
+		gray: 0, contrast: 100, bright: 100, tint: '#871735', tintOp: 0, blend: 'multiply',
+		gen: { seed: 1, photoPct: 50, big: 2, bigSize: 2, wSquare: 3, wQuarter: 6, wArch: 1, wLeaf: 1, wCircle: 0, photoSquare: 40,
+			colors: ['burgundy', 'deep', 'rose', 'coral'], unique: true },
+		ov: OV_BRAND(),
+		rot: { on: false, every: 2200, count: 1, fade: 900, wSwap: 5, wMove: 3, blink: true, blinkEvery: 450, blinkCount: 2, blinkOff: 35, blinkQuarter: 60 },
+		photosOff: [],
+		tiles: []
+	};
+}
+
+/* ---------- state, history ---------- */
+let S = load() || defaults();
+let sel = new Set(), hist = [], fut = [], lastKey = null, lastT = 0, showGrid = false;
+const imgs = {};
+function load() { try { const o = JSON.parse(localStorage.getItem(STORE)); return o ? merge(o) : null; } catch (e) { return null; } }
+function merge(o) { const d = defaults(); return Object.assign(d, o, { gen: Object.assign(d.gen, o.gen || {}), ov: Object.assign(d.ov, o.ov || {}), rot: Object.assign(d.rot, o.rot || {}) }); }
+function save() { localStorage.setItem(STORE, JSON.stringify(S)); }
+function mutate(fn, key) {
+	const now = Date.now();
+	if (!(key && key === lastKey && now - lastT < 900)) { hist.push(JSON.stringify(S)); if (hist.length > 300) hist.shift(); fut = []; }
+	lastKey = key; lastT = now;
+	fn(); save(); render(); syncPanel();
+}
+function restore(json) { S = merge(JSON.parse(json)); lastKey = null; sel = new Set([...sel].filter(id => S.tiles.some(t => t.id === id))); save(); syncPanel(); render(); }
+function undo() { if (!hist.length) return; fut.push(JSON.stringify(S)); restore(hist.pop()); }
+function redo() { if (!fut.length) return; hist.push(JSON.stringify(S)); restore(fut.pop()); }
+
+/* ---------- helpers ---------- */
+function getK(o, k) { return k.split('.').reduce((a, p) => a[p], o); }
+function setK(o, k, v) { const p = k.split('.'); const last = p.pop(); p.reduce((a, q) => a[q], o)[last] = v; }
+function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const uid = () => 't' + Math.random().toString(36).slice(2, 9);
+const colorOf = c => PALETTE[c] || c;
+function rotCW(c) { return [c[3], c[0], c[1], c[2]]; }
+function shapeOf(c) { const n = c.filter(Boolean).length; if (!n) return 'square'; if (n === 1) return 'quarter'; if (n === 4) return 'circle'; if (n === 2) return (c[0] && c[2]) || (c[1] && c[3]) ? 'leaf' : 'arch'; return null; }
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('show'), 1600); }
+
+function geo() {
+	const cols = S.cols, cw = W / cols;
+	if (S.mode === 'square') {
+		const rows = Math.max(1, Math.ceil(H / cw - 1e-6)), slack = rows * cw - H;
+		return { cols, rows, cw, ch: cw, oy: -slack * S.align / 100, slack };
+	}
+	if (S.mode === 'fitH') {   // square cells sized to the height; the leftover width is brand ground
+		const ch = H / S.rows;
+		return { cols, rows: S.rows, cw: ch, ch, oy: 0, ox: (W - cols * ch) * S.alignX / 100, slack: 0 };
+	}
+	return { cols, rows: S.rows, cw, ch: H / S.rows, oy: 0, slack: 0 };
+}
+function rect(t, G = geo()) { return { L: (G.ox || 0) + t.x * G.cw, T: G.oy + t.y * G.ch, w: t.w * G.cw, h: t.h * G.ch }; }
+function radii(t, w, h) { const m = Math.min(w, h) * S.radius / 100; return t.c.map(v => v ? m : 0); }
+function imgBox(t, w, h) {
+	const im = imgs[t.photo]; const iw = im && im.naturalWidth || 1000, ih = im && im.naturalHeight || 1000;
+	const s = Math.max(w / iw, h / ih) * (t.zoom || 1), dw = iw * s, dh = ih * s;
+	return { x: (w - dw) * t.px, y: (h - dh) * t.py, w: dw, h: dh };
+}
+const filterCss = () => `grayscale(${S.gray}%) contrast(${S.contrast}%) brightness(${S.bright}%)`;
+
+/* ---------- generation ---------- */
+function weightedShape(r, area) {
+	const g = S.gen, ws = [g.wSquare, g.wQuarter, g.wArch, g.wLeaf, g.wCircle];
+	const tot = ws.reduce((a, b) => a + b, 0); if (!tot) return 'square';
+	let x = r() * tot; for (let i = 0; i < ws.length; i++) { if ((x -= ws[i]) < 0) return SHAPE_KEYS[i]; } return 'square';
+}
+function randCorners(shape, r) { let c = SHAPES[shape].slice(); const n = Math.floor(r() * 4); for (let i = 0; i < n; i++) c = rotCW(c); return c; }
+function pickColor(r) { const cs = S.gen.colors.length ? S.gen.colors : ['burgundy']; return cs[Math.floor(r() * cs.length)]; }
+function makeTile(x, y, w, h, r, forcePhoto) {
+	const shape = weightedShape(r);
+	let photo = forcePhoto || r() * 100 < S.gen.photoPct;
+	if (photo && shape === 'square' && r() * 100 >= S.gen.photoSquare) photo = false;
+	return { id: uid(), x, y, w, h, c: randCorners(shape, r), fill: photo ? 'photo' : pickColor(r), color: pickColor(r), photo: null, zoom: 1, px: .5, py: .5 };
+}
+function generate() {
+	const G = geo(), r = rng(S.gen.seed);
+	const occ = [...Array(G.rows)].map(() => Array(G.cols).fill(0)), tiles = [];
+	const free = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (j >= G.rows || i >= G.cols || occ[j][i]) return false; return true; };
+	const mark = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) occ[j][i] = 1; };
+	const bs = Math.min(S.gen.bigSize, G.cols, G.rows);
+	for (let k = 0; k < S.gen.big && bs > 1; k++) {
+		for (let tries = 0; tries < 80; tries++) {
+			const x = Math.floor(r() * (G.cols - bs + 1)), y = Math.floor(r() * (G.rows - bs + 1));
+			if (free(x, y, bs, bs)) { mark(x, y, bs, bs); tiles.push(makeTile(x, y, bs, bs, r, S.gen.photoPct > 0)); break; }
+		}
+	}
+	for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) if (!occ[y][x]) { occ[y][x] = 1; tiles.push(makeTile(x, y, 1, 1, r)); }
+	S.tiles = tiles; assignPhotos(r);
+}
+function touching(a, b) { return a.x <= b.x + b.w && b.x <= a.x + a.w && a.y <= b.y + b.h && b.y <= a.y + a.h; }
+function assignPhotos(r, onlyEmpty) {
+	const pool = PHOTOS.filter(p => !S.photosOff.includes(p));
+	let queue = shuffle(pool, r);
+	const photoTiles = shuffle(S.tiles.filter(t => t.fill === 'photo'), r).sort((a, b) => b.w * b.h - a.w * a.h);
+	const used = new Set([...(onlyEmpty ? photoTiles.filter(t => t.photo).map(t => artistOf(t.photo)) : []), ...incoming]);
+	for (const t of photoTiles) {
+		if (onlyEmpty && t.photo) continue;
+		t.photo = null;
+		const i = queue.findIndex(p => !used.has(artistOf(p)));
+		if (i < 0) { brandTile(t, r); continue; }   // every artist is already on the canvas
+		t.photo = queue.splice(i, 1)[0]; used.add(artistOf(t.photo)); t.zoom = 1; t.px = .5; t.py = .5;
+	}
+	S.tiles.forEach(t => { if (isPhoto(t) && visFrac(t) < .5) { used.delete(artistOf(t.photo)); brandTile(t, r); } });
+	spreadBrandTiles(r);
+}
+// a cell with no artist left becomes a brand tile: a quarter disc in a brand colour on the burgundy ground
+function brandTile(t, r) {
+	const cs = (S.gen.colors.length ? S.gen.colors : ['rose', 'coral', 'deep']).filter(k => colorOf(k).toLowerCase() !== S.bg.toLowerCase());
+	t.fill = cs.length ? cs[Math.floor(r() * cs.length)] : 'rose'; t.color = t.fill; t.photo = null;
+	if (!t.c.some(Boolean)) t.c = randCorners('quarter', r);
+}
+// brand tiles should not clump: move one that touches another onto a photo cell that touches none
+function spreadBrandTiles(r) {
+	const isB = t => t.fill !== 'photo', adj = (a, b) => a !== b && touching(a, b) && (a.x + a.w === b.x || b.x + b.w === a.x || a.y + a.h === b.y || b.y + b.h === a.y);
+	for (let pass = 0; pass < 20; pass++) {
+		const brand = S.tiles.filter(isB), bad = brand.find(a => brand.some(b => adj(a, b)));
+		if (!bad) return;
+		const spots = shuffle(S.tiles.filter(t => !isB(t) && t.w === bad.w && t.h === bad.h && !brand.some(b => b !== bad && adj(t, b))), r);
+		if (!spots.length) return;
+		const o = spots[0], keys = ['fill', 'color', 'photo', 'zoom', 'px', 'py', 'c'];
+		keys.forEach(k => { const v = o[k]; o[k] = bad[k]; bad[k] = v; });
+	}
+}
+function normalize() {
+	const G = geo();
+	S.tiles = S.tiles.filter(t => t.x + t.w <= G.cols && t.y + t.h <= G.rows);
+	const occ = [...Array(G.rows)].map(() => Array(G.cols).fill(0));
+	S.tiles.forEach(t => { for (let j = t.y; j < t.y + t.h; j++) for (let i = t.x; i < t.x + t.w; i++) occ[j][i] = 1; });
+	const r = rng(Date.now() & 0xffff), added = [];
+	for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) if (!occ[y][x]) { const t = makeTile(x, y, 1, 1, r); S.tiles.push(t); added.push(t); }
+	if (added.some(t => t.fill === 'photo')) assignPhotos(r, true);
+}
+
+/* ---------- render ---------- */
+const stage = $('#stage'), wrap = $('#wrap'), els = new Map();
+let scale = 1;
+function fit() {
+	const pad = document.body.classList.contains('present') ? 0 : 28;
+	const ww = wrap.clientWidth, wh = wrap.clientHeight;
+	scale = Math.min((ww - pad * 2) / W, (wh - pad * 2) / H);
+	stage.style.transform = `translate(${(ww - W * scale) / 2}px, ${(wh - H * scale) / 2}px) scale(${scale})`;
+}
+function render() {
+	const G = geo();
+	stage.style.background = S.bg;
+	const seen = new Set();
+	S.tiles.forEach((t, i) => {
+		seen.add(t.id);
+		let el = els.get(t.id);
+		if (!el) { el = document.createElement('div'); el.className = 'tile'; el.dataset.id = t.id; el.innerHTML = '<img alt=""><div class="tint"></div>'; stage.insertBefore(el, $('#gridlines')); els.set(t.id, el); }
+		const R = rect(t, G), b = S.bleed;
+		Object.assign(el.style, { left: R.L + 'px', top: R.T + 'px', width: R.w + b + 'px', height: R.h + b + 'px', zIndex: i });
+		el.style.borderRadius = radii(t, R.w, R.h).map(v => v + 'px').join(' ');
+		const img = el.firstChild, tint = el.lastChild;
+		if (t.fill === 'photo' && t.photo) {
+			el.style.background = S.bg;   // a fading portrait reveals the ground, not a stray colour
+			if (img.dataset.p !== t.photo) { img.src = src(t.photo); img.dataset.p = t.photo; }
+			const B = imgBox(t, R.w + b, R.h + b);
+			Object.assign(img.style, { display: 'block', left: B.x + 'px', top: B.y + 'px', width: B.w + 'px', height: B.h + 'px', filter: filterCss() });
+			Object.assign(tint.style, { display: S.tintOp ? 'block' : 'none', background: S.tint, opacity: S.tintOp / 100, mixBlendMode: S.blend });
+		} else {
+			img.style.display = 'none'; tint.style.display = 'none';
+			el.style.background = colorOf(t.fill === 'photo' ? (t.color || 'burgundy') : t.fill);
+		}
+		el.classList.toggle('sel', sel.has(t.id));
+		el.classList.toggle('pannable', sel.size === 1 && sel.has(t.id) && t.fill === 'photo');
+	});
+	for (const [id, el] of els) if (!seen.has(id)) { el.remove(); els.delete(id); }
+	drawGrid(G); renderOverlay(); ovLoop(); rotLoop();
+	$('#gridInfo').textContent = `${G.cols} × ${G.rows} клітинок · клітинка ${Math.round(G.cw)}×${Math.round(G.ch)} px` + (G.slack ? ` · обрізано ${Math.round(G.slack)} px по висоті` : '');
+	updateTilePanel(); updateLib();
+	$('#bUndo').disabled = !hist.length; $('#bRedo').disabled = !fut.length;
+}
+function drawGrid(G) {
+	const g = $('#gridlines'); g.setAttribute('viewBox', `0 0 ${W} ${H}`);
+	if (!showGrid) { g.innerHTML = ''; return; }
+	let s = '';
+	const ox = G.ox || 0;
+	for (let i = ox ? 0 : 1; i <= G.cols; i++) s += `<line x1="${ox + i * G.cw}" y1="0" x2="${ox + i * G.cw}" y2="${H}"/>`;
+	for (let j = 0; j <= G.rows; j++) s += `<line x1="0" y1="${G.oy + j * G.ch}" x2="${W}" y2="${G.oy + j * G.ch}"/>`;
+	g.innerHTML = `<g stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="8 8">${s}</g>`;
+}
+
+/* ---------- brand layer: separate particles that pop in and out, gathered in the slide's corners ---------- */
+let ovCells = [], ovRng = rng(1), ovTimer = null, ovKey = '', ovTick = 0, ovSig = '', ovPid = 0, ovW = null;
+const ovEls = new Map();
+function ovGeo() {
+	const s = +S.ov.size || 60;
+	return { s, cols: Math.ceil(W / s - 1e-6), rows: Math.ceil(H / s - 1e-6) };
+}
+function ovWeight(x, y, g) {
+	const o = S.ov;
+	if (o.zoneMode === 'all') return 1;
+	if (o.zoneMode === 'edges') { const d = o.depth; return (o.eT && y < d) || (o.eB && y >= g.rows - d) || (o.eL && x < d) || (o.eR && x >= g.cols - d) ? 1 : 0; }
+	const cx = x + .5, cy = y + .5, R = W / g.s, B = H / g.s;
+	let best = Infinity;
+	[[o.cTL, 0, 0], [o.cTR, R, 0], [o.cBL, 0, B], [o.cBR, R, B]].forEach(([on, px, py]) => { if (on) best = Math.min(best, Math.hypot(cx - px, cy - py)); });
+	return best >= o.zone ? 0 : Math.pow(1 - best / o.zone, o.falloff);
+}
+function ovShape(r) {
+	const o = S.ov, tot = o.wSquare + o.wQuarter;
+	return randCorners(tot && r() * tot >= o.wSquare ? 'quarter' : 'square', r);
+}
+function ovMake(x, y, r) {
+	const o = S.ov, cs = o.colors.length ? o.colors : ['burgundy'], ground = o.groundColor || 'burgundy';
+	const c = ovShape(r), isQ = c.some(Boolean);
+	// a quarter disc sits on a ground square, so its colour must differ from the ground
+	const pal = isQ && o.ground && cs.some(q => q !== ground) ? cs.filter(q => q !== ground) : cs;
+	const near = ovCells.filter(q => Math.abs(q.x - x) + Math.abs(q.y - y) === 1).map(q => q.color);
+	let color = pal[Math.floor(r() * pal.length)];
+	for (let t = 0; t < 4 && near.includes(color) && pal.length > 1; t++) color = pal[Math.floor(r() * pal.length)];
+	const life = Math.max(1, Math.round(o.life * (1 + (r() * 2 - 1) * o.lifeVar / 100)));
+	return { id: ++ovPid, x, y, color, c, g: isQ && o.ground ? ground : null, age: 0, life };
+}
+function ovStep() {
+	const o = S.ov, r = ovRng, g = ovGeo();
+	ovTick++;
+	ovCells.forEach(c => c.age++);
+	const dying = ovCells.filter(c => c.age >= c.life);
+	ovCells = ovCells.filter(c => c.age < c.life);
+	const taken = new Set(ovCells.concat(dying).map(c => c.x + ',' + c.y)), born = [];
+	for (let k = 0; k < o.spawn && ovCells.length < o.max; k++) {
+		let tot = 0; const cand = [];
+		for (let i = 0; i < ovW.length; i++) { const [x, y, w] = ovW[i]; if (!taken.has(x + ',' + y)) { tot += w; cand.push(ovW[i]); } }
+		if (!tot) break;
+		let pick = r() * tot, p = cand[cand.length - 1];
+		for (const q of cand) if ((pick -= q[2]) < 0) { p = q; break; }
+		taken.add(p[0] + ',' + p[1]);
+		const cell = ovMake(p[0], p[1], r); ovCells.push(cell); born.push(cell);
+	}
+	return { born, dying };
+}
+function ovEl(c, g) {
+	const e = document.createElement('div');
+	const r = c.c.map(v => v ? g.s + 'px' : '0').join(' ');
+	Object.assign(e.style, { left: c.x * g.s + 'px', top: c.y * g.s + 'px', width: g.s + .5 + 'px', height: g.s + .5 + 'px' });
+	if (c.g) { e.style.background = colorOf(c.g); e.innerHTML = `<div style="position:absolute;inset:0;background:${colorOf(c.color)};border-radius:${r}"></div>`; }
+	else { e.style.background = colorOf(c.color); e.style.borderRadius = r; }
+	// grow from the corner the disc is centred on (the corner opposite its curve)
+	const q = c.c.indexOf(1); e.style.transformOrigin = q < 0 ? '50% 50%' : ['100% 100%', '0% 100%', '0% 0%', '100% 0%'][q];
+	return e;
+}
+function ovAnimate(e, inOut) {
+	const o = S.ov; if (o.anim === 'cut') return null;
+	const kf = o.anim === 'fade' ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'scale(0)' }, { transform: 'scale(1)' }];
+	if (inOut === 'out') kf.reverse();
+	return e.animate(kf, { duration: Math.min(o.speed * .9, 420), delay: Math.random() * o.speed * .85, easing: inOut === 'out' ? 'cubic-bezier(.5,0,.75,0)' : 'cubic-bezier(.2,.9,.3,1.15)', fill: inOut === 'out' ? 'forwards' : 'backwards' });
+}
+function ovApply({ born, dying }, anim) {
+	const host = $('#overlay'), g = ovGeo();
+	for (const c of dying) { const e = ovEls.get(c.id); ovEls.delete(c.id); if (!e) continue; const a = anim && ovAnimate(e, 'out'); a ? a.finished.then(() => e.remove(), () => e.remove()) : e.remove(); }
+	for (const c of born) { const e = ovEl(c, g); host.appendChild(e); ovEls.set(c.id, e); if (anim) ovAnimate(e, 'in'); }
+	ovInfo();
+}
+function ovRebuild() { const host = $('#overlay'), g = ovGeo(); host.innerHTML = ''; ovEls.clear(); for (const c of ovCells) { const e = ovEl(c, g); host.appendChild(e); ovEls.set(c.id, e); } ovInfo(); }
+function ovReseed() {
+	const g = ovGeo(); ovW = [];
+	for (let y = 0; y < g.rows; y++) for (let x = 0; x < g.cols; x++) { const w = ovWeight(x, y, g); if (w > 0) ovW.push([x, y, w]); }
+	ovRng = rng(S.ov.seed); ovCells = []; ovTick = 0;
+	for (let i = 0; i < S.ov.life * 2; i++) ovStep();   // warm up, so the slide opens already populated
+	ovRebuild();
+}
+function ovInfo() { const g = ovGeo(); $('#ovInfo').textContent = `Крок ${ovTick} · ${ovCells.length} частинок · ${g.s} px · ${ovW ? ovW.length : 0} можливих місць`; }
+function renderOverlay() {
+	const o = S.ov, el = $('#overlay');
+	const sig = [o.seed, o.size, o.zoneMode, o.zone, o.falloff, o.cTL, o.cTR, o.cBL, o.cBR, o.depth, o.eT, o.eB, o.eL, o.eR,
+		o.max, o.spawn, o.life, o.lifeVar, o.wSquare, o.wQuarter, o.ground, o.groundColor, o.colors.join()].join('|');
+	document.querySelectorAll('.ovToggles .btn').forEach(b => b.classList.toggle('on', !!o[b.dataset.e]));
+	document.querySelectorAll('#segZone button').forEach(b => b.classList.toggle('on', b.dataset.v === o.zoneMode));
+	$('#zoneCorners').style.display = o.zoneMode === 'corners' ? 'flex' : 'none';
+	$('#zoneEdges').style.display = o.zoneMode === 'edges' ? 'flex' : 'none';
+	if (sig !== ovSig) { ovSig = sig; ovReseed(); }
+	el.style.display = o.on ? '' : 'none';
+	el.style.opacity = o.opacity / 100; el.style.mixBlendMode = o.blend;
+	$('#bOvPlay').textContent = o.play ? '⏸ Пауза' : '▶ Грати';
+}
+function ovLoop() {
+	const o = S.ov, key = `${o.on}|${o.play}|${o.speed}`;
+	if (key === ovKey) return; ovKey = key;
+	clearInterval(ovTimer);
+	if (o.on && o.play) ovTimer = setInterval(() => ovApply(ovStep(), true), o.speed);
+}
+$('#segZone').onclick = e => { const v = e.target.dataset.v; if (v) mutate(() => S.ov.zoneMode = v); };
+/* ---------- live grid: portraits fade out into brand shapes, shapes turn into portraits, shapes move ---------- */
+let rotTimer = null, rotKey = '', rotBusy = new Set(), incoming = new Set();
+const shownAt = new Map(), tileChangedAt = new Map();
+const isPhoto = t => t.fill === 'photo' && !!t.photo;
+function visFrac(t, G = geo()) {
+	const R = rect(t, G), w = Math.max(0, Math.min(W, R.L + R.w) - Math.max(0, R.L)), h = Math.max(0, Math.min(H, R.T + R.h) - Math.max(0, R.T));
+	return w * h / (R.w * R.h);
+}
+function busyArtists(except) { return new Set([...S.tiles.filter(t => !except.includes(t) && isPhoto(t)).map(t => artistOf(t.photo)), ...incoming]); }
+// least recently shown photo whose artist is not on the canvas (the tiles in `except` don't count)
+function nextPhoto(except, avoid) {
+	const busy = busyArtists(except);
+	return PHOTOS.filter(p => !S.photosOff.includes(p) && p !== avoid && !busy.has(artistOf(p)))
+		.sort((a, b) => (shownAt.get(a) || 0) - (shownAt.get(b) || 0))[0] || null;
+}
+const oldest = list => list.slice().sort((a, b) => (tileChangedAt.get(a.id) || 0) - (tileChangedAt.get(b.id) || 0) || Math.random() - .5)[0];
+const originOf = c => { const q = c.indexOf(1); return q < 0 ? '50% 50%' : ['100% 100%', '0% 100%', '0% 0%', '100% 0%'][q]; };
+const D = () => S.rot.fade, EIN = 'cubic-bezier(.2,.9,.3,1.12)', EOUT = 'cubic-bezier(.5,0,.75,0)';
+const touched = t => { tileChangedAt.set(t.id, Date.now()); };
+function settle(t) { const el = els.get(t.id); if (el) { el.getAnimations().forEach(a => a.cancel()); el.firstChild.getAnimations().forEach(a => a.cancel()); } }
+async function loadImg(p) { const im = new Image(); im.src = src(p); try { await im.decode(); } catch (e) {} }
+
+// one plain cross-fade for any change to a cell: a snapshot of the old look fades out over the new one
+async function fadeTile(t, apply, preload) {
+	const el = els.get(t.id); if (!el) return;
+	rotBusy.add(t.id);
+	if (preload) await loadImg(preload);
+	const ghost = el.cloneNode(true);
+	ghost.classList.remove('sel', 'pannable'); ghost.removeAttribute('data-id');
+	Object.assign(ghost.style, { zIndex: 9000, pointerEvents: 'none' });
+	stage.insertBefore(ghost, $('#overlay'));
+	apply(); touched(t); save(); render();
+	await ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D(), easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+	ghost.remove(); rotBusy.delete(t.id);
+}
+const setPhoto = (t, p) => () => Object.assign(t, { fill: 'photo', photo: p, c: [0, 0, 0, 0], zoom: 1, px: .5, py: .5 });
+function rotStep() {
+	if (drag) return;
+	const G = geo(), R = S.rot;
+	const free = S.tiles.filter(t => !rotBusy.has(t.id) && visFrac(t, G) >= .5);
+	let photos = free.filter(isPhoto), shapes = free.filter(t => !isPhoto(t));
+	// artists come first: while a free artist and an empty visible cell exist, fill it
+	for (const b of shapes.slice()) {
+		const p = nextPhoto([b]); if (!p) break;
+		incoming.add(artistOf(p)); shapes = shapes.filter(o => o !== b);
+		fadeTile(b, () => { incoming.delete(artistOf(p)); setPhoto(b, p)(); }, p);
+	}
+	const tot = R.wSwap + R.wMove;
+	for (let i = 0; i < R.count && tot; i++) {
+		const move = Math.random() * tot >= R.wSwap;
+		if (!move) {   // same cell, another artist (or another photo of the same one)
+			const t = oldest(photos), p = t && nextPhoto([t], t.photo);
+			if (!t || !p) continue;
+			photos = photos.filter(o => o !== t); incoming.add(artistOf(p));
+			fadeTile(t, () => { incoming.delete(artistOf(p)); setPhoto(t, p)(); }, p);
+		} else {        // a portrait leaves its cell and shows up in a graphic cell elsewhere, both at once
+			const a = oldest(photos), b = oldest(shapes.filter(s => !a || !touching(s, a))) || oldest(shapes);
+			if (!a || !b) continue;
+			photos = photos.filter(o => o !== a); shapes = shapes.filter(o => o !== b);
+			const p = a.photo; shownAt.set(p, Date.now());
+			const look = { fill: b.fill, color: b.color, c: b.c.slice() };
+			rotBusy.add(b.id); incoming.add(artistOf(p));
+			fadeTile(a, () => { Object.assign(a, look, { photo: null }); })
+				.then(() => { rotBusy.delete(b.id); incoming.delete(artistOf(p)); return fadeTile(b, setPhoto(b, p), p); });
+		}
+	}
+	const all = S.tiles.filter(t => isPhoto(t) && visFrac(t, G) >= .5), cells = S.tiles.filter(t => visFrac(t, G) >= .5).length;
+	$('#rotInfo').textContent = `Видно ${all.length} портретів із ${cells} клітинок · різних артистів: ${new Set(PHOTOS.filter(p => !S.photosOff.includes(p)).map(artistOf)).size}`;
+}
+// graphic cells flicker like the reference video: an instant cut to another colour / corner, or off (bare ground)
+function blinkStep() {
+	if (drag) return;
+	const R = S.rot, r = Math.random;
+	const shapes = shuffle(S.tiles.filter(t => !isPhoto(t) && !rotBusy.has(t.id)), r);
+	const cs = (S.gen.colors.length ? S.gen.colors : ['rose', 'coral', 'deep']).filter(k => colorOf(k).toLowerCase() !== S.bg.toLowerCase());
+	for (const t of shapes.slice(0, R.blinkCount)) {
+		if (r() * 100 < R.blinkOff) { t.fill = t.color = 'burgundy'; t.c = [0, 0, 0, 0]; continue; }
+		const others = cs.filter(k => k !== t.fill);
+		t.fill = t.color = (others.length ? others : cs)[Math.floor(r() * (others.length || cs.length))] || 'rose';
+		t.c = randCorners(r() * 100 < R.blinkQuarter ? 'quarter' : 'square', r);
+	}
+	render();
+}
+// keep the canvas honest: one photo per artist, and no portrait hidden behind the slide edge
+function sanitize() {
+	const G = geo(), seen = new Set(), r = Math.random;
+	S.tiles.forEach(t => {
+		if (!isPhoto(t)) return;
+		if (visFrac(t, G) < .5 || seen.has(artistOf(t.photo))) { brandTile(t, r); return; }
+		seen.add(artistOf(t.photo));
+	});
+}
+let blinkTimer = null;
+function rotLoop() {
+	const R = S.rot, key = `${R.on}|${R.every}|${R.blink}|${R.blinkEvery}`; if (key === rotKey) return; rotKey = key;
+	clearInterval(rotTimer); clearInterval(blinkTimer);
+	if (R.on) { rotTimer = setInterval(rotStep, R.every); setTimeout(rotStep, 300); }
+	if (R.on && R.blink) blinkTimer = setInterval(blinkStep, R.blinkEvery);
+}
+
+$('#bOvNext').onclick = () => { if (S.ov.play) mutate(() => S.ov.play = false); ovApply(ovStep(), true); };
+$('#bOvPrev').onclick = () => { ovReseed(); };
+document.querySelectorAll('.ovToggles').forEach(g => g.onclick = e => { const k = e.target.dataset.e; if (k) mutate(() => S.ov[k] = !S.ov[k]); });
+$('#bMine').onclick = async () => { const o = await (await fetch('presets/my-variant.json')).json(); mutate(() => { S = merge(o); sanitize(); sel.clear(); }); toast('Відкрито твій варіант'); };
+$('#bOvPlay').onclick =() => mutate(() => S.ov.play = !S.ov.play);
+$('#ovSw').onclick = e => { const k = e.target.dataset.k3; if (!k) return; mutate(() => { const a = S.ov.colors; S.ov.colors = a.includes(k) ? a.filter(x => x !== k) : [...a, k]; }); };
+$('#bPreset').onclick = () => mutate(() => {
+	Object.assign(S, { mode: 'fitH', cols: 4, rows: 3, alignX: 50, radius: 100, bg: '#871735' });   // 12 square portraits, 360×360 each
+	S.rot = Object.assign(defaults().rot, { on: true });
+	Object.assign(S.gen, { photoPct: 100, big: 0, wSquare: 10, wQuarter: 0, wArch: 0, wLeaf: 0, wCircle: 0, photoSquare: 100, unique: true });
+	S.ov = Object.assign(OV_BRAND(), { on: false, seed: S.ov.seed });
+	generate(); sel.clear();
+});
+
+/* ---------- panel ---------- */
+function bindGlobals() {
+	document.querySelectorAll('[data-k]').forEach(inp => {
+		const k = inp.dataset.k;
+		const ev = inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input';
+		inp.addEventListener(ev, () => {
+			let v = inp.type === 'checkbox' ? inp.checked : inp.type === 'range' || inp.type === 'number' || inp.dataset.num ? Number(inp.value) : inp.value;
+			mutate(() => {
+				setK(S, k, v);
+				if (k === 'cols' || k === 'rows') normalize();
+				if (k === 'gen.seed') generate();
+			}, 'k:' + k);
+		});
+	});
+	document.querySelectorAll('#segMode button').forEach(b => b.onclick = () => mutate(() => { S.mode = b.dataset.v; normalize(); }));
+}
+function syncPanel() {
+	document.querySelectorAll('[data-k]').forEach(inp => {
+		const v = getK(S, inp.dataset.k);
+		if (inp.type === 'checkbox') inp.checked = !!v; else if (document.activeElement !== inp || inp.type === 'range') inp.value = v;
+		const o = inp.parentElement.querySelector('output'); if (o) o.textContent = v;
+	});
+	document.querySelectorAll('#segMode button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode));
+	$('#rowRows').style.display = S.mode !== 'square' ? '' : 'none';
+	$('#rowAlignX').style.display = S.mode === 'fitH' ? '' : 'none';
+	$('#rowAlign').style.display = S.mode === 'square' ? '' : 'none';
+	$('#bgSw').innerHTML = Object.entries(PALETTE).map(([k, c]) => `<div class="sw ${S.bg.toLowerCase() === c.toLowerCase() ? 'on' : ''}" data-c="${c}" title="${k}" style="background:${c}"></div>`).join('');
+	$('#genSw').innerHTML = Object.entries(PALETTE).map(([k, c]) => `<div class="sw ${S.gen.colors.includes(k) ? 'on' : 'off'}" data-k2="${k}" title="${k}" style="background:${c}"></div>`).join('');
+	$('#ovSw').innerHTML = Object.entries(PALETTE).map(([k, c]) => `<div class="sw ${S.ov.colors.includes(k) ? 'on' : 'off'}" data-k3="${k}" title="${k}" style="background:${c}"></div>`).join('');
+}
+$('#bgSw').onclick = e => { const c = e.target.dataset.c; if (c) mutate(() => S.bg = c); };
+$('#genSw').onclick = e => { const k = e.target.dataset.k2; if (!k) return; mutate(() => { const a = S.gen.colors; S.gen.colors = a.includes(k) ? a.filter(x => x !== k) : [...a, k]; }); };
+
+$('#shapes').innerHTML = SHAPE_KEYS.map((k, i) => `<div class="shape" data-s="${k}" title="${k} (${i + 1})"><i style="border-radius:${SHAPES[k].map(v => v ? '18px' : '0').join(' ')}"></i></div>`).join('');
+$('#fillSw').innerHTML = `<div class="sw" data-f="photo" title="Фото" style="background:url(${src('olivia-dorato')}) center/cover"></div>` +
+	Object.entries(PALETTE).map(([k, c]) => `<div class="sw" data-f="${k}" title="${k}" style="background:${c}"></div>`).join('');
+$('#tPhoto').innerHTML = PHOTOS.map(p => `<option value="${p}">${p}</option>`).join('');
+
+const selTiles = () => S.tiles.filter(t => sel.has(t.id));
+function editSel(fn, key) { if (!sel.size) return; mutate(() => selTiles().forEach(fn), key); }
+function updateTilePanel() {
+	const ts = selTiles(), one = ts[0];
+	$('#selCount').textContent = ts.length ? `(${ts.length})` : '';
+	$('#tileEmpty').style.display = ts.length ? 'none' : '';
+	$('#tileCtl').style.display = ts.length ? 'flex' : 'none';
+	if (!one) return;
+	const sh = shapeOf(one.c);
+	document.querySelectorAll('#shapes .shape').forEach(e => e.classList.toggle('on', e.dataset.s === sh));
+	document.querySelectorAll('#corners button').forEach(b => b.classList.toggle('on', !!one.c[b.dataset.c]));
+	$('#cprev').style.borderRadius = one.c.map(v => v ? '46px' : '0').join(' ');
+	document.querySelectorAll('#fillSw .sw').forEach(e => e.classList.toggle('on', e.dataset.f === one.fill));
+	const isPh = one.fill === 'photo';
+	['#tPhoto', '#tZoom', '#tPx', '#tPy'].forEach(s => $(s).disabled = !isPh);
+	if (one.photo) $('#tPhoto').value = one.photo;
+	$('#tZoom').value = one.zoom; $('#oZoom').textContent = (+one.zoom).toFixed(2);
+	$('#tPx').value = one.px * 100; $('#oPx').textContent = Math.round(one.px * 100);
+	$('#tPy').value = one.py * 100; $('#oPy').textContent = Math.round(one.py * 100);
+	if (!isPh) $('#fillCustom').value = colorOf(one.fill);
+	$('#bSwap').disabled = ts.length !== 2;
+	$('#bMerge').disabled = ts.length < 2;
+	$('#tInfo').textContent = ts.length === 1 ? `Позиція ${one.x + 1}:${one.y + 1} · розмір ${one.w}×${one.h} · ${sh || 'своя форма'}` : `${ts.length} форм вибрано — зміни застосовуються до всіх`;
+}
+$('#shapes').onclick = e => { const s = e.target.closest('.shape'); if (s) setShape(s.dataset.s); };
+function setShape(k) { editSel(t => { const cur = shapeOf(t.c); if (cur === k) return; let c = SHAPES[k].slice(); t.c = c; }); }
+$('#corners').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.c; const v = selTiles()[0].c[i] ? 0 : 1; editSel(t => { t.c = t.c.slice(); t.c[i] = v; }); };
+$('#bRot').onclick = () => editSel(t => t.c = rotCW(t.c));
+$('#bFlipH').onclick = () => editSel(t => t.c = [t.c[1], t.c[0], t.c[3], t.c[2]]);
+$('#fillSw').onclick = e => { const f = e.target.dataset.f; if (f) setFill(f); };
+// put photo p in tile t; if that artist is already elsewhere on the canvas, the two cells trade places
+function placePhoto(t, p) {
+	const o = S.tiles.find(o => o !== t && o.fill === 'photo' && artistOf(o.photo) === artistOf(p));
+	if (o) {
+		if (t.fill === 'photo' && t.photo) { o.photo = t.photo; o.zoom = t.zoom; o.px = t.px; o.py = t.py; }
+		else brandTile(o, Math.random);
+		toast('Цей артист уже був на слайді — фото помінялися місцями');
+	}
+	t.fill = 'photo'; t.photo = p; t.zoom = 1; t.px = .5; t.py = .5;
+}
+function setFill(f) {
+	editSel(t => {
+		if (f === 'photo') { t.fill = 'photo'; if (!t.photo) { const used = new Set(S.tiles.filter(o => o.fill === 'photo').map(o => artistOf(o.photo))); const p = PHOTOS.find(p => !used.has(artistOf(p)) && !S.photosOff.includes(p)); if (!p) { toast('Усі артисти вже на слайді'); return; } t.photo = p; } }
+		else { t.fill = f; t.color = f; }
+	});
+}
+$('#fillCustom').oninput = e => editSel(t => { t.fill = e.target.value; t.color = e.target.value; }, 'custom');
+$('#tPhoto').onchange = e => editSel(t => placePhoto(t, e.target.value));
+$('#tZoom').oninput = e => editSel(t => t.zoom = +e.target.value, 'zoom');
+$('#tPx').oninput = e => editSel(t => t.px = e.target.value / 100, 'px');
+$('#tPy').oninput = e => editSel(t => t.py = e.target.value / 100, 'py');
+$('#bReframe').onclick = () => editSel(t => { t.zoom = 1; t.px = .5; t.py = .5; });
+
+function clearArea(x, y, w, h, keep) { S.tiles = S.tiles.filter(t => t === keep || !(t.x < x + w && x < t.x + t.w && t.y < y + h && y < t.y + t.h)); }
+function merge2() {
+	const ts = selTiles(); if (ts.length < 2) return;
+	const x = Math.min(...ts.map(t => t.x)), y = Math.min(...ts.map(t => t.y));
+	const x2 = Math.max(...ts.map(t => t.x + t.w)), y2 = Math.max(...ts.map(t => t.y + t.h));
+	const base = ts.find(t => t.fill === 'photo') || ts[0];
+	mutate(() => { const n = Object.assign({}, base, { id: uid(), x, y, w: x2 - x, h: y2 - y, zoom: 1, px: .5, py: .5 }); clearArea(x, y, n.w, n.h); S.tiles.push(n); normalize(); sel = new Set([n.id]); });
+}
+function split() {
+	mutate(() => {
+		const ns = new Set();
+		selTiles().forEach(t => {
+			if (t.w * t.h === 1) { ns.add(t.id); return; }
+			S.tiles = S.tiles.filter(o => o !== t);
+			for (let j = 0; j < t.h; j++) for (let i = 0; i < t.w; i++) { const n = Object.assign({}, t, { id: uid(), x: t.x + i, y: t.y + j, w: 1, h: 1 }); S.tiles.push(n); ns.add(n.id); }
+		});
+		sel = ns;
+	});
+}
+function resize(dw, dh) {
+	const t = selTiles()[0]; if (!t) return; const G = geo();
+	const w = Math.max(1, Math.min(G.cols - t.x, t.w + dw)), h = Math.max(1, Math.min(G.rows - t.y, t.h + dh));
+	if (w === t.w && h === t.h) return;
+	mutate(() => { t.w = w; t.h = h; clearArea(t.x, t.y, w, h, t); normalize(); sel = new Set([t.id]); });
+}
+$('#bMerge').onclick = merge2; $('#bSplit').onclick = split;
+$('#bWm').onclick = () => resize(-1, 0); $('#bWp').onclick = () => resize(1, 0);
+$('#bHm').onclick = () => resize(0, -1); $('#bHp').onclick = () => resize(0, 1);
+$('#bSwap').onclick = () => {
+	const [a, b] = selTiles(); if (!a || !b) return;
+	mutate(() => { const keys = ['fill', 'color', 'photo', 'zoom', 'px', 'py']; keys.forEach(k => { const v = a[k]; a[k] = b[k]; b[k] = v; }); });
+};
+
+/* generator buttons */
+$('#bGen').onclick = () => mutate(() => { S.gen.seed = Math.floor(Math.random() * 99999) + 1; generate(); sel.clear(); });
+$('#bShufPh').onclick = () => mutate(() => assignPhotos(rng(Math.random() * 1e9)));
+$('#bShufSh').onclick = () => mutate(() => { const r = rng(Math.random() * 1e9); S.tiles.forEach(t => t.c = randCorners(weightedShape(r), r)); });
+$('#bShufCol').onclick = () => mutate(() => { const r = rng(Math.random() * 1e9); S.tiles.forEach(t => { t.color = pickColor(r); if (t.fill !== 'photo') t.fill = t.color; }); });
+
+/* library */
+function buildLib() {
+	$('#lib').innerHTML = PHOTOS.map(p => `<div class="th" draggable="true" data-p="${p}" title="${p}"><img src="${src(p)}" alt=""><span class="eye">●</span><span class="cnt"></span></div>`).join('');
+}
+function updateLib() {
+	const cur = selTiles()[0];
+	document.querySelectorAll('.th').forEach(e => {
+		const p = e.dataset.p, n = S.tiles.filter(t => t.fill === 'photo' && t.photo === p).length;
+		e.querySelector('.cnt').textContent = n || '';
+		e.classList.toggle('off', S.photosOff.includes(p));
+		e.classList.toggle('cur', !!cur && cur.fill === 'photo' && cur.photo === p);
+	});
+}
+$('#lib').onclick = e => {
+	const th = e.target.closest('.th'); if (!th) return; const p = th.dataset.p;
+	if (e.target.classList.contains('eye')) { mutate(() => S.photosOff = S.photosOff.includes(p) ? S.photosOff.filter(x => x !== p) : [...S.photosOff, p]); return; }
+	if (!sel.size) { toast('Спершу вибери форму на слайді'); return; }
+	editSel(t => placePhoto(t, p));
+};
+$('#lib').addEventListener('dragstart', e => { const th = e.target.closest('.th'); if (th) e.dataTransfer.setData('text/plain', th.dataset.p); });
+stage.addEventListener('dragover', e => { const el = e.target.closest('.tile'); if (!el) return; e.preventDefault(); document.querySelectorAll('.tile.drop').forEach(x => x !== el && x.classList.remove('drop')); el.classList.add('drop'); });
+stage.addEventListener('dragleave', e => { const el = e.target.closest('.tile'); if (el) el.classList.remove('drop'); });
+stage.addEventListener('drop', e => {
+	e.preventDefault(); document.querySelectorAll('.tile.drop').forEach(x => x.classList.remove('drop'));
+	const el = e.target.closest('.tile'), p = e.dataTransfer.getData('text/plain'); if (!el || !PHOTOS.includes(p)) return;
+	const t = S.tiles.find(t => t.id === el.dataset.id);
+	mutate(() => placePhoto(t, p)); sel = new Set([t.id]); render();
+});
+
+/* ---------- stage interaction ---------- */
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+	const el = e.target.closest('.tile'); if (!el || document.body.classList.contains('present')) return;
+	const id = el.dataset.id, t = S.tiles.find(t => t.id === id);
+	if (e.shiftKey || e.metaKey) { sel.has(id) ? sel.delete(id) : sel.add(id); render(); return; }
+	if (sel.size === 1 && sel.has(id) && t.fill === 'photo') {
+		const R = rect(t), B = imgBox(t, R.w, R.h);
+		drag = { t, sx: e.clientX, sy: e.clientY, x0: B.x, y0: B.y, fx: R.w - B.w, fy: R.h - B.h, moved: false };
+		stage.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; return;
+	}
+	sel = new Set([id]); render();
+});
+stage.addEventListener('pointermove', e => {
+	if (!drag) return;
+	const dx = (e.clientX - drag.sx) / scale, dy = (e.clientY - drag.sy) / scale;
+	const t = drag.t;
+	mutate(() => {
+		if (drag.fx < -0.5) t.px = Math.min(1, Math.max(0, (drag.x0 + dx) / drag.fx));
+		if (drag.fy < -0.5) t.py = Math.min(1, Math.max(0, (drag.y0 + dy) / drag.fy));
+	}, 'pan');
+});
+stage.addEventListener('pointerup', () => { if (drag) { const el = els.get(drag.t.id); if (el) el.style.cursor = ''; drag = null; } });
+stage.addEventListener('wheel', e => {
+	const el = e.target.closest('.tile'); if (!el || !sel.has(el.dataset.id)) return;
+	const t = S.tiles.find(t => t.id === el.dataset.id); if (t.fill !== 'photo') return;
+	e.preventDefault();
+	mutate(() => { t.zoom = Math.min(4, Math.max(1, t.zoom * Math.exp(-e.deltaY * 0.0015))); }, 'wheel');
+}, { passive: false });
+
+function neighbour(dx, dy) {
+	const t = selTiles()[0]; if (!t) { const f = S.tiles[0]; if (f) sel = new Set([f.id]); render(); return; }
+	const cx = dx > 0 ? t.x + t.w : dx < 0 ? t.x - 1 : t.x, cy = dy > 0 ? t.y + t.h : dy < 0 ? t.y - 1 : t.y;
+	const n = S.tiles.find(o => cx >= o.x && cx < o.x + o.w && cy >= o.y && cy < o.y + o.h);
+	if (n) { sel = new Set([n.id]); render(); }
+}
+document.addEventListener('keydown', e => {
+	const inField = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'range' && document.activeElement.type !== 'checkbox';
+	const mod = e.metaKey || e.ctrlKey;
+	if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+	if (inField) return;
+	if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); sel = new Set(S.tiles.map(t => t.id)); render(); return; }
+	if (mod) return;
+	const k = e.key.toLowerCase();
+	if (k === 'escape') { if (document.body.classList.contains('present')) togglePresent(); else { sel.clear(); render(); } return; }
+	if (k === 'p') return togglePresent();
+	if (k === 'o') return mutate(() => S.ov.on = !S.ov.on);
+	if (k === ' ') { e.preventDefault(); return mutate(() => S.ov.play = !S.ov.play); }
+	if (k === '.') return $('#bOvNext').click();
+	if (k === 'g') return toggleGrid();
+	if (k >= '1' && k <= '5') return setShape(SHAPE_KEYS[+k - 1]);
+	if (k === 'q') return $('#bRot').click();
+	if (k === 'm') return merge2();
+	if (k === 's') return split();
+	if (k === 'f') { const t = selTiles()[0]; if (t) setFill(t.fill === 'photo' ? (t.color && t.color !== 'photo' ? t.color : 'burgundy') : 'photo'); return; }
+	if (k === 'c') { const t = selTiles()[0]; if (!t) return; const keys = Object.keys(PALETTE); const cur = keys.indexOf(t.fill); setFill(keys[(cur + 1) % keys.length]); return; }
+	const arrows = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] };
+	if (arrows[k]) { e.preventDefault(); neighbour(...arrows[k]); }
+});
+
+/* ---------- topbar ---------- */
+$('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
+function toggleGrid() { showGrid = !showGrid; $('#bGrid').classList.toggle('on', showGrid); render(); }
+$('#bGrid').onclick = toggleGrid;
+function togglePresent() {
+	const on = document.body.classList.toggle('present');
+	if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+	if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+	requestAnimationFrame(fit);
+}
+$('#bPresent').onclick = togglePresent;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('present')) { document.body.classList.remove('present'); requestAnimationFrame(fit); } });
+$('#bPlay').onclick = play;
+function play() {
+	S.tiles.forEach(t => {
+		const el = els.get(t.id); if (!el) return;
+		const n = t.c.filter(Boolean).length; let o = '50% 50%';
+		if (n === 1) o = ['100% 100%', '0% 100%', '0% 0%', '100% 0%'][t.c.indexOf(1)];
+		if (n === 2 && t.c[0] && t.c[1]) o = '50% 100%'; if (n === 2 && t.c[2] && t.c[3]) o = '50% 0%';
+		if (n === 2 && t.c[1] && t.c[2]) o = '0% 50%'; if (n === 2 && t.c[0] && t.c[3]) o = '100% 50%';
+		el.style.transformOrigin = o;
+		const d = (t.x + t.y) * 70;
+		el.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 750, delay: d, easing: 'cubic-bezier(.2,.9,.25,1.12)', fill: 'backwards' });
+		const img = el.firstChild; if (img.style.display !== 'none') img.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 1400, delay: d, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+	});
+}
+
+/* ---------- export ---------- */
+async function toCanvas(k, maxW) {
+	const c = document.createElement('canvas'); const kk = maxW ? maxW / W : k;
+	c.width = Math.round(W * kk); c.height = Math.round(H * kk);
+	const x = c.getContext('2d'); x.scale(kk, kk);
+	x.fillStyle = S.bg; x.fillRect(0, 0, W, H);
+	const G = geo();
+	await Promise.all(Object.values(imgs).map(i => i.decode ? i.decode().catch(() => {}) : 0));
+	for (const t of S.tiles) {
+		const R = rect(t, G), w = R.w + S.bleed, h = R.h + S.bleed;
+		x.save(); x.beginPath(); x.roundRect(R.L, R.T, w, h, radii(t, R.w, R.h)); x.clip();
+		if (t.fill === 'photo' && t.photo && imgs[t.photo]) {
+			const B = imgBox(t, w, h);
+			x.fillStyle = colorOf(t.color || 'burgundy'); x.fillRect(R.L, R.T, w, h);
+			x.filter = filterCss(); x.drawImage(imgs[t.photo], R.L + B.x, R.T + B.y, B.w, B.h); x.filter = 'none';
+			if (S.tintOp) { x.globalCompositeOperation = S.blend === 'normal' ? 'source-over' : S.blend; x.globalAlpha = S.tintOp / 100; x.fillStyle = S.tint; x.fillRect(R.L, R.T, w, h); }
+		} else { x.fillStyle = colorOf(t.fill === 'photo' ? (t.color || 'burgundy') : t.fill); x.fillRect(R.L, R.T, w, h); }
+		x.restore();
+	}
+	if (S.ov.on && ovCells.length) {
+		const g = ovGeo();
+		x.save(); x.globalAlpha = S.ov.opacity / 100; x.globalCompositeOperation = S.ov.blend === 'normal' ? 'source-over' : S.ov.blend;
+		for (const cc of ovCells) {
+			if (cc.g) { x.fillStyle = colorOf(cc.g); x.fillRect(cc.x * g.s, cc.y * g.s, g.s + .5, g.s + .5); }
+			x.beginPath(); x.roundRect(cc.x * g.s, cc.y * g.s, g.s + .5, g.s + .5, cc.c.map(v => v ? g.s : 0)); x.fillStyle = colorOf(cc.color); x.fill(); }
+		x.restore();
+	}
+	return c;
+}
+function download(name, blobOrUrl) {
+	const a = document.createElement('a'); a.download = name;
+	a.href = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl); a.click();
+	setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+async function exportPng(k) { const c = await toCanvas(k); c.toBlob(b => download(`collage-${stamp()}.png`, b), 'image/png'); toast('PNG збережено'); }
+$('#bPng').onclick = () => exportPng(1); $('#bPng2').onclick = () => exportPng(2);
+$('#bJson').onclick = () => download(`collage-${stamp()}.json`, new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }));
+async function copySettings() {
+	const text = JSON.stringify(S, null, 1);
+	try { await navigator.clipboard.writeText(text); }
+	catch (e) {   // clipboard API blocked (e.g. page opened as a file): fall back to a hidden textarea
+		const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+		document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+	}
+	toast('Налаштування скопійовано');
+}
+$('#bCopy').onclick = copySettings; $('#bCopy2').onclick = copySettings;
+$('#bImport').onclick = () => $('#fImport').click();
+$('#fImport').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const o = JSON.parse(await f.text()); mutate(() => { S = merge(o.state || o); sanitize(); }); toast('Імпортовано'); } catch (err) { toast('Не вдалося прочитати JSON'); } e.target.value = ''; };
+$('#bReset').onclick = () => { if (!confirm('Скинути налаштування до початкових? (Збережені версії залишаться)')) return; mutate(() => { S = defaults(); generate(); sel.clear(); }); };
+$('#bHtml').onclick = () => {
+	const G = geo(), pc = (v, of) => +(v / of * 100).toFixed(4) + '%';
+	const tiles = S.tiles.map(t => {
+		const R = rect(t, G), r = radii(t, R.w, R.h);
+		const br = r.map(v => pc(v, R.w)).join(' ') + ' / ' + r.map(v => pc(v, R.h)).join(' ');
+		const box = `left:${pc(R.L, W)};top:${pc(R.T, H)};width:calc(${pc(R.w, W)} + 1px);height:calc(${pc(R.h, H)} + 1px);border-radius:${br}`;
+		if (t.fill === 'photo' && t.photo) {
+			const B = imgBox(t, R.w, R.h);
+			const tint = S.tintOp ? `<i style="position:absolute;inset:0;background:${S.tint};opacity:${S.tintOp / 100};mix-blend-mode:${S.blend}"></i>` : '';
+			return `<div class="t" style="${box};background:${colorOf(t.color || 'burgundy')}"><img src="photos/${t.photo}.jpg" alt="" style="left:${pc(B.x, R.w)};top:${pc(B.y, R.h)};width:${pc(B.w, R.w)};height:${pc(B.h, R.h)}">${tint}</div>`;
+		}
+		return `<div class="t" style="${box};background:${colorOf(t.fill === 'photo' ? t.color || 'burgundy' : t.fill)}"></div>`;
+	}).join('\n\t');
+	const html = `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>Collage</title><style>
+html,body{margin:0;height:100%;background:#000;display:grid;place-items:center;overflow:hidden}
+.collage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;overflow:hidden;background:${S.bg}}
+.collage .t{position:absolute;overflow:hidden;isolation:isolate}
+.collage img{position:absolute;max-width:none;filter:${filterCss()}}
+</style></head><body>\n<div class="collage">\n\t${tiles}\n</div>\n</body></html>\n`;
+	download(`collage-slide-${stamp()}.html`, new Blob([html], { type: 'text/html' }));
+	toast('HTML збережено — поклади поруч із папкою photos/');
+};
+
+/* versions */
+const getVers = () => { try { return JSON.parse(localStorage.getItem(VSTORE)) || []; } catch (e) { return []; } };
+function renderVers() {
+	const v = getVers();
+	$('#vers').innerHTML = v.length ? v.map((x, i) => `<div class="ver"><img src="${x.thumb}" data-load="${i}" title="Завантажити"><div><div class="n">${x.name.replace(/</g, '&lt;')}</div><div class="d">${new Date(x.date).toLocaleString('uk-UA')}</div>
+		<div class="b"><button class="btn" data-load="${i}">Відкрити</button><button class="btn" data-upd="${i}" title="Перезаписати поточним">⤓</button><button class="btn" data-del="${i}">✕</button></div></div></div>`).join('')
+		: '<div class="muted">Збережених версій ще немає. Збережи кілька варіантів, щоб порівняти.</div>';
+}
+async function snapshot(name) { const c = await toCanvas(1, 320); return { name, date: Date.now(), state: JSON.parse(JSON.stringify(S)), thumb: c.toDataURL('image/jpeg', .75) }; }
+$('#bSave').onclick = async () => {
+	const v = getVers(); const name = $('#vName').value.trim() || `Версія ${v.length + 1}`;
+	v.unshift(await snapshot(name));
+	try { localStorage.setItem(VSTORE, JSON.stringify(v)); } catch (e) { toast('Сховище переповнене — видали старі версії'); return; }
+	$('#vName').value = ''; renderVers(); toast('Збережено: ' + name);
+};
+$('#vers').onclick = async e => {
+	const d = e.target.dataset, v = getVers();
+	if (d.load != null) { const st = v[+d.load].state; mutate(() => { S = merge(st); sanitize(); sel.clear(); }); toast('Відкрито: ' + v[+d.load].name); }
+	if (d.upd != null) { v[+d.upd] = await snapshot(v[+d.upd].name); localStorage.setItem(VSTORE, JSON.stringify(v)); renderVers(); toast('Оновлено'); }
+	if (d.del != null) { if (!confirm(`Видалити «${v[+d.del].name}»?`)) return; v.splice(+d.del, 1); localStorage.setItem(VSTORE, JSON.stringify(v)); renderVers(); }
+};
+
+/* ---------- boot ---------- */
+PHOTOS.forEach(p => { const i = new Image(); i.src = src(p); i.onload = () => render(); imgs[p] = i; });
+if (!S.tiles.length) generate(); else sanitize();
+buildLib(); bindGlobals(); syncPanel(); renderVers();
+new ResizeObserver(fit).observe(wrap); fit(); render();
+</script>
+</body>
+</html>
