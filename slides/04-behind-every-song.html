@@ -112,6 +112,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .draw { --ease-fx: var(--ease-in-out); }
 .draw[data-step]:not(.on) { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); }
 .draw.on { clip-path: inset(0 0 0 0); }
+/* the path segments clip in px (a % clip tweens against the wrong width, so the line started late and stalled) */
+.path.thick.draw[data-step]:not(.on) { clip-path: inset(0px var(--w) 0px 0px); }
+.path.thick.draw.on { clip-path: inset(0px 0px 0px 0px); }
 .linear { --ease-fx: linear; }
 /* lines of a heading slide up from behind their own baseline */
 .line { overflow: hidden; padding: 0 .15em .16em 0; margin-bottom: -.16em; }
@@ -213,7 +216,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .path.dash.stone { background: repeating-linear-gradient(90deg, var(--stone) 0 8px, transparent 8px 16px); }
 /* the song travelling from songwriter to listener */
 .token { position: absolute; left: 308px; top: 578px; width: 44px; height: 44px; border-radius: 50%; background: var(--burgundy); color: var(--ivory); display: flex; align-items: center; justify-content: center; font-size: 24px; opacity: 0; }
-.token.on { animation: travel 9.17s linear 1.46s forwards; }
+/* the token rides the tip of the line: the script below reads where the line has drawn to */
 @keyframes travel { from { transform: translateX(0); opacity: 1; } 99% { opacity: 1; } to { transform: translateX(1328px); opacity: 0; } }
 
 /* Step 1 · focus on the partnership */
@@ -278,10 +281,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<div class="pcard-dash"></div>
 
 		<!-- the path from songwriter to listener; its middle breaks at step 3 -->
-		<div class="path thick draw linear" data-step="0" style="left: 302px; top: 598.75px; width: 458px; --delay: 1.46s; --dur: 3.16s"></div>
-		<div class="mid"><div class="path thick draw linear" data-step="0" style="left: 760px; top: 598.75px; width: 400px; --delay: 4.62s; --dur: 2.76s"></div></div>
+		<div class="path thick draw linear" data-step="0" style="left: 302px; top: 598.75px; width: 458px; --w: 458px; --delay: 1.46s; --dur: 3.16s"></div>
+		<div class="mid"><div class="path thick draw linear" data-step="0" style="left: 760px; top: 598.75px; width: 400px; --w: 400px; --delay: 4.62s; --dur: 2.76s"></div></div>
 		<div class="mid-dash"><div class="path thick dash stone" style="left: 760px; top: 598.75px; width: 400px"></div></div>
-		<div class="path thick draw linear" data-step="0" style="left: 1160px; top: 598.75px; width: 498px; --delay: 7.38s; --dur: 3.44s"></div>
+		<div class="path thick draw linear" data-step="0" style="left: 1160px; top: 598.75px; width: 498px; --w: 498px; --delay: 7.38s; --dur: 3.44s"></div>
 
 		<div class="group other">
 			<div class="gnode pop" data-step="0" style="left: 540px; --delay: 2.89s; --dur: .53s"></div>
@@ -477,6 +480,36 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		if (jump || step > 0) { clearTimeout(timer); rise.pause(); rise.classList.remove('play'); star.classList.add('show'); return; }
 		star.classList.remove('show');
 		timer = setTimeout(() => { rise.currentTime = 0; rise.classList.add('play'); rise.play().catch(() => star.classList.add('show')); }, 700);
+	});
+})();
+</script>
+<script>
+/* the song rides the tip of the line as it draws, all the way into the phone */
+(() => {
+	const token = document.querySelector('.token');
+	const paths = [...document.querySelectorAll('.path.thick.draw')];
+	const X0 = 330, END = 1658;            // the token's centre at rest; the phone's edge
+	let raf = 0;
+	const tip = () => {
+		let x = 0;
+		for (const p of paths) {
+			const m = /inset\(\S+ ([\d.]+)(px|%)/.exec(getComputedStyle(p).clipPath);
+			const cut = !m ? 0 : m[2] === '%' ? parseFloat(m[1]) / 100 : parseFloat(m[1]) / p.offsetWidth;
+			const shown = Math.max(0, Math.min(1, 1 - cut));
+			if (shown > 0.001) x = Math.max(x, p.offsetLeft + p.offsetWidth * shown);
+		}
+		return x;
+	};
+	const run = () => {
+		const x = tip();
+		token.style.transform = `translateX(${Math.max(0, x - X0)}px)`;
+		token.style.opacity = x < X0 - 10 || x >= END - 2 ? 0 : 1;
+		if (x < END - 2) raf = requestAnimationFrame(run);
+	};
+	document.addEventListener('slidestep', (e) => {
+		cancelAnimationFrame(raf);
+		if (e.detail.step === 0 && !e.detail.jump) raf = requestAnimationFrame(run);
+		else token.style.opacity = 0;
 	});
 })();
 </script>
