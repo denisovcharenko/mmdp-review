@@ -506,7 +506,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	const FACES = [];
 	const SINGER = {ready: false};
 	const bake = (src, into) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 192; cv.getContext('2d').drawImage(im, 0, 0, 192, 192); into.cv = cv; into.ready = true; }; im.src = src; };
-	for (let i = 1; i <= 8; i++) { const f = {ready: false}; FACES.push(f); bake(`assets/people/person-${i}.svg`, f); }
+	for (let i = 1; i <= 13; i++) { const f = {ready: false}; FACES.push(f); bake(`assets/people/person-${i}.svg`, f); }
 	bake('assets/singer.svg', SINGER);
 	const portrait = (c, x, y, rr, face, col) => {
 		if (!face || !face.ready) return false;
@@ -554,7 +554,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			const X = (x - cx) * mag + cx + ox, Y = (y - cy) * mag + cy + oy;          // after the lens
 			const rr = d.r * s;
 			if (X < -rr || Y < -rr || X > c.canvas.width + rr || Y > c.canvas.height + rr) continue;
-			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, d.o * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null, FACES[d.k ?? (d.k = Math.floor(Math.abs(Math.sin(d.x * 12.9898 + d.y * 78.233)) * 43758.5453) % 8)]);
+			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, d.o * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null, FACES[d.k ?? (d.k = Math.floor(Math.abs(Math.sin(d.x * 12.9898 + d.y * 78.233)) * 43758.5453) % 13)]);
 		}
 		const hx = (F.x - cx) * mag + cx + ox, hy = (F.y - cy) * mag + cy + oy;
 		const hr = 6 * s;
