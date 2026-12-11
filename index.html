@@ -33,6 +33,8 @@ const SLIDES = [
 	'slides/11-monacos-values.html',
 ];
 
+// how many steps each slide has (every press of → is one frame of the deck); a slide that is open reports its own
+const STEPS = [1, 4, 4, 4, 2, 5, 1, 2, 4, 5, 5, 5];
 let index = -1;
 let frame = null;
 let busy = false;
@@ -68,7 +70,7 @@ function open(i, atEnd, cut) {
 	}, {once: true});
 	frame = f;
 	index = i;
-	hud.textContent = `SLIDE ${i + 1} / ${SLIDES.length}`;
+	count();
 }
 
 // the slides tell us when they have no more steps
@@ -83,6 +85,18 @@ addEventListener('keydown', (e) => {
 	const map = {ArrowRight: 'next', ArrowDown: 'next', PageDown: 'next', ' ': 'next', Enter: 'next', ArrowLeft: 'prev', ArrowUp: 'prev', PageUp: 'prev'};
 	if (map[e.key] && frame) { e.preventDefault(); frame.contentWindow.postMessage({mmdp: map[e.key]}, '*'); }
 });
+// the counter runs over every step of the whole deck, like the client's version (e.g. 31 / 47)
+function count() {
+	let step = 0;
+	try {
+		const sl = frame && frame.contentWindow && frame.contentWindow.slide;
+		if (sl) { STEPS[index] = sl.last + 1; step = Math.max(0, sl.step); }
+	} catch (e) { /* opened from disk: the slide is not readable, keep the list */ }
+	const before = STEPS.slice(0, index).reduce((a, b) => a + b, 0);
+	const total = STEPS.reduce((a, b) => a + b, 0);
+	hud.textContent = `${Math.min(total, before + step + 1)} / ${total}`;
+}
+setInterval(count, 150);
 open(0);
 </script>
 </body>
