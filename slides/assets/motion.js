@@ -41,7 +41,7 @@
 	function easeFor(el, appearing) {
 		if (!appearing) return 'power3.in';
 		const c = el.classList;
-		if (c.contains('pop')) return 'back.out(2.4)';
+		if (c.contains('pop')) return 'back.out(1.3)';   // a small give (~5% past), premium rather than cartoon
 		if (c.contains('swell') || c.contains('emblem') || c.contains('mess-item') || c.contains('card') || c.contains('person') || c.contains('photo')) return give;
 		if (c.contains('linear')) return 'none';
 		if (c.contains('draw')) return 'power3.inOut';
@@ -60,7 +60,7 @@
 		setState(el, now);
 		const to = pose(t);
 		const appearing = visible(el, now);
-		const dur = Math.max(.35, to.dur || 1) * (appearing ? 1.1 : .9);
+		const dur = Math.max(.35, to.dur || 1) * (appearing ? 1.1 : 1.25);   // leaving takes ~70% of arriving, so steps don't snap away
 		// only clip when the element really draws itself with a clip: an inset(0) clip on anything else crops
 		// whatever overflows its box (rotated icons, shadows) into squares while it moves
 		const FULL = 'inset(0% 0% 0% 0%)';
