@@ -16,14 +16,16 @@
 	function origin() {
 		const from = slide.dataset.exitFrom || '960,540';
 		if (from === '@hero' && window.heroNow) { const L = window.heroNow; return {x: L.x, y: L.y, w: 0, h: 0, r: L.r, el: null, hero: true}; }
+		// one of the background rings: "@ring:700,700,470" fills that circle with the next ground, then opens it out
+		if (from.startsWith('@ring:')) { const [x, y, r] = from.slice(6).split(',').map(Number); return {x, y, w: 0, h: 0, r, el: null, hero: true}; }
 		if (from === '@lens' && window.lensNow) { const L = window.lensNow; return {x: L.x, y: L.y, w: 0, h: 0, r: L.r, el: null}; }
 		if (/^\d/.test(from)) { const [x, y] = from.split(',').map(Number); return {x, y, w: 0, h: 0, el: null}; }
 		const el = slide.querySelector(from);
 		if (!el) return {x: 960, y: 540, w: 0, h: 0, el: null};
 		const s = slide.getBoundingClientRect(), r = el.getBoundingClientRect(), k = s.width / W;
 		const o = {x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k, w: r.width / k, h: r.height / k, el};
-		// a small dot: the next slide's ground grows straight out of it, from its own size
-		if (slide.dataset.exitShape === 'circle' && o.w < 40) Object.assign(o, {r: o.w / 2, hero: true, el: null, dot: el});
+		// a small dot or a round face: the next slide's ground fills it, then grows straight out of it, from its own size
+		if (slide.dataset.exitShape === 'circle' && (o.w < 40 || el.classList.contains('face'))) Object.assign(o, {r: o.w / 2, hero: true, el: null, dot: el});
 		return o;
 	}
 

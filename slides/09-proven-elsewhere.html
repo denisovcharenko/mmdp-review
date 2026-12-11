@@ -195,7 +195,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .camp .what { margin-top: 14px; font-size: 17px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--on-burgundy-soft, #F2C5D0); }
 /* the "from → to" arrow: a thin drawn line with an open head, in the booklet's hairline style (not the font's arrow glyph) */
 .stat .number .arrow { display: inline-block; width: .9em; height: .6em; margin: 0 .2em 0 .16em; vertical-align: .14em; overflow: visible; }
-.stat .number .arrow path { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.stat .number .arrow path { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; vector-effect: non-scaling-stroke; }
 /* the slide opens on its title alone, said big in the middle; it then settles into its place and the rest comes in */
 .intro-title { transform-origin: 0 0; transform: translateY(300px) scale(var(--big, 1.5)); transition: transform 1.3s var(--ease-in-out); }
 .intro-title.settle { transform: none; }
@@ -212,7 +212,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 <body>
 <!-- Slide 9 of 11: Proven elsewhere. Press → to play each step, ← to go back. -->
 <div class="stage">
-<section class="slide dark" data-exit-to="light" data-exit-from='960,540' data-exit-shape="circle">
+<section class="slide dark" data-exit-to="light" data-exit-from='.camp .face.ini' data-exit-shape="circle">
 	<svg class="circles" width="1920" height="1080" aria-hidden="true">
 		<g><circle class="disc" cx="1460" cy="560" r="720"/><circle class="ring" cx="1460" cy="560" r="720" pathLength="1" transform="rotate(-90 1460 560)"/></g>
 		<g><circle class="disc" cx="1620" cy="480" r="430"/><circle class="ring" cx="1620" cy="480" r="430" pathLength="1" transform="rotate(-50 1620 480)"/></g>
