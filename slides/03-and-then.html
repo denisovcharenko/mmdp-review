@@ -208,7 +208,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 <body>
 <!-- Slide 3 of 11: And then?. Press → to play each step, ← to go back. -->
 <div class="stage">
-<section class="slide dark black" data-exit-to="light" data-exit-from='#lens-tag' data-exit-shape="circle">
+<section class="slide dark black" data-exit-to="light" data-exit-from="@lens" data-exit-shape="circle" data-exit-keep>
 	<svg class="circles" width="1920" height="1080" aria-hidden="true">
 		<g><circle class="disc" cx="1880" cy="-60" r="820"/><circle class="ring" cx="1880" cy="-60" r="820" pathLength="1" transform="rotate(-90 1880 -60)"/></g>
 		<g><circle class="disc" cx="140" cy="1150" r="540"/><circle class="ring" cx="140" cy="1150" r="540" pathLength="1" transform="rotate(-50 140 1150)"/></g>
@@ -602,6 +602,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		heroTag.style.top = `${F.y - 52}px`;
 		if (st.lensO > 0) {
 			const L = lensAt(st.lensP);
+			window.lensNow = {x: L.x, y: L.y, r: R};   // the exit grows the next slide out of the lens
 			lens(L, st);
 			const w = lensTag.offsetWidth;
 			lensTag.style.left = `${L.x + R + 24 + w > 1880 ? L.x - R - 24 - w : L.x + R + 24}px`;

@@ -13,6 +13,7 @@
 
 	function origin() {
 		const from = slide.dataset.exitFrom || '960,540';
+		if (from === '@lens' && window.lensNow) { const L = window.lensNow; return {x: L.x, y: L.y, w: 0, h: 0, r: L.r, el: null}; }
 		if (/^\d/.test(from)) { const [x, y] = from.split(',').map(Number); return {x, y, w: 0, h: 0, el: null}; }
 		const el = slide.querySelector(from);
 		if (!el) return {x: 960, y: 540, w: 0, h: 0, el: null};
@@ -28,7 +29,7 @@
 		const rest = [...slide.children].filter((c) => !(o.el && c.contains(o.el)) && !c.classList.contains('meta'));
 		const p = card
 			? {t: o.y - o.h / 2, l: o.x - o.w / 2, b: H - (o.y + o.h / 2), r: W - (o.x + o.w / 2), round: 18}
-			: {rad: 0};
+			: {rad: o.r || 0};
 		const paint = () => {
 			bloom.style.clipPath = card
 				? `inset(${p.t}px ${p.r}px ${p.b}px ${p.l}px round ${p.round}px)`
@@ -62,14 +63,15 @@
 			return;
 		}
 		const tl = gsap.timeline({onComplete: done});
-		tl.to(rest, {opacity: 0, duration: .6, ease: 'power1.inOut'}, 0);
+		const keep = slide.hasAttribute('data-exit-keep');   // keep the scene: the next slide opens out of the lens over it
+		if (!keep) tl.to(rest, {opacity: 0, duration: .6, ease: 'power1.inOut'}, 0);
 		if (o.el) tl.to(o.el, {scale: 1.06, duration: .5, ease: 'sine.inOut', transformOrigin: '50% 50%'}, 0);
 		if (card) {
 			tl.set(bloom, {opacity: 0}, 0)
 				.to(bloom, {opacity: 1, duration: .35, ease: 'sine.inOut'}, .35)
 				.to(p, {t: 0, l: 0, b: 0, r: 0, round: 0, duration: 1.15, ease: 'power3.inOut', onUpdate: paint}, .45);
 		} else {
-			tl.to(p, {rad: far, duration: 1.35, ease: 'power3.inOut', onUpdate: paint}, .3);
+			tl.to(p, keep ? {rad: far, duration: 1.7, ease: 'power2.inOut', onUpdate: paint} : {rad: far, duration: 1.35, ease: 'power3.inOut', onUpdate: paint}, keep ? 0 : .3);
 		}
 		tl.to(slide.querySelector('.meta'), {opacity: 0, duration: .5}, .8);
 	});
