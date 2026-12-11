@@ -211,3 +211,5 @@ b { font-weight: var(--accent-weight); }
 .card.pic .names div { margin-bottom: 4px; }
 .card.pic .note { min-height: 0; color: var(--on-burgundy-soft); font-size: 21px; }
 .card .credit { position: absolute !important; left: 32px; bottom: 14px; font-size: 12px; letter-spacing: .02em; color: rgba(255, 255, 255, .55); }
+/* the figure is cut by the emblem circle, so the shoulders run into the ring instead of stopping short */
+.emblem .figure { clip-path: circle(92px at 100px 100px) view-box; }
