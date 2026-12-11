@@ -470,6 +470,12 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		const d = {x: rnd() * 1920, y: rnd() * 1080, r: 4.2 + rnd() * 2.2, o: .35 + rnd() * .55, d: rnd(), hair: rnd() < .5, rose: rnd() < .14};
 		if (Math.hypot(d.x - F.x, d.y - F.y) > 16) dots.push(d);
 	}
+	// a close ring of artists right around her, so the first frames are full of faces
+	for (let tries = 0, n = 0; n < 40 && tries < 6000; tries++) {
+		const ang = rnd() * Math.PI * 2, rad = 15 + Math.pow(rnd(), 1.8) * 120;
+		const d = {x: F.x + Math.cos(ang) * rad, y: F.y + Math.sin(ang) * rad * .8, r: 4.4 + rnd() * 1.6, o: .45 + rnd() * .5, d: rnd(), hair: rnd() < .5, rose: rnd() < .14};
+		if (dots.every((e) => Math.hypot(e.x - d.x, e.y - d.y) > (e.r + d.r) * 1.05)) { dots.push(d); n++; }
+	}
 
 	const clamp = (v) => Math.max(0, Math.min(1, v));
 	const prog = (t, start, dur) => clamp((t - start) / dur);
@@ -493,10 +499,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		const z = step === 2 ? t : 1e6;
 		return {
 			// the artists drift in from the edges slowly, then the whole crowd eases away (gentle sine, longer)
-			s: Math.exp(Math.log(S0) * (1 - (1 - Math.cos(Math.PI * prog(z, .2, 6.8))) / 2)),
+			s: Math.exp(Math.log(S0) * (1 - (1 - Math.cos(Math.PI * prog(z, .2, 10))) / 2)),
 			fade: step === 2 ? (1 - Math.cos(Math.PI * prog(t, .1, 2.2))) / 2 : 1,
 			lost: step === 3 ? inOut(prog(t, 1.33, 1.33)) : 0,
-			ring: step === 2 ? out(prog(t, 6.2, .8)) : 1 - inOut(prog(t, 1.07, 1.33)),
+			ring: step === 2 ? out(prog(t, 9.4, .8)) : 1 - inOut(prog(t, 1.07, 1.33)),
 			lensP: step === 3 ? Math.min(.94, prog(t, 1.13, 4.67)) : 0,
 			lensO: step === 3 ? out(prog(t, 1.13, .6)) : 0,
 		};
