@@ -382,7 +382,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		};
 	};
 	// waves out of Monaco: every 2.4 s a front leaves the dot and runs out across the map
-	const WAVE = {every: 2.4, speed: 520, width: 70, from: 5.6};
+	const WAVE = {every: 3.4, speed: 330, width: 150, from: 5.6};
 	const boost = (d, t) => {
 		if (t < WAVE.from) return 0;
 		const age = t - WAVE.from;
@@ -391,7 +391,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			const r = ((age - k * WAVE.every) % (WAVE.every * 4) + WAVE.every * 4) % (WAVE.every * 4) * WAVE.speed;
 			if (age - k * WAVE.every < 0) continue;
 			const x = (d - r) / WAVE.width;
-			b = Math.max(b, Math.exp(-x * x) * Math.max(0, 1 - r / 2600));
+			b = Math.max(b, Math.exp(-x * x) * Math.max(0, 1 - r / 2200) * Math.min(1, r / 120));
 		}
 		return b;
 	};
@@ -420,9 +420,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 				const q = proj(arr[i], arr[i + 1]);
 				if (q.z <= 0.02 || q.x < -20 || q.x > 1940 || q.y < -20 || q.y > 1100) continue;
 				const b = boost(Math.hypot(q.x - v.x, q.y - v.y), v.t);
-				ctx.fillStyle = b > .05 ? `rgb(255,${Math.round(197 + 58 * b)},${Math.round(208 + 47 * b)})` : '#F2C5D0';
-				ctx.globalAlpha = Math.min(1, a * v.a * ((.25 + .6 * q.z) * (q.x < 980 ? Math.max(.1, (q.x - 760) / 220) : 1) + .45 * b));
-				ctx.beginPath(); ctx.arc(q.x, q.y, r * (.6 + .4 * q.z) * (1 + .75 * b), 0, Math.PI * 2); ctx.fill();
+				ctx.fillStyle = b > .05 ? `rgb(255,${Math.round(197 + 34 * b)},${Math.round(208 + 28 * b)})` : '#F2C5D0';
+				ctx.globalAlpha = Math.min(1, a * v.a * ((.25 + .6 * q.z) * (q.x < 980 ? Math.max(.1, (q.x - 760) / 220) : 1) + .22 * b));
+				ctx.beginPath(); ctx.arc(q.x, q.y, r * (.6 + .4 * q.z) * (1 + .32 * b), 0, Math.PI * 2); ctx.fill();
 			}
 		};
 		const k = clamp((v.zoom - .35) / .5);
@@ -442,11 +442,11 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	window.outro = () => new Promise((done) => {
 		const rest = [...document.querySelectorAll('.slide > *:not(#globe):not(#mc-dot)')];
 		gsap.timeline({onComplete: done})
-			.to(rest, {opacity: 0, duration: .45, ease: 'power2.in'}, 0)
-			.to(dive, {k: 7, duration: 1.15, ease: 'expo.in'}, 0)
-			.to(dive, {fade: 0, duration: .4, ease: 'power1.in'}, .75)
-			.to('#mc-dot', {scale: 260, duration: .75, ease: 'expo.in'}, .55)
-			.to('#mc-dot', {boxShadow: '0 0 0 0 rgba(255,255,255,0)', duration: .3}, .55);
+			.to(rest, {opacity: 0, duration: .8, ease: 'power1.inOut'}, 0)
+			.to(dive, {k: 6, duration: 2.1, ease: 'power3.in'}, 0)
+			.to(dive, {fade: 0, duration: .7, ease: 'sine.in'}, 1.45)
+			.to('#mc-dot', {boxShadow: '0 0 0 0 rgba(255,255,255,0)', duration: .5, ease: 'sine.inOut'}, .3)
+			.to('#mc-dot', {scale: 260, duration: 1.4, ease: 'power3.in'}, .8);
 	});
 })();
 </script>

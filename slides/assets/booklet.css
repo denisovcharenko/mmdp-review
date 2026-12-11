@@ -153,7 +153,7 @@ b { font-weight: var(--accent-weight); }
 
 /* small capitals on burgundy: pale rose, not red */
 .dark .pillar .num, .dark .value .num, .dark .outcome .label { color: var(--on-burgundy-soft); }
-.dark .meta div { color: var(--on-burgundy-soft); opacity: .8; }
+.dark .meta div { color: #fff; opacity: .6; }
 .dark .meta .name { color: var(--ivory); opacity: 1; }
 
 /* the rings */

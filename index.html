@@ -55,7 +55,7 @@ function open(i, atEnd, cut) {
 		if (!old) { go(); busy = false; return; }
 		// a cut: the old slide has ended on the same ground the next one starts on (cover: white), so just fade in
 		if (cut) {
-			gsap.to(f, {opacity: 1, duration: .35, ease: 'power1.out', onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
+			gsap.to(f, {opacity: 1, duration: .7, ease: 'sine.inOut', onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
 			go();
 			return;
 		}
