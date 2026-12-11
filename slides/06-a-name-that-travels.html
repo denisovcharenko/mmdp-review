@@ -177,14 +177,14 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 /* ───────── This slide ───────── */
 .card {
-	position: absolute; top: 250px; width: 396px; height: 540px; border-radius: 6px; padding: 36px;
+	position: absolute; top: 250px; width: 440px; height: 540px; border-radius: 6px; padding: 36px;
 	display: flex; flex-direction: column; justify-content: space-between;
 	background: var(--burgundy); color: var(--ivory); --y: 60px; --dur: 1.13s;
 }
 .card .names { font-family: var(--font-accent); font-size: 50px; line-height: 1.12; letter-spacing: -0.02em; }
 .card .names div { margin-bottom: 14px; }
 .card .note { font-size: 24px; color: var(--ash); line-height: 1.3; min-height: 62px; }
-.card.open { background: none; color: var(--text); border: 2px dashed var(--burgundy); }
+.card.open { background: none; color: var(--text); border: 2px dashed var(--burgundy); padding: 30px; }   /* 30 + the 2px border = the 32px inset of the photo cards */
 .card.open .note { color: var(--stone); }
 .card.open .names.q { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); margin: 0; text-align: center; font-size: 200px; line-height: 1; color: var(--burgundy); }
 </style>
@@ -222,14 +222,14 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<div class="note"></div>
 		<div class="credit">Photo: credit to come</div>
 	</div>
-	<div class="card pic" data-step="2" style="left: 523px; background: var(--panel-rose)">
+	<div class="card pic" data-step="2" style="left: 508px; background: var(--panel-rose)">
 		<div class="ph"><img src="assets/photos/celine-dion.jpg" alt="Céline Dion"><img src="assets/photos/charlotte-cardin.jpg" alt="Charlotte Cardin"></div>
 		<div class="row"><span class="flag" style="width: 45px; height: 30px" title="QC"><svg viewBox="0 0 36 24"><rect width="36" height="24" fill="#003DA5"/><rect x="16" width="4" height="24" fill="#fff"/><rect y="10" width="36" height="4" fill="#fff"/><g transform="translate(4.5 0.6) scale(0.85)" fill="#fff"><path d="M5 0 C6.4 1.6 6.4 4 5 6.4 C3.6 4 3.6 1.6 5 0 Z"/><path d="M4.5 6.6 C3.4 4.6 1.1 4.3 0.5 5.8 C0 7.2 1.5 8 2.4 7.2 C1.8 7 1.6 6.3 2.2 5.9 C3 5.5 3.9 6.2 4.5 6.9 Z"/><path d="M5.5 6.6 C6.6 4.6 8.9 4.3 9.5 5.8 C10 7.2 8.5 8 7.6 7.2 C8.2 7 8.4 6.3 7.8 5.9 C7 5.5 6.1 6.2 5.5 6.9 Z"/><rect x="3" y="6.7" width="4" height="1" rx="0.3"/><path d="M4.4 7.7 L5.6 7.7 L5.3 10 L4.7 10 Z"/></g><g transform="translate(23 0.6) scale(0.85)" fill="#fff"><path d="M5 0 C6.4 1.6 6.4 4 5 6.4 C3.6 4 3.6 1.6 5 0 Z"/><path d="M4.5 6.6 C3.4 4.6 1.1 4.3 0.5 5.8 C0 7.2 1.5 8 2.4 7.2 C1.8 7 1.6 6.3 2.2 5.9 C3 5.5 3.9 6.2 4.5 6.9 Z"/><path d="M5.5 6.6 C6.6 4.6 8.9 4.3 9.5 5.8 C10 7.2 8.5 8 7.6 7.2 C8.2 7 8.4 6.3 7.8 5.9 C7 5.5 6.1 6.2 5.5 6.9 Z"/><rect x="3" y="6.7" width="4" height="1" rx="0.3"/><path d="M4.4 7.7 L5.6 7.7 L5.3 10 L4.7 10 Z"/></g><g transform="translate(4.5 14.6) scale(0.85)" fill="#fff"><path d="M5 0 C6.4 1.6 6.4 4 5 6.4 C3.6 4 3.6 1.6 5 0 Z"/><path d="M4.5 6.6 C3.4 4.6 1.1 4.3 0.5 5.8 C0 7.2 1.5 8 2.4 7.2 C1.8 7 1.6 6.3 2.2 5.9 C3 5.5 3.9 6.2 4.5 6.9 Z"/><path d="M5.5 6.6 C6.6 4.6 8.9 4.3 9.5 5.8 C10 7.2 8.5 8 7.6 7.2 C8.2 7 8.4 6.3 7.8 5.9 C7 5.5 6.1 6.2 5.5 6.9 Z"/><rect x="3" y="6.7" width="4" height="1" rx="0.3"/><path d="M4.4 7.7 L5.6 7.7 L5.3 10 L4.7 10 Z"/></g><g transform="translate(23 14.6) scale(0.85)" fill="#fff"><path d="M5 0 C6.4 1.6 6.4 4 5 6.4 C3.6 4 3.6 1.6 5 0 Z"/><path d="M4.5 6.6 C3.4 4.6 1.1 4.3 0.5 5.8 C0 7.2 1.5 8 2.4 7.2 C1.8 7 1.6 6.3 2.2 5.9 C3 5.5 3.9 6.2 4.5 6.9 Z"/><path d="M5.5 6.6 C6.6 4.6 8.9 4.3 9.5 5.8 C10 7.2 8.5 8 7.6 7.2 C8.2 7 8.4 6.3 7.8 5.9 C7 5.5 6.1 6.2 5.5 6.9 Z"/><rect x="3" y="6.7" width="4" height="1" rx="0.3"/><path d="M4.4 7.7 L5.6 7.7 L5.3 10 L4.7 10 Z"/></g></svg></span><span class="pill" style="color: var(--ash)">Quebec</span></div>
 		<div class="names"><div>Céline Dion</div><div>Charlotte Cardin</div></div>
 		<div class="note">It’s not about language.</div>
 		<div class="credit">Photo: credit to come</div>
 	</div>
-	<div class="card pic" data-step="3" style="left: 1001px">
+	<div class="card pic" data-step="3" style="left: 972px">
 		<div class="ph"><img src="assets/photos/bjork.jpg" alt="Björk"></div>
 		<div class="row"><span class="flag" style="width: 42px; height: 30px" title="IS"><svg viewBox="0 0 25 18"><rect width="25" height="18" fill="#02529C"/><rect x="7" width="4" height="18" fill="#fff"/><rect y="7" width="25" height="4" fill="#fff"/><rect x="8" width="2" height="18" fill="#DC1E35"/><rect y="8" width="25" height="2" fill="#DC1E35"/></svg></span><span class="pill" style="color: var(--ash)">Iceland</span></div>
 		<div class="names"><div>Björk</div></div>
@@ -238,7 +238,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	</div>
 
 	<!-- Step 4 · Monaco, still open -->
-	<div class="card open" data-step="4" style="left: 1480px">
+	<div class="card open" data-step="4" style="left: 1436px">
 		<div class="row"><span class="flag" style="width: 38px; height: 30px" title="MC"><svg viewBox="0 0 5 4" preserveAspectRatio="none"><rect width="5" height="2" fill="#CE1126"/><rect y="2" width="5" height="2" fill="#fff"/></svg></span><span class="pill">Monaco</span></div>
 		<div class="names q">?</div>
 		<div class="note">No Monaco global artist yet.</div>
