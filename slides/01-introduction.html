@@ -179,6 +179,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the globe */
 .mc-label { padding: 6px 10px 7px; border-radius: 8px; background: #4A1020; }
 #globe { position: absolute; inset: 0; pointer-events: none; }
+.meta { z-index: 30; }   /* the header stays over the zoomed-in globe */
 </style>
 <!-- the booklet identity: palette and type of the manual -->
 <link rel="stylesheet" href="assets/booklet.css">
@@ -405,6 +406,12 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		};
 		ctx.globalAlpha = v.a;
 		const fade = 1 - v.zoom;
+		// the globe is solid: the slide's own ground under it, so the background rings pass behind it, not through it
+		const gr = ctx.createLinearGradient(960 - 95, 0, 960 + 95, 1080);   // the ground: 170deg, #5C1628 → #6A1A2E → #7B1F35
+		gr.addColorStop(0, '#5C1628'); gr.addColorStop(.45, '#6A1A2E'); gr.addColorStop(1, '#7B1F35');
+		ctx.globalAlpha = 1;   // solid from the very first frame, even while the globe itself fades in
+		ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(v.x, v.y, v.R, 0, Math.PI * 2); ctx.fill();
+		ctx.globalAlpha = v.a;
 		if (fade > 0) {
 			const g = ctx.createRadialGradient(v.x - v.R * .35, v.y - v.R * .35, v.R * .1, v.x, v.y, v.R);
 			g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,.015)');

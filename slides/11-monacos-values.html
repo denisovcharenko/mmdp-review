@@ -180,10 +180,13 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .value .num { margin-top: 24px; font-size: 18px; color: var(--stone); font-weight: 500; letter-spacing: .06em; }
 .value .name { margin-top: 28px; font-size: 52px; line-height: 1.05; }
 .artists { position: absolute; left: var(--margin); top: 340px; width: calc(1920px - 2 * var(--margin)); display: flex; flex-wrap: wrap; column-gap: 46px; row-gap: 18px; font-size: 92px; }
-/* step 2: the full-bleed collage from the collage editor, with the heading on a burgundy band over it */
-.collage-frame { position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity 1.2s var(--ease-in-out) .3s; }
+/* step 2: the line, then the full-bleed collage from the collage editor */
+.collage-frame { position: absolute; inset: 0; z-index: 4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1.2s var(--ease-in-out) .3s, visibility 0s linear 1.5s; }
+/* a hidden iframe is taken out of the picture once faded (Chrome painted the faded-out collage black over the closing line) */
 /* shown at step 2, gone for the closing line at step 3, back to close the deck at step 4 */
-.collage-frame.c1:not(.c2), .collage-frame.c3 { opacity: 1; }
+.collage-frame.c1:not(.c2), .collage-frame.c3 { opacity: 1; visibility: visible; transition-delay: .3s, 0s; }
+/* the line is said first on its own, then the collage of our artists takes the whole screen over it (no text laid over the photos) */
+.collage-frame.c1:not(.c2) { transition-delay: 2.2s, 0s; }
 .jump .collage-frame { transition: none; }
 .collage-frame iframe { width: 1920px; height: 1080px; border: 0; display: block; pointer-events: none; }
 .headline .over { background: var(--burgundy); padding: 6px 22px 10px; margin-left: -22px; }
@@ -237,8 +240,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	</div>
 
 	<!-- Step 2 · our artists -->
-	<div class="abs headline" style="z-index: 5; left: var(--margin); top: 160px; font-size: 76px">
-		<div class="line" data-step="2" data-out="3" style="--delay: .8s"><span class="over">Many of them are <b>already here.</b></span></div>
+	<div class="abs headline" style="z-index: 3; left: var(--margin); top: 160px; font-size: 76px">
+		<div class="line" data-step="2" data-out="3" style="--delay: .3s"><span>Many of them are <b>already here.</b></span></div>
 	</div>
 	<!-- the ambassadors: the collage built in the collage editor (collage/editor.html, its "my variant" preset) -->
 	<div class="collage-frame" data-class="2:c1 3:c2 4:c3"><iframe id="collage" src="../collage/editor.html" title="Monaco artists" tabindex="-1"></iframe></div>

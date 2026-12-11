@@ -223,8 +223,14 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .focus .partner .gtitle, .focus .partner .glist { color: var(--ivory); }
 .focus .partner .gnode { border-color: var(--ivory); }
 .focus .other { opacity: .3; }
+/* the card comes in first, the text turns white only once it has ground under it (together they washed out mid-way) */
+.focus .pcard { transition-duration: .6s; }
+.focus .partner .glist { transition: color .6s var(--ease-in-out) .45s; }
+.focus .partner .gtitle { transition-property: opacity, transform, color, background-color, border-color; transition-delay: var(--delay, 0s), var(--delay, 0s), .45s, .45s, .45s; }
+.focus .partner .gnode { transition-delay: var(--delay, 0s), var(--delay, 0s), .45s, .45s, .45s; }
 /* Step 3 · the partnership is missing in Monaco */
-.broken .pcard { opacity: 0; }
+/* going on: the text turns dark first, then the card goes */
+.broken .pcard { opacity: 0; transition-delay: .4s; }
 .broken .pcard-dash { opacity: 1; }
 .broken .partner { opacity: .45; }
 .broken .partner .gtitle, .broken .partner .glist { color: var(--burgundy); }

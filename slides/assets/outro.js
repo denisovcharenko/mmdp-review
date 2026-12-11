@@ -21,7 +21,10 @@
 		const el = slide.querySelector(from);
 		if (!el) return {x: 960, y: 540, w: 0, h: 0, el: null};
 		const s = slide.getBoundingClientRect(), r = el.getBoundingClientRect(), k = s.width / W;
-		return {x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k, w: r.width / k, h: r.height / k, el};
+		const o = {x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k, w: r.width / k, h: r.height / k, el};
+		// a small dot: the next slide's ground grows straight out of it, from its own size
+		if (slide.dataset.exitShape === 'circle' && o.w < 40) Object.assign(o, {r: o.w / 2, hero: true, el: null, dot: el});
+		return o;
 	}
 
 	// an element's four corner radii, in slide pixels, for a clip that starts in its exact shape

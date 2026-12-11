@@ -176,10 +176,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .hud { position: fixed; right: 16px; bottom: 12px; font: 500 12px/1 var(--font-text); letter-spacing: .08em; color: rgba(255, 255, 255, .4); pointer-events: none; }
 
 /* ───────── This slide ───────── */
-.pillar { position: absolute; top: 420px; width: 480px; }
+.pillar { position: absolute; top: 420px; width: 581px; }   /* three equal columns, 44px apart, margin to margin */
 .pillar .num { position: absolute; top: 24px; font-size: 18px; font-weight: 500; color: var(--stone); letter-spacing: .06em; }
-.pillar .title { position: absolute; top: 76px; width: 480px; font-size: 56px; line-height: 1.05; }
-.pillar .need { position: absolute; top: 76px; transition: transform 1s var(--ease-in-out); }
+.pillar .title { position: absolute; top: 76px; width: 581px; font-size: 56px; line-height: 1.05; }
+.pillar .need { position: absolute; top: 76px; width: 581px; transition: transform 1s var(--ease-in-out); }
 .pillar .need.down { transform: translateY(130px); }
 .pillar .need div { font-size: 46px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 300; color: var(--ivory); }
 </style>
@@ -207,17 +207,17 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 	<!-- three columns: what is still missing (the programme answers it on the next slide) -->
 	<div class="pillar" style="left: var(--margin)">
-		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 480px; --dur: 1.33s"></div>
+		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --dur: 1.33s"></div>
 		<div class="num" data-step="1" style="--delay: .33s">01</div>
 		<div class="need"><div data-step="1" style="--delay: 1.63s">Someone to support the artists</div></div>
 	</div>
-	<div class="pillar" style="left: 680px">
-		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 480px; --delay: .27s; --dur: 1.33s"></div>
+	<div class="pillar" style="left: 669px">
+		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --delay: .27s; --dur: 1.33s"></div>
 		<div class="num" data-step="1" style="--delay: .6s">02</div>
 		<div class="need"><div data-step="1" style="--delay: 2.63s">Access to the industry</div></div>
 	</div>
-	<div class="pillar" style="left: 1240px">
-		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 480px; --delay: .53s; --dur: 1.33s"></div>
+	<div class="pillar" style="left: 1295px">
+		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --delay: .53s; --dur: 1.33s"></div>
 		<div class="num" data-step="1" style="--delay: .87s">03</div>
 		<div class="need"><div data-step="1" style="--delay: 3.63s">A showcase for Monaco</div></div>
 	</div>
