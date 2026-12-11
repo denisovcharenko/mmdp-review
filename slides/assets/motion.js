@@ -61,8 +61,14 @@
 		const to = pose(t);
 		const appearing = visible(el, now);
 		const dur = Math.max(.35, to.dur || 1) * (appearing ? 1.1 : .9);
-		const tw = gsap.fromTo(t, {opacity: from.opacity, transform: from.transform, clipPath: from.clipPath},
-			{opacity: to.opacity, transform: to.transform, clipPath: to.clipPath, duration: dur, delay: to.delay,
+		// only clip when the element really draws itself with a clip: an inset(0) clip on anything else crops
+		// whatever overflows its box (rotated icons, shadows) into squares while it moves
+		const FULL = 'inset(0% 0% 0% 0%)';
+		const clips = from.clipPath !== FULL || to.clipPath !== FULL;
+		const a = {opacity: from.opacity, transform: from.transform}, z = {opacity: to.opacity, transform: to.transform};
+		if (clips) { a.clipPath = from.clipPath; z.clipPath = to.clipPath; }
+		const tw = gsap.fromTo(t, a,
+			{...z, duration: dur, delay: to.delay,
 				ease: easeFor(el, appearing), overwrite: true, clearProps: PROPS, onComplete: () => live.delete(tw)});
 		live.add(tw);
 	}
