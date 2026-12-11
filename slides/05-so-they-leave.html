@@ -179,7 +179,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the world map, settling slowly towards Monaco */
 .map { position: absolute; left: 0; top: 210px; width: 1920px; height: 780px; transform-origin: 1625px 409px; animation: settle 10s var(--ease-in-out) both; --map: #9E2C49; }
 @keyframes settle { from { transform: scale(1.08); } }
-#map { position: absolute; left: 0; top: 0; }
+#map { position: absolute; left: 0; top: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 74%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 74%, transparent 100%); }
 .arcs { position: absolute; left: 0; top: 0; overflow: visible; }
 .arc { fill: none; stroke: var(--ivory); stroke-width: 1.6; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: .85; transition: stroke-dashoffset 2s var(--ease-in-out) var(--delay, 0s); }
 .arc[data-step]:not(.on) { opacity: .85; transform: none; }
