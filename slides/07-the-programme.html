@@ -182,6 +182,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .pillar .need { position: absolute; top: 76px; width: 581px; transition: transform 1s var(--ease-in-out); }
 .pillar .need.down { transform: translateY(130px); }
 .pillar .need div { font-size: 46px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 300; color: var(--ivory); }
+/* a slide that opens on its title alone: the title is said big in the middle first, then settles into its place as the rest comes in */
+.intro-title { transform-origin: 0 0; transform: translateY(300px) scale(1.5); transition: transform 1.3s var(--ease-in-out); }
+.intro-title.settle { transform: none; }
+.jump .intro-title { transition: none; }
 </style>
 <!-- the booklet identity: palette and type of the manual -->
 <link rel="stylesheet" href="assets/booklet.css">
@@ -200,26 +204,26 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<g><circle class="disc" cx="700" cy="700" r="470"/><circle class="ring" cx="700" cy="700" r="470" pathLength="1" transform="rotate(-50 700 700)"/></g>
 	</svg>
 	<!-- Steps 0–1 · what is missing -->
-	<div class="abs headline" style="left: var(--margin); top: 160px; font-size: 76px">
+	<div class="abs headline intro-title" data-class="1:settle" style="left: var(--margin); top: 160px; font-size: 76px">
 		<div class="line" data-step="0" style="--delay: .27s"><span>Everything is <b>already here.</b></span></div>
 	</div>
-	<div class="abs" data-step="1" style="left: var(--margin); top: 270px; font-size: 28px; color: var(--ash); --delay: .27s">What our artists still need</div>
+	<div class="abs" data-step="1" style="left: var(--margin); top: 270px; font-size: 28px; color: var(--ash); --delay: 1.37s">What our artists still need</div>
 
 	<!-- three columns: what is still missing (the programme answers it on the next slide) -->
 	<div class="pillar" style="left: var(--margin)">
-		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --dur: 1.33s"></div>
-		<div class="num" data-step="1" style="--delay: .33s">01</div>
-		<div class="need"><div data-step="1" style="--delay: 1.63s">Someone to support the artists</div></div>
+		<div class="hair draw" data-step="1" style="--delay: 1.1s; left: 0; top: 0; width: 581px; --dur: 1.33s"></div>
+		<div class="num" data-step="1" style="--delay: 1.43s">01</div>
+		<div class="need"><div data-step="1" style="--delay: 2.73s">Someone to support the artists</div></div>
 	</div>
 	<div class="pillar" style="left: 669px">
-		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --delay: .27s; --dur: 1.33s"></div>
-		<div class="num" data-step="1" style="--delay: .6s">02</div>
-		<div class="need"><div data-step="1" style="--delay: 2.63s">Access to the industry</div></div>
+		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --delay: 1.37s; --dur: 1.33s"></div>
+		<div class="num" data-step="1" style="--delay: 1.70s">02</div>
+		<div class="need"><div data-step="1" style="--delay: 3.73s">Access to the industry</div></div>
 	</div>
 	<div class="pillar" style="left: 1295px">
-		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --delay: .53s; --dur: 1.33s"></div>
-		<div class="num" data-step="1" style="--delay: .87s">03</div>
-		<div class="need"><div data-step="1" style="--delay: 3.63s">A showcase for Monaco</div></div>
+		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --delay: 1.63s; --dur: 1.33s"></div>
+		<div class="num" data-step="1" style="--delay: 1.97s">03</div>
+		<div class="need"><div data-step="1" style="--delay: 4.73s">A showcase for Monaco</div></div>
 	</div>
 
 	<!-- running head -->

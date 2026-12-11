@@ -193,6 +193,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .camp .names { margin-top: 40px; font-size: 50px; color: #fff; }
 .camp .names span { color: var(--on-burgundy-soft, #F2C5D0); font-weight: 300; }
 .camp .what { margin-top: 14px; font-size: 17px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--on-burgundy-soft, #F2C5D0); }
+/* the "from → to" arrow: a thin drawn line with an open head, in the booklet's hairline style (not the font's arrow glyph) */
+.stat .number .arrow { display: inline-block; width: .82em; height: .26em; margin: 0 .22em 0 .2em; vertical-align: .32em; overflow: visible; }
+.stat .number .arrow path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 </style>
 <!-- the booklet identity: palette and type of the manual -->
 <link rel="stylesheet" href="assets/booklet.css">
@@ -238,7 +241,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<div class="stat" style="left: 1295px">
 		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 1.53s; --dur: 1.33s"></div>
 		<div class="row" data-step="3" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 50px; height: 30px" title="LU"><svg viewBox="0 0 5 3" preserveAspectRatio="none"><rect width="5" height="1" fill="#EA141D"/><rect y="1" width="5" height="1" fill="#fff"/><rect y="2" width="5" height="1" fill="#51ADDA"/></svg></span><span class="pill" style="color: var(--ash)">Luxembourg</span></div>
-		<div class="number" data-step="3" data-out="4" style="--delay: .2s"><small>40 → </small><span data-count="400" data-from="40" data-delay=".27">40</span></div>
+		<div class="number" data-step="3" data-out="4" style="--delay: .2s"><small>40<svg class="arrow" viewBox="0 0 64 20" aria-label="to"><path d="M2 10 H60 M50 2.5 L60 10 L50 17.5"/></svg></small><span data-count="400" data-from="40" data-delay=".27">40</span></div>
 		<div class="desc" data-step="3" data-out="4" style="--delay: .67s">international concerts in two years</div>
 		<div class="org" data-step="3" data-out="4" style="--delay: .93s">Kultur | lx</div>
 	</div>

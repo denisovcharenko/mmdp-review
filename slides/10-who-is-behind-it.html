@@ -177,8 +177,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 /* ───────── This slide ───────── */
 .circle { position: absolute; top: 485px; width: 500px; height: 500px; border-radius: 50%; mix-blend-mode: multiply; --dur: 1.5s; }
-.stat { position: absolute; top: 590px; width: 581px; }
-.stat .number { margin-top: 30px; font-size: 150px; letter-spacing: -0.05em; line-height: 1; }
+.stat { position: absolute; top: 485px; width: 500px; height: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }   /* each figure sits in the middle of its sphere */
+.stat .number { margin-top: 0; font-size: 150px; letter-spacing: -0.05em; line-height: 1; }
 .stat .label { margin-top: 20px; font-size: 30px; color: var(--stone); }
 .person {
 	position: absolute; top: 330px; width: 396px; height: 520px; border-radius: 6px; padding: 36px;
@@ -225,15 +225,13 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<div class="abs headline" style="left: var(--margin); top: 300px; font-size: 124px; font-family: var(--font-accent); font-weight: 400; letter-spacing: -0.03em; color: var(--burgundy)">
 		<div class="line" data-step="0" data-out="1" style="--delay: .6s"><span>Martin Muradyan</span></div>
 	</div>
-	<div class="circle swell" data-step="0" data-out="1" style="left: 30px; background: var(--sphere-grey); --delay: 1.33s"></div>
-	<div class="circle swell" data-step="0" data-out="1" style="left: 579px; background: var(--sphere-grey); --delay: 2.87s"></div>
+	<div class="circle swell" data-step="0" data-out="1" style="left: var(--margin); background: var(--sphere-grey); --delay: 1.33s"></div>
+	<div class="circle swell" data-step="0" data-out="1" style="left: 588px; background: var(--sphere-grey); --delay: 2.87s"></div>
 	<div class="stat" style="left: var(--margin)">
-		<div class="hair draw" data-step="0" data-out="1" style="left: 0; top: 0; width: 581px; --delay: 1s; --dur: 1.33s"></div>
 		<div class="number" data-step="0" data-out="1" style="--delay: 1.4s"><span data-count="7" data-delay=".2" data-dur="1.67">0</span>+</div>
 		<div class="label" data-step="0" data-out="1" style="--delay: 1.8s">years developing artists</div>
 	</div>
-	<div class="stat" style="left: 669px">
-		<div class="hair draw" data-step="0" data-out="1" style="left: 0; top: 0; width: 581px; --delay: 1.27s; --dur: 1.33s"></div>
+	<div class="stat" style="left: 588px">
 		<div class="number" data-step="0" data-out="1" style="--delay: 2.93s"><span data-count="10" data-delay=".2" data-dur="1.67">0</span>M+</div>
 		<div class="label" data-step="0" data-out="1" style="--delay: 3.33s">engagement across projects</div>
 	</div>
