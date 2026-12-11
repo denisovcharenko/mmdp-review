@@ -37,6 +37,23 @@
 		paint();
 		slide.appendChild(bloom);
 		const far = Math.hypot(Math.max(o.x, W - o.x), Math.max(o.y, H - o.y)) + 20;
+		if (slide.dataset.exitShape === 'vignette' && o.el) {
+			// darkness closes in slowly around her while she drifts to the centre of the next slide
+			const [tx, ty, ts] = (slide.dataset.exitMove || '960,540,1').split(',').map(Number);
+			const mover = o.el.closest('.hero-move') || o.el;
+			const v = {x: o.x, y: o.y, rad: far * 1.1, soft: 420};
+			const mask = () => { const m = `radial-gradient(circle at ${v.x}px ${v.y}px, transparent ${v.rad}px, #000 ${v.rad + v.soft}px)`; bloom.style.webkitMaskImage = m; bloom.style.maskImage = m; };
+			bloom.style.clipPath = 'none'; mask();
+			const cur = getComputedStyle(mover).transform;
+			const tl2 = gsap.timeline({onComplete: done});
+			tl2.to(rest, {opacity: 0, duration: 1.8, ease: 'sine.inOut'}, 0)
+				.to(v, {rad: 75 * ts, soft: 6, duration: 3, ease: 'power2.inOut', onUpdate: mask}, 0)
+				.to(v, {x: tx, y: ty, duration: 2.4, ease: 'power2.inOut'}, .2)
+				.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x, y: ty - o.y, scale: ts, duration: 2.4, ease: 'power2.inOut'}, .2)
+				.to(slide.querySelector('.meta'), {opacity: 0, duration: .8}, 1.2)
+				.to({}, {duration: .3});
+			return;
+		}
 		const tl = gsap.timeline({onComplete: done});
 		tl.to(rest, {opacity: 0, duration: .6, ease: 'power1.inOut'}, 0);
 		if (o.el) tl.to(o.el, {scale: 1.06, duration: .5, ease: 'sine.inOut', transformOrigin: '50% 50%'}, 0);
