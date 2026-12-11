@@ -85,10 +85,10 @@ b { font-family: var(--font-head); font-weight: 400; font-size: 1em; letter-spac
 
 /* ───────── Running head: three columns on the top margin ───────── */
 .meta div {
-	top: var(--margin); font-family: var(--head-font); font-weight: var(--head-weight); font-size: var(--head-size);
-	line-height: var(--head-leading); letter-spacing: var(--head-tracking); text-transform: none; color: var(--stone);
+	top: var(--margin); font-family: var(--font-head); font-weight: 500; font-size: var(--head-size);
+	line-height: var(--head-leading); letter-spacing: var(--head-tracking); text-transform: none; color: var(--ivory);
 }
-.light .meta div { color: var(--rose); }
+.light .meta div { color: var(--burgundy); }
 .meta .name { left: var(--margin); font-family: var(--font-head); font-weight: 500; font-size: var(--head-size); letter-spacing: var(--head-tracking); text-transform: none; color: var(--ivory); }
 .light .meta .name { color: var(--burgundy); }
 /* three columns, as in the Figma layout: the fourth ("Programme proposal") stays off */

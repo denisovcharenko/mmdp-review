@@ -5,7 +5,7 @@
 .lid{opacity:0;animation:blink 5.3s steps(1) infinite}
 @keyframes blink{0%,93%{opacity:0}93.5%,96%{opacity:1}96.5%,100%{opacity:0}}
 .note{opacity:0;animation:note 3.6s ease-out infinite}
-@keyframes note{0%{opacity:0;transform:translate(0,0) rotate(-8deg) scale(.6)}15%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(60px,-260px) rotate(14deg) scale(1)}}
+@keyframes note{0%{opacity:0;transform:translate(0,0) rotate(-8deg) scale(.6)}15%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-200px) rotate(14deg) scale(1)}}
 .body{transform-box:view-box;transform-origin:50% 100%;animation:breathe 4.4s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.008,1.012)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
