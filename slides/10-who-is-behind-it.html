@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. Who is behind it · Monaco Music Development Programme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load in the background, so the slide still opens without internet (it then uses Arial) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Figtree:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
+<style>
+/* ───────── Colours and fonts: change these to restyle the slide ───────── */
+:root {
+	--burgundy: #762739;      /* burgundy slides, cards and lines */
+	--burgundy-deep: #5F1E2E; /* deeper burgundy */
+	--rose: #D74E62;          /* the Monaco dot and small accents */
+	--ivory: #F8F6F6;         /* white slides, and text on burgundy */
+	--text: #2B2325;          /* running text on white slides */
+	--font-text: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+	--font-accent: 'Archivo Black', 'Arial Black', sans-serif;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+/* Tones that follow the slide: burgundy ("dark") or white ("light") */
+.slide.dark {
+	background: var(--burgundy); color: var(--ivory);
+	--stone: #D592A1; --ash: #ECC3CC; --accent: var(--ivory); --hairline: rgba(248, 246, 246, .3);
+}
+.slide.light {
+	background: var(--ivory); color: var(--text);
+	--stone: #8A6E75; --ash: #B49DA3; --accent: var(--burgundy); --hairline: rgba(135, 23, 53, .25);
+}
+
+/* ───────── The 1920 × 1080 canvas, scaled to fit the window ───────── */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #140A0D; }
+.stage {
+	position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+	transform: translate(-50%, -50%) scale(var(--fit, .5));
+}
+.slide { position: absolute; inset: 0; overflow: hidden; font-family: var(--font-text); -webkit-font-smoothing: antialiased; }
+.slide *, .slide *::before { box-sizing: border-box; }
+.abs { position: absolute; }
+
+/* ───────── Type ───────── */
+.headline { font-weight: 300; letter-spacing: -0.025em; line-height: 1.04; }
+/* <b> marks the heavy accent words, as in the booklet */
+b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-spacing: -0.025em; color: var(--accent); }
+.pill {
+	display: inline-flex; align-items: center; gap: 10px; border: 1.25px solid currentColor; border-radius: 999px;
+	padding: 8px 17px; font-family: var(--font-accent); font-size: 14px; letter-spacing: .14em;
+	text-transform: uppercase; white-space: nowrap; line-height: 1;
+}
+.row { display: flex; align-items: center; gap: 14px; }
+.flag { display: inline-block; flex-shrink: 0; overflow: hidden; border-radius: 2.4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .18); }
+.flag svg { display: block; width: 100%; height: 100%; }
+.hair { position: absolute; height: 1.5px; background: var(--hairline); }
+
+/* Running head across the top */
+.meta div {
+	position: absolute; top: 44px; font-size: 14px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+	color: var(--stone); line-height: 1.45; animation: fade-in 1s var(--ease) .27s both;
+}
+.meta .name { left: var(--margin); font-family: var(--font-accent); font-weight: 400; font-size: 13px; letter-spacing: .16em; color: var(--ivory); }
+.light .meta .name { color: var(--burgundy); }
+
+/* The booklet's big thin circles, drawing themselves in */
+.circles { position: absolute; left: 0; top: 0; }
+.circles .disc { fill: rgba(255, 255, 255, .022); animation: fade-in 2.3s var(--ease-in-out) both; }
+.light .circles .disc { fill: rgba(255, 255, 255, .6); }
+.circles .ring { fill: none; stroke: rgba(255, 255, 255, .085); stroke-width: 1.6; stroke-dasharray: 1 1; animation: draw 2.3s var(--ease-in-out) both; }
+.light .circles .ring { stroke: rgba(135, 23, 53, .085); }
+.circles g:nth-child(2) * { animation-delay: .27s; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Rings rippling out from a point */
+.rings { position: absolute; left: 0; top: 0; overflow: visible; }
+.rings circle {
+	fill: none; stroke: var(--ring, var(--ash)); stroke-width: 1.25; vector-effect: non-scaling-stroke;
+	transform-box: fill-box; transform-origin: center; animation: ripple var(--period, 15s) linear infinite;
+}
+@keyframes ripple { 0% { transform: scale(0); opacity: 0; } 6% { opacity: var(--o, .3); } 100% { transform: scale(1); opacity: 0; } }
+
+/* The Monaco dot */
+.mdot { position: absolute; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 var(--halo, 7px) rgba(215, 78, 98, .22); }
+
+/* Career path: lines, dots and labels */
+.path { position: absolute; height: 1.5px; background: var(--burgundy); }
+.path.dash { background: repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px); }
+.node { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--burgundy); }
+.node-label { position: absolute; width: 250px; margin-left: -7px; color: var(--text); --y: 14px; }
+.node-label .t { font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.node-label .s { font-size: 19px; color: var(--stone); margin-top: 6px; line-height: 1.25; }
+.career { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--burgundy); }
+.career.ghost { background: none; border: 2px dashed #E4D6D9; }
+.career-label { position: absolute; margin-left: -14px; font-family: var(--font-accent); font-size: 38px; letter-spacing: -0.02em; color: var(--burgundy); --y: 14px; }
+.career-label.ghost { color: #E4D6D9; }
+
+/* ───────── Steps: how things come in ─────────
+   Every element with data-step is hidden until its step, then comes in.
+   The class picks the movement; "rise" is the default. */
+[data-step], [data-out] {
+	transition-property: opacity, transform, clip-path;
+	transition-duration: var(--dur, 1s);
+	transition-timing-function: var(--ease-fx, var(--ease));
+	transition-delay: var(--delay, 0s);
+}
+[data-step]:not(.on) { opacity: 0; transform: translateY(var(--y, 30px)); }
+.fade[data-step]:not(.on) { transform: none; }
+.pop[data-step]:not(.on) { transform: scale(0); }
+.swell[data-step]:not(.on) { transform: scale(.7); }
+.draw { --ease-fx: var(--ease-in-out); }
+.draw[data-step]:not(.on) { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); }
+.draw.on { clip-path: inset(0 0 0 0); }
+.linear { --ease-fx: linear; }
+/* lines of a heading slide up from behind their own baseline */
+.line { overflow: hidden; padding: 0 .15em .16em 0; margin-bottom: -.16em; }
+.line > span { display: block; transition: transform var(--dur, 1s) var(--ease) var(--delay, 0s); }
+.line[data-step]:not(.on) { opacity: 1; transform: none; }
+.line:not(.on) > span { transform: translateY(115%); }
+/* leaving at data-out */
+.off { opacity: 0; transform: translateY(-20px); transition-duration: .6s; transition-timing-function: var(--ease-in-out); transition-delay: var(--out-delay, 0s); }
+.fade.off, .pop.off, .swell.off, .draw.off { transform: none; }
+.line.off { opacity: 1; transform: none; }
+.line.off > span { transform: translateY(-115%); transition: transform .67s var(--ease-in-out) var(--out-delay, 0s); }
+/* going back jumps straight to the settled picture */
+.jump *, .jump *::before { transition: none !important; }
+.jump .once { animation: none !important; opacity: 0; }
+
+/* ───────── People emblems ───────── */
+.emblem svg { display: block; overflow: visible; }
+.emblem[data-step] { --dur: .87s; }
+.emblem[data-step]:not(.on) { transform: scale(.7); }
+.emblem .bg { fill: var(--f); opacity: 0; }
+.emblem .ring { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.emblem .dots { fill: none; stroke: var(--c); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0; }
+.emblem .bg, .emblem .ring, .emblem .dots { transition: opacity 1.33s var(--ease-in-out) var(--delay, 0s), stroke-dashoffset 1.33s var(--ease-in-out) var(--delay, 0s); }
+.emblem.on .bg { opacity: 1; }
+.emblem.on .ring { stroke-dashoffset: 0; }
+.emblem.on .dots { opacity: .3; }
+.emblem .figure { opacity: 0; fill: none; stroke: var(--c); stroke-width: 4.2; stroke-linecap: round; transition: opacity .73s var(--ease) calc(var(--delay, 0s) + .33s); }
+.emblem.on .figure { opacity: 1; }
+.emblem .bob { animation: bob 2.93s ease-in-out infinite; }
+.emblem .head circle { fill: var(--f); }
+.emblem .solid { fill: var(--c); stroke: none; }
+.emblem .paint { stroke: var(--a); stroke-width: 9; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.67s var(--ease-in-out) calc(var(--delay, 0s) + .67s); }
+.emblem.on .paint { stroke-dashoffset: 0; }
+.emblem .brush { transform-box: view-box; transform-origin: 134px 150px; animation: brush 1.9s ease-in-out infinite alternate; }
+.emblem .brush path { fill: var(--a); stroke-width: 2; }
+.emblem .notes { transition: opacity .47s; }
+.emblem .note { fill: var(--a); stroke: var(--a); stroke-width: 2.2; animation: note 2.2s linear infinite; }
+.emblem .note ellipse { stroke: none; }
+.emblem .note.n2 { animation-delay: -.73s; }
+.emblem .note.n3 { animation-delay: -1.47s; }
+.emblem.happy .note { animation-duration: 1.4s; }
+.emblem .arcs { opacity: .4; transition: opacity .5s; }
+.emblem .arcs path { stroke: var(--a); stroke-width: 3; animation: arc 1.4s linear infinite; }
+.emblem .arcs .a2 { animation-delay: -.47s; }
+.emblem .arcs .a3 { animation-delay: -.93s; }
+.emblem.happy .arcs { opacity: 1; }
+/* confused: question marks pop up and the head shakes */
+.emblem .q { font-family: var(--font-accent); fill: var(--c); text-anchor: middle; opacity: 0; transition: opacity .47s; animation: wobble 1.7s ease-in-out infinite alternate; }
+.emblem .q2 { transition-delay: .27s; animation-delay: -.6s; }
+.emblem .q3 { transition-delay: .53s; animation-delay: -1.2s; }
+.emblem.confused .q { opacity: 1; }
+.emblem.confused .notes { opacity: 0; }
+.emblem.confused .head { transform-box: view-box; transform-origin: 100px 108px; animation: tilt 1.26s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(3px); } }
+@keyframes brush { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes note { 0% { transform: translate(0, 0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(4px, -70px); opacity: 0; } }
+@keyframes arc { 0% { transform: translateX(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateX(22px); opacity: 0; } }
+@keyframes tilt { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes wobble { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+
+/* step counter, shown when the slide is opened on its own */
+.hud { position: fixed; right: 16px; bottom: 12px; font: 500 12px/1 var(--font-text); letter-spacing: .08em; color: rgba(255, 255, 255, .4); pointer-events: none; }
+
+/* ───────── This slide ───────── */
+.circle { position: absolute; top: 485px; width: 500px; height: 500px; border-radius: 50%; mix-blend-mode: multiply; --dur: 1.5s; }
+.stat { position: absolute; top: 590px; width: 480px; }
+.stat .number { margin-top: 30px; font-size: 150px; letter-spacing: -0.05em; line-height: 1; }
+.stat .label { margin-top: 20px; font-size: 30px; color: var(--stone); }
+.person {
+	position: absolute; top: 330px; width: 396px; height: 520px; border-radius: 6px; padding: 36px;
+	display: flex; flex-direction: column; justify-content: space-between;
+	color: var(--burgundy); border: 1.5px solid rgba(135, 23, 53, .22); --y: 50px; --dur: 1.07s;
+}
+.person.me { background: var(--burgundy); color: var(--ivory); border: none; }
+.initials {
+	position: relative; width: 150px; height: 150px; border-radius: 50%; border: 1.5px solid rgba(135, 23, 53, .3);
+	display: flex; align-items: center; justify-content: center; font-family: var(--font-accent); font-size: 50px; letter-spacing: .02em;
+}
+/* the booklet's offset ring */
+.initials::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 1.25px solid rgba(215, 78, 98, .6); transform: translate(12px, -9px); }
+.me .initials { border-color: rgba(248, 246, 246, .4); }
+.me .initials::before { border-color: rgba(248, 246, 246, .45); }
+.person .name { font-size: 42px; line-height: 1.08; }
+.person .role { font-size: 22px; margin-top: 14px; color: var(--stone); line-height: 1.3; min-height: 58px; }
+.me .role { color: var(--ash); }
+.person.me .initials { visibility: hidden; }
+.person.me .name { color: #fff !important; }
+.person.me .role { color: var(--on-burgundy-soft, #F2C5D0) !important; }
+.photo { position: absolute; left: var(--margin); top: 330px; width: 396px; height: 350px; object-fit: cover; object-position: 50% 30%; border-radius: 4px; --y: 50px; --dur: 1.07s; }
+</style>
+<!-- the booklet identity: palette and type of the manual -->
+<link rel="stylesheet" href="assets/booklet.css">
+<!-- motion: GSAP and the house motion layer -->
+<script src="assets/vendor/gsap/gsap.min.js"></script>
+<script src="assets/vendor/gsap/CustomEase.min.js"></script>
+<script src="assets/motion.js"></script>
+</head>
+<body>
+<!-- Slide 10 of 11: Who is behind it. Press → to play each step, ← to go back. -->
+<div class="stage">
+<section class="slide light">
+	<svg class="circles" width="1920" height="1080" aria-hidden="true">
+		<g><circle class="disc" cx="300" cy="-120" r="700"/><circle class="ring" cx="300" cy="-120" r="700" pathLength="1" transform="rotate(-90 300 -120)"/></g>
+		<g><circle class="disc" cx="1780" cy="1180" r="620"/><circle class="ring" cx="1780" cy="1180" r="620" pathLength="1" transform="rotate(-50 1780 1180)"/></g>
+	</svg>
+	<!-- Step 0 · me -->
+	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
+		<div class="line" data-step="0" data-out="1" style="--delay: .27s"><span>This is <b>my job.</b></span></div>
+	</div>
+	<div class="abs headline" style="left: var(--margin); top: 300px; font-size: 124px; font-family: var(--font-accent); font-weight: 400; letter-spacing: -0.03em; color: var(--burgundy)">
+		<div class="line" data-step="0" data-out="1" style="--delay: .6s"><span>Martin Muradyan</span></div>
+	</div>
+	<div class="circle swell" data-step="0" data-out="1" style="left: 30px; background: var(--sphere-grey); --delay: 1.33s"></div>
+	<div class="circle swell" data-step="0" data-out="1" style="left: 590px; background: var(--sphere-grey); --delay: 2.87s"></div>
+	<div class="stat" style="left: var(--margin)">
+		<div class="hair draw" data-step="0" data-out="1" style="left: 0; top: 0; width: 480px; --delay: 1s; --dur: 1.33s"></div>
+		<div class="number" data-step="0" data-out="1" style="--delay: 1.4s"><span data-count="7" data-delay=".2" data-dur="1.67">0</span>+</div>
+		<div class="label" data-step="0" data-out="1" style="--delay: 1.8s">years developing artists</div>
+	</div>
+	<div class="stat" style="left: 680px">
+		<div class="hair draw" data-step="0" data-out="1" style="left: 0; top: 0; width: 480px; --delay: 1.27s; --dur: 1.33s"></div>
+		<div class="number" data-step="0" data-out="1" style="--delay: 2.93s"><span data-count="10" data-delay=".2" data-dur="1.67">0</span>M+</div>
+		<div class="label" data-step="0" data-out="1" style="--delay: 3.33s">engagement across projects</div>
+	</div>
+
+	<!-- Steps 1–4 · the team, one card per step -->
+	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
+		<div class="line" data-step="1" style="--delay: .47s"><span>And I’m <b>not doing this alone.</b></span></div>
+	</div>
+	<div class="person me" data-step="1" style="left: var(--margin); --delay: .87s">
+		<div class="initials">MM</div>
+		<div><div class="name headline">Martin Muradyan</div><div class="role">7+ years developing artists</div></div>
+	</div>
+	<!-- your photo, laid over your card (assets/martin-photo.jpg) -->
+	<img class="photo" data-step="1" style="--delay: .87s" src="assets/martin-photo.jpg" alt="Martin Muradyan">
+	<div class="person" data-step="2" style="left: 523px">
+		<div class="initials">JS</div>
+		<div><div class="name headline">Joshua Sarubin</div><div class="role">Vice-president, Warner Music</div></div>
+	</div>
+	<div class="person" data-step="3" style="left: 1001px">
+		<div class="initials">CS</div>
+		<div><div class="name headline">Corinne Sadki</div><div class="role">Director, Centre National de la Musique</div></div>
+	</div>
+	<div class="person" data-step="4" style="left: 1480px">
+		<div class="initials">SJ</div>
+		<div><div class="name headline">Sergio Jaen</div><div class="role">Artistic director</div></div>
+	</div>
+	<!-- running head -->
+	<div class="meta">
+		<div class="name">Monaco Music<br>Development Programme</div>
+		<div style="left: 680px">Developed in Monaco<br>Connected to the world</div>
+		<div style="left: 1240px">09<br>Who is behind it</div>
+		<div style="right: var(--margin); text-align: right">Programme<br>proposal</div>
+	</div>
+</section>
+</div>
+<script>
+/* ───────── How this slide plays ─────────
+   → (or click, or scroll down) plays the next step; ← goes back.
+   On an element:
+     data-step="2"            it comes in at step 2 (the first step is 0)
+     data-out="3"             it leaves at step 3
+     class                    how it comes in: rise (the default), line, fade, pop, swell, draw
+     style="--delay: .5s"     wait this long after the step starts; "--dur: 2s" changes the speed
+     data-class="3:confused"  adds a class at step 3; "3:happy@2.5" adds it 2.5 seconds later
+     data-count="223"         counts up to that number when it comes in (data-from, data-delay, data-dur)
+*/
+(() => {
+	const stage = document.querySelector('.stage');
+	const fit = () => stage.style.setProperty('--fit', Math.min(innerWidth / 1920, innerHeight / 1080));
+	addEventListener('resize', fit);
+	fit();
+
+	const els = [...stage.querySelectorAll('[data-step], [data-out], [data-class]')];
+	const rules = (e) => (e.dataset.class || '').split(/\s+/).filter(Boolean).map((r) => {
+		const m = r.match(/^(\d+):([\w-]+)(?:@([\d.]+))?$/);
+		return m ? {at: +m[1], cls: m[2], wait: m[3] ? +m[3] : 0} : null;
+	}).filter(Boolean);
+	const LAST = Math.max(0, ...els.flatMap((e) => [e.dataset.step, e.dataset.out, ...rules(e).map((r) => r.at)].filter((v) => v !== undefined).map(Number)));
+	const counters = [...stage.querySelectorAll('[data-count]')];
+	const embedded = window.parent !== window;
+	let step = -1;
+	let timers = [];
+
+	function count(c, n, jump) {
+		const host = c.closest('[data-step]');
+		const at = host ? +host.dataset.step : 0;
+		const from = +(c.dataset.from || 0);
+		const to = +c.dataset.count;
+		cancelAnimationFrame(c._raf);
+		if (n < at) { c.textContent = from; c._done = false; return; }
+		if (jump || c._done) { c.textContent = to; c._done = true; return; }
+		c._done = true;
+		const t0 = performance.now() + parseFloat(c.dataset.delay || 0) * 1000;
+		const dur = parseFloat(c.dataset.dur || 2) * 1000;
+		const tick = (t) => {
+			const p = Math.min(1, Math.max(0, (t - t0) / dur));
+			c.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 4)));
+			if (p < 1) c._raf = requestAnimationFrame(tick);
+		};
+		c.textContent = from;
+		c._raf = requestAnimationFrame(tick);
+	}
+
+	let hud = null;
+	if (!embedded) {
+		hud = document.createElement('div');
+		hud.className = 'hud';
+		document.body.appendChild(hud);
+	}
+
+	function show(n, jump = false) {
+		n = Math.max(0, Math.min(LAST, n));
+		timers.forEach(clearTimeout);
+		timers = [];
+		stage.classList.toggle('jump', jump);
+		for (const e of els) {
+			if (e.dataset.step !== undefined) e.classList.toggle('on', n >= +e.dataset.step);
+			if (e.dataset.out !== undefined) e.classList.toggle('off', n >= +e.dataset.out);
+			for (const r of rules(e)) {
+				const want = n >= r.at;
+				if (want && !jump && r.wait && n === r.at && !e.classList.contains(r.cls)) {
+					timers.push(setTimeout(() => e.classList.add(r.cls), r.wait * 1000));
+				} else e.classList.toggle(r.cls, want);
+			}
+		}
+		counters.forEach((c) => count(c, n, jump));
+		step = n;
+		if (hud) hud.textContent = `STEP ${n + 1} / ${LAST + 1}   ← →`;
+		document.dispatchEvent(new CustomEvent('slidestep', {detail: {step: n, jump}}));
+		if (embedded) parent.postMessage({mmdp: 'step', step: n, last: LAST}, '*');
+	}
+
+	const next = () => (step < LAST ? show(step + 1) : embedded && parent.postMessage({mmdp: 'end'}, '*'));
+	const prev = () => (step > 0 ? show(step - 1, true) : embedded && parent.postMessage({mmdp: 'start'}, '*'));
+	addEventListener('keydown', (e) => {
+		if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+		else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+		else if (e.key === 'Home') show(0, true);
+		else if (e.key === 'End') show(LAST, true);
+	});
+	addEventListener('click', next);
+	let wheelAt = 0;
+	addEventListener('wheel', (e) => {
+		const t = Date.now();
+		if (Math.abs(e.deltaY) < 8 || t - wheelAt < 800) return;
+		wheelAt = t;
+		e.deltaY > 0 ? next() : prev();
+	}, {passive: true});
+	addEventListener('message', (e) => {
+		const m = e.data && e.data.mmdp;
+		if (m === 'next') next();
+		else if (m === 'prev') prev();
+		else if (m === 'first') show(0, true);
+		else if (m === 'last') show(LAST, true);
+	});
+
+	window.slide = {show, next, prev, last: LAST, get step() { return step; }};
+	const begin = () => (location.hash === '#last' ? show(LAST, true) : show(0));
+	// start once the fonts are in (or after 2 seconds without them, e.g. offline)
+	const link = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]');
+	const sheet = new Promise((r) => {
+		if (!link || link.media === 'all') return r();
+		link.addEventListener('load', r);
+		link.addEventListener('error', r);
+	});
+	const fonts = sheet.then(() => document.fonts && Promise.all([document.fonts.load('300 1em "Inter Tight"'), document.fonts.load('1em "Archivo Black"')]));
+	// inside the player, wait for its signal that the pan in is nearly done (or 4 seconds), so step 0 plays on screen
+	const cue = new Promise((r) => {
+		if (!embedded || location.hash === '#last') return r();
+		addEventListener('message', (e) => { if (e.data && e.data.mmdp === 'go') r(); });
+		setTimeout(r, 4000);
+	});
+	Promise.all([Promise.race([fonts, new Promise((r) => setTimeout(r, 2000))]).catch(() => {}), cue])
+		.then(() => {
+			void stage.offsetWidth; // settle the hidden starting picture first, so step 0 animates in
+			setTimeout(begin, 30);
+		});
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+/* ───────── Motion layer (GSAP) ─────────
+   Every slide still says WHAT happens at each step in its HTML (data-step, data-out, --delay, the class).
+   This file decides HOW it moves: instead of CSS transitions, GSAP carries each element from the pose the
+   stylesheet gives it before the step to the pose it gives after, with springier eases, overshoot on things
+   that pop, and an unhurried settle. Going back (or the Figma capture) jumps straight to the settled picture.
+*/
+(() => {
+	if (!window.gsap) return;
+	gsap.registerPlugin(window.CustomEase);
+	document.documentElement.classList.add('motion');
+
+	// the house curves: a long, calm settle, and a settle with a little give
+	const settle = CustomEase.create('settle', 'M0,0 C0.12,0.6 0.2,1 1,1');
+	const give = CustomEase.create('give', 'M0,0 C0.2,0.9 0.3,1.08 0.55,1.04 0.75,1.01 0.86,1 1,1');
+
+	const PROPS = 'opacity,transform,clipPath';
+	const prev = new Map();
+	let stage = null, els = [];
+	const live = new Set(); // every tween this layer started, so a jump can stop all of them
+
+	const sec = (v) => parseFloat(v) || 0;
+	const target = (el) => (el.classList.contains('line') ? el.firstElementChild || el : el);
+	const visible = (el, s) => (el.dataset.step === undefined || s.on) && !s.off;
+	const stateOf = (el) => ({on: el.classList.contains('on'), off: el.classList.contains('off')});
+	function setState(el, s) { el.classList.toggle('on', s.on); el.classList.toggle('off', s.off); }
+
+	// clip-path values must have the same shape at both ends to tween
+	function clip(v) {
+		if (!v || v === 'none') return 'inset(0% 0% 0% 0%)';
+		const m = v.match(/^inset\(([^)]*)\)$/);
+		if (!m) return v;
+		const p = m[1].trim().split(/\s+/);
+		const [t, r = t, b = t, l = r] = p;
+		return `inset(${t} ${r} ${b} ${l})`;
+	}
+	function pose(t) {
+		const cs = getComputedStyle(t);
+		return {opacity: +cs.opacity, transform: cs.transform === 'none' ? 'translate(0px, 0px)' : cs.transform, clipPath: clip(cs.clipPath),
+			dur: sec(cs.transitionDuration), delay: sec(cs.transitionDelay)};
+	}
+	function easeFor(el, appearing) {
+		if (!appearing) return 'power3.in';
+		const c = el.classList;
+		if (c.contains('pop')) return 'back.out(2.4)';
+		if (c.contains('swell') || c.contains('emblem') || c.contains('mess-item') || c.contains('card') || c.contains('person') || c.contains('photo')) return give;
+		if (c.contains('draw')) return 'power3.inOut';
+		if (c.contains('fade')) return 'power2.out';
+		if (c.contains('linear')) return 'none';
+		return settle;
+	}
+
+	function animate(el, was, now) {
+		const t = target(el);
+		const running = gsap.isTweening(t);
+		const current = running ? pose(t) : null;
+		gsap.killTweensOf(t);
+		gsap.set(t, {clearProps: PROPS});
+		setState(el, was);
+		const from = current || pose(t);
+		setState(el, now);
+		const to = pose(t);
+		const appearing = visible(el, now);
+		const dur = Math.max(.35, to.dur || 1) * (appearing ? 1.1 : .9);
+		const tw = gsap.fromTo(t, {opacity: from.opacity, transform: from.transform, clipPath: from.clipPath},
+			{opacity: to.opacity, transform: to.transform, clipPath: to.clipPath, duration: dur, delay: to.delay,
+				ease: easeFor(el, appearing), overwrite: true, clearProps: PROPS, onComplete: () => live.delete(tw)});
+		live.add(tw);
+	}
+
+	document.addEventListener('slidestep', (e) => {
+		const {jump} = e.detail;
+		if (!stage) {
+			stage = document.querySelector('.stage');
+			els = [...stage.querySelectorAll('[data-step], [data-out]')];
+		}
+		if (jump) {
+			live.forEach((tw) => tw.kill());
+			live.clear();
+			gsap.set(els.map(target), {clearProps: PROPS});
+		} else {
+			for (const el of els) {
+				const was = prev.get(el) || {on: false, off: false};
+				const now = stateOf(el);
+				if (visible(el, was) !== visible(el, now)) animate(el, was, now);
+			}
+		}
+		els.forEach((el) => prev.set(el, stateOf(el)));
+	});
+})();

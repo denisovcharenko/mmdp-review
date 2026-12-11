@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monaco Music Development Programme</title>
+<style>
+/* Plays the slide files one after another, like the presentation.
+   Each slide is its own file in the "slides" folder: open any of them on its own to work on it.
+   To change the order, or to add or remove a slide, edit the list below. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #140A0D; }
+iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #140A0D; }
+/* between slides the camera pans sideways (GSAP, below): the old slide travels out, the next one in, edge to edge */
+.hud { position: fixed; right: 16px; bottom: 12px; font: 500 12px/1 'Circular Std', 'Figtree', Arial, sans-serif; letter-spacing: .08em; color: rgba(255, 255, 255, .4); pointer-events: none; z-index: 2; }
+</style>
+<script src="slides/assets/vendor/gsap/gsap.min.js"></script>
+</head>
+<body>
+<div class="hud" id="hud"></div>
+<script>
+const SLIDES = [
+	'slides/01-introduction.html',
+	'slides/02-two-young-people.html',
+	'slides/03-and-then.html',
+	'slides/04-behind-every-song.html',
+	'slides/05-so-they-leave.html',
+	'slides/06-a-name-that-travels.html',
+	'slides/07-the-programme.html',
+	'slides/08-back-to-our-songwriter.html',
+	'slides/09-proven-elsewhere.html',
+	'slides/10-who-is-behind-it.html',
+	'slides/11-monacos-values.html',
+];
+
+let index = -1;
+let frame = null;
+let busy = false;
+const hud = document.getElementById('hud');
+
+function open(i, atEnd) {
+	if (i < 0 || i >= SLIDES.length || busy) return;
+	busy = true;
+	const old = frame;
+	const forward = i > index;
+	const f = document.createElement('iframe');
+	f.src = SLIDES[i] + (atEnd ? '#last' : '');
+	f.title = `Slide ${i + 1}`;
+	const dir = forward ? 1 : -1;
+	// wait off-screen until it has loaded, then pan
+	if (old) gsap.set(f, {xPercent: 100 * dir});
+	document.body.appendChild(f);
+	f.addEventListener('load', () => {
+		f.contentWindow.focus();
+		const go = () => f.contentWindow && f.contentWindow.postMessage({mmdp: 'go'}, '*');
+		if (!old) { go(); busy = false; return; }
+		// a camera pan: both slides travel together, edge to edge, and the next one starts playing as it settles
+		const tl = gsap.timeline({onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
+		tl.to(f, {xPercent: 0, duration: 1.05, ease: 'power3.inOut'}, 0)
+			.to(old, {xPercent: -100 * dir, duration: 1.05, ease: 'power3.inOut'}, 0)
+			.call(go, null, .75);
+	}, {once: true});
+	frame = f;
+	index = i;
+	hud.textContent = `SLIDE ${i + 1} / ${SLIDES.length}`;
+}
+
+// the slides tell us when they have no more steps
+addEventListener('message', (e) => {
+	if (!frame || e.source !== frame.contentWindow) return;
+	const m = e.data && e.data.mmdp;
+	if (m === 'end') open(index + 1);
+	else if (m === 'start') open(index - 1, true);
+});
+// keys pressed while the player itself has focus go to the current slide
+addEventListener('keydown', (e) => {
+	const map = {ArrowRight: 'next', ArrowDown: 'next', PageDown: 'next', ' ': 'next', Enter: 'next', ArrowLeft: 'prev', ArrowUp: 'prev', PageUp: 'prev'};
+	if (map[e.key] && frame) { e.preventDefault(); frame.contentWindow.postMessage({mmdp: map[e.key]}, '*'); }
+});
+open(0);
+</script>
+</body>
+</html>

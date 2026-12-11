@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. So they leave · Monaco Music Development Programme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load in the background, so the slide still opens without internet (it then uses Arial) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Figtree:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
+<style>
+/* ───────── Colours and fonts: change these to restyle the slide ───────── */
+:root {
+	--burgundy: #762739;      /* burgundy slides, cards and lines */
+	--burgundy-deep: #5F1E2E; /* deeper burgundy */
+	--rose: #D74E62;          /* the Monaco dot and small accents */
+	--ivory: #F8F6F6;         /* white slides, and text on burgundy */
+	--text: #2B2325;          /* running text on white slides */
+	--font-text: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+	--font-accent: 'Archivo Black', 'Arial Black', sans-serif;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+/* Tones that follow the slide: burgundy ("dark") or white ("light") */
+.slide.dark {
+	background: var(--burgundy); color: var(--ivory);
+	--stone: #D592A1; --ash: #ECC3CC; --accent: var(--ivory); --hairline: rgba(248, 246, 246, .3);
+}
+.slide.light {
+	background: var(--ivory); color: var(--text);
+	--stone: #8A6E75; --ash: #B49DA3; --accent: var(--burgundy); --hairline: rgba(135, 23, 53, .25);
+}
+
+/* ───────── The 1920 × 1080 canvas, scaled to fit the window ───────── */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #140A0D; }
+.stage {
+	position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+	transform: translate(-50%, -50%) scale(var(--fit, .5));
+}
+.slide { position: absolute; inset: 0; overflow: hidden; font-family: var(--font-text); -webkit-font-smoothing: antialiased; }
+.slide *, .slide *::before { box-sizing: border-box; }
+.abs { position: absolute; }
+
+/* ───────── Type ───────── */
+.headline { font-weight: 300; letter-spacing: -0.025em; line-height: 1.04; }
+/* <b> marks the heavy accent words, as in the booklet */
+b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-spacing: -0.025em; color: var(--accent); }
+.pill {
+	display: inline-flex; align-items: center; gap: 10px; border: 1.25px solid currentColor; border-radius: 999px;
+	padding: 8px 17px; font-family: var(--font-accent); font-size: 14px; letter-spacing: .14em;
+	text-transform: uppercase; white-space: nowrap; line-height: 1;
+}
+.row { display: flex; align-items: center; gap: 14px; }
+.flag { display: inline-block; flex-shrink: 0; overflow: hidden; border-radius: 2.4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .18); }
+.flag svg { display: block; width: 100%; height: 100%; }
+.hair { position: absolute; height: 1.5px; background: var(--hairline); }
+
+/* Running head across the top */
+.meta div {
+	position: absolute; top: 44px; font-size: 14px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+	color: var(--stone); line-height: 1.45; animation: fade-in 1s var(--ease) .27s both;
+}
+.meta .name { left: var(--margin); font-family: var(--font-accent); font-weight: 400; font-size: 13px; letter-spacing: .16em; color: var(--ivory); }
+.light .meta .name { color: var(--burgundy); }
+
+/* The booklet's big thin circles, drawing themselves in */
+.circles { position: absolute; left: 0; top: 0; }
+.circles .disc { fill: rgba(255, 255, 255, .022); animation: fade-in 2.3s var(--ease-in-out) both; }
+.light .circles .disc { fill: rgba(255, 255, 255, .6); }
+.circles .ring { fill: none; stroke: rgba(255, 255, 255, .085); stroke-width: 1.6; stroke-dasharray: 1 1; animation: draw 2.3s var(--ease-in-out) both; }
+.light .circles .ring { stroke: rgba(135, 23, 53, .085); }
+.circles g:nth-child(2) * { animation-delay: .27s; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Rings rippling out from a point */
+.rings { position: absolute; left: 0; top: 0; overflow: visible; }
+.rings circle {
+	fill: none; stroke: var(--ring, var(--ash)); stroke-width: 1.25; vector-effect: non-scaling-stroke;
+	transform-box: fill-box; transform-origin: center; animation: ripple var(--period, 15s) linear infinite;
+}
+@keyframes ripple { 0% { transform: scale(0); opacity: 0; } 6% { opacity: var(--o, .3); } 100% { transform: scale(1); opacity: 0; } }
+
+/* The Monaco dot */
+.mdot { position: absolute; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 var(--halo, 7px) rgba(215, 78, 98, .22); }
+
+/* Career path: lines, dots and labels */
+.path { position: absolute; height: 1.5px; background: var(--burgundy); }
+.path.dash { background: repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px); }
+.node { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--burgundy); }
+.node-label { position: absolute; width: 250px; margin-left: -7px; color: var(--text); --y: 14px; }
+.node-label .t { font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.node-label .s { font-size: 19px; color: var(--stone); margin-top: 6px; line-height: 1.25; }
+.career { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--burgundy); }
+.career.ghost { background: none; border: 2px dashed #E4D6D9; }
+.career-label { position: absolute; margin-left: -14px; font-family: var(--font-accent); font-size: 38px; letter-spacing: -0.02em; color: var(--burgundy); --y: 14px; }
+.career-label.ghost { color: #E4D6D9; }
+
+/* ───────── Steps: how things come in ─────────
+   Every element with data-step is hidden until its step, then comes in.
+   The class picks the movement; "rise" is the default. */
+[data-step], [data-out] {
+	transition-property: opacity, transform, clip-path;
+	transition-duration: var(--dur, 1s);
+	transition-timing-function: var(--ease-fx, var(--ease));
+	transition-delay: var(--delay, 0s);
+}
+[data-step]:not(.on) { opacity: 0; transform: translateY(var(--y, 30px)); }
+.fade[data-step]:not(.on) { transform: none; }
+.pop[data-step]:not(.on) { transform: scale(0); }
+.swell[data-step]:not(.on) { transform: scale(.7); }
+.draw { --ease-fx: var(--ease-in-out); }
+.draw[data-step]:not(.on) { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); }
+.draw.on { clip-path: inset(0 0 0 0); }
+.linear { --ease-fx: linear; }
+/* lines of a heading slide up from behind their own baseline */
+.line { overflow: hidden; padding: 0 .15em .16em 0; margin-bottom: -.16em; }
+.line > span { display: block; transition: transform var(--dur, 1s) var(--ease) var(--delay, 0s); }
+.line[data-step]:not(.on) { opacity: 1; transform: none; }
+.line:not(.on) > span { transform: translateY(115%); }
+/* leaving at data-out */
+.off { opacity: 0; transform: translateY(-20px); transition-duration: .6s; transition-timing-function: var(--ease-in-out); transition-delay: var(--out-delay, 0s); }
+.fade.off, .pop.off, .swell.off, .draw.off { transform: none; }
+.line.off { opacity: 1; transform: none; }
+.line.off > span { transform: translateY(-115%); transition: transform .67s var(--ease-in-out) var(--out-delay, 0s); }
+/* going back jumps straight to the settled picture */
+.jump *, .jump *::before { transition: none !important; }
+.jump .once { animation: none !important; opacity: 0; }
+
+/* ───────── People emblems ───────── */
+.emblem svg { display: block; overflow: visible; }
+.emblem[data-step] { --dur: .87s; }
+.emblem[data-step]:not(.on) { transform: scale(.7); }
+.emblem .bg { fill: var(--f); opacity: 0; }
+.emblem .ring { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.emblem .dots { fill: none; stroke: var(--c); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0; }
+.emblem .bg, .emblem .ring, .emblem .dots { transition: opacity 1.33s var(--ease-in-out) var(--delay, 0s), stroke-dashoffset 1.33s var(--ease-in-out) var(--delay, 0s); }
+.emblem.on .bg { opacity: 1; }
+.emblem.on .ring { stroke-dashoffset: 0; }
+.emblem.on .dots { opacity: .3; }
+.emblem .figure { opacity: 0; fill: none; stroke: var(--c); stroke-width: 4.2; stroke-linecap: round; transition: opacity .73s var(--ease) calc(var(--delay, 0s) + .33s); }
+.emblem.on .figure { opacity: 1; }
+.emblem .bob { animation: bob 2.93s ease-in-out infinite; }
+.emblem .head circle { fill: var(--f); }
+.emblem .solid { fill: var(--c); stroke: none; }
+.emblem .paint { stroke: var(--a); stroke-width: 9; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.67s var(--ease-in-out) calc(var(--delay, 0s) + .67s); }
+.emblem.on .paint { stroke-dashoffset: 0; }
+.emblem .brush { transform-box: view-box; transform-origin: 134px 150px; animation: brush 1.9s ease-in-out infinite alternate; }
+.emblem .brush path { fill: var(--a); stroke-width: 2; }
+.emblem .notes { transition: opacity .47s; }
+.emblem .note { fill: var(--a); stroke: var(--a); stroke-width: 2.2; animation: note 2.2s linear infinite; }
+.emblem .note ellipse { stroke: none; }
+.emblem .note.n2 { animation-delay: -.73s; }
+.emblem .note.n3 { animation-delay: -1.47s; }
+.emblem.happy .note { animation-duration: 1.4s; }
+.emblem .arcs { opacity: .4; transition: opacity .5s; }
+.emblem .arcs path { stroke: var(--a); stroke-width: 3; animation: arc 1.4s linear infinite; }
+.emblem .arcs .a2 { animation-delay: -.47s; }
+.emblem .arcs .a3 { animation-delay: -.93s; }
+.emblem.happy .arcs { opacity: 1; }
+/* confused: question marks pop up and the head shakes */
+.emblem .q { font-family: var(--font-accent); fill: var(--c); text-anchor: middle; opacity: 0; transition: opacity .47s; animation: wobble 1.7s ease-in-out infinite alternate; }
+.emblem .q2 { transition-delay: .27s; animation-delay: -.6s; }
+.emblem .q3 { transition-delay: .53s; animation-delay: -1.2s; }
+.emblem.confused .q { opacity: 1; }
+.emblem.confused .notes { opacity: 0; }
+.emblem.confused .head { transform-box: view-box; transform-origin: 100px 108px; animation: tilt 1.26s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(3px); } }
+@keyframes brush { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes note { 0% { transform: translate(0, 0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(4px, -70px); opacity: 0; } }
+@keyframes arc { 0% { transform: translateX(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateX(22px); opacity: 0; } }
+@keyframes tilt { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes wobble { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+
+/* step counter, shown when the slide is opened on its own */
+.hud { position: fixed; right: 16px; bottom: 12px; font: 500 12px/1 var(--font-text); letter-spacing: .08em; color: rgba(255, 255, 255, .4); pointer-events: none; }
+
+/* ───────── This slide ───────── */
+/* the world map, settling slowly towards Monaco */
+.map { position: absolute; left: 0; top: 210px; width: 1920px; height: 780px; transform-origin: 1625px 409px; animation: settle 10s var(--ease-in-out) both; --map: #9E2C49; }
+@keyframes settle { from { transform: scale(1.08); } }
+#map { position: absolute; left: 0; top: 0; }
+.arcs { position: absolute; left: 0; top: 0; overflow: visible; }
+.arc { fill: none; stroke: var(--ivory); stroke-width: 1.6; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: .85; transition: stroke-dashoffset 2s var(--ease-in-out) var(--delay, 0s); }
+.arc[data-step]:not(.on) { opacity: .85; transform: none; }
+.arc.on { stroke-dashoffset: 0; }
+.city { position: absolute; --dur: .67s; }
+.city[data-step]:not(.on) { transform: none; }
+.city .dot { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--ivory); }
+.city .name, .here { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; letter-spacing: .08em; white-space: nowrap; color: var(--ivory); }
+.city .name { position: absolute; top: -12px; }
+.city.left .name { right: 18px; flex-direction: row-reverse; }
+.city.right .name { left: 18px; }
+.shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(135, 23, 53, .95) 10%, rgba(135, 23, 53, 0) 38%, rgba(135, 23, 53, 0) 78%, rgba(135, 23, 53, .92) 92%); }
+</style>
+<!-- the booklet identity: palette and type of the manual -->
+<link rel="stylesheet" href="assets/booklet.css">
+<!-- motion: GSAP and the house motion layer -->
+<script src="assets/vendor/gsap/gsap.min.js"></script>
+<script src="assets/vendor/gsap/CustomEase.min.js"></script>
+<script src="assets/motion.js"></script>
+</head>
+<body>
+<!-- Slide 5 of 11: So they leave. Press → to play each step, ← to go back. -->
+<div class="stage">
+<section class="slide dark">
+	<svg class="circles" width="1920" height="1080" aria-hidden="true">
+		<g><circle class="disc" cx="300" cy="-120" r="700"/><circle class="ring" cx="300" cy="-120" r="700" pathLength="1" transform="rotate(-90 300 -120)"/></g>
+		<g><circle class="disc" cx="1780" cy="1180" r="620"/><circle class="ring" cx="1780" cy="1180" r="620" pathLength="1" transform="rotate(-50 1780 1180)"/></g>
+	</svg>
+	<div class="map fade" data-step="0">
+		<!-- the map picture (assets/map.png) is painted in the --map colour by the script at the end -->
+		<canvas id="map" width="1920" height="780"></canvas>
+
+		<!-- Step 1 · arcs from Monaco to the music capitals -->
+		<svg class="arcs" width="1920" height="780">
+			<path class="arc" data-step="1" style="--delay: .1s" pathLength="1" d="M 1625 409 Q 1580 289 1535 273"/>
+			<path class="arc" data-step="1" style="--delay: .63s" pathLength="1" d="M 1625 409 Q 1595 330 1565 320"/>
+			<path class="arc" data-step="1" style="--delay: 1.17s" pathLength="1" d="M 1625 409 Q 1140 123 656 458"/>
+			<path class="arc" data-step="1" style="--delay: 1.7s" pathLength="1" d="M 1625 409 Q 877 3 129 559"/>
+		</svg>
+		<div class="city left fade" data-step="1" style="left: 1535px; top: 273px; --delay: 1.6s"><div class="dot"></div><div class="name"><span class="flag" style="width: 40px; height: 20px" title="GB"><svg viewBox="0 0 60 30"><clipPath id="gb-cut"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#gb-cut)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg></span>LONDON</div></div>
+		<div class="city left fade" data-step="1" style="left: 1565px; top: 320px; --delay: 2.13s"><div class="dot"></div><div class="name"><span class="flag" style="width: 30px; height: 20px" title="FR"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ED2939"/></svg></span>PARIS</div></div>
+		<div class="city right fade" data-step="1" style="left: 656px; top: 458px; --delay: 2.67s"><div class="dot"></div><div class="name"><span class="flag" style="width: 38px; height: 20px" title="US"><svg viewBox="0 0 19 10"><rect y="0.000" width="19" height="0.779" fill="#B22234"/><rect y="0.769" width="19" height="0.779" fill="#fff"/><rect y="1.538" width="19" height="0.779" fill="#B22234"/><rect y="2.308" width="19" height="0.779" fill="#fff"/><rect y="3.077" width="19" height="0.779" fill="#B22234"/><rect y="3.846" width="19" height="0.779" fill="#fff"/><rect y="4.615" width="19" height="0.779" fill="#B22234"/><rect y="5.385" width="19" height="0.779" fill="#fff"/><rect y="6.154" width="19" height="0.779" fill="#B22234"/><rect y="6.923" width="19" height="0.779" fill="#fff"/><rect y="7.692" width="19" height="0.779" fill="#B22234"/><rect y="8.462" width="19" height="0.779" fill="#fff"/><rect y="9.231" width="19" height="0.779" fill="#B22234"/><rect width="7.6" height="5.385" fill="#3C3B6E"/><circle cx="0.632" cy="0.538" r="0.2" fill="#fff"/><circle cx="1.896" cy="0.538" r="0.2" fill="#fff"/><circle cx="3.160" cy="0.538" r="0.2" fill="#fff"/><circle cx="4.424" cy="0.538" r="0.2" fill="#fff"/><circle cx="5.688" cy="0.538" r="0.2" fill="#fff"/><circle cx="6.952" cy="0.538" r="0.2" fill="#fff"/><circle cx="1.264" cy="1.076" r="0.2" fill="#fff"/><circle cx="2.528" cy="1.076" r="0.2" fill="#fff"/><circle cx="3.792" cy="1.076" r="0.2" fill="#fff"/><circle cx="5.056" cy="1.076" r="0.2" fill="#fff"/><circle cx="6.320" cy="1.076" r="0.2" fill="#fff"/><circle cx="0.632" cy="1.614" r="0.2" fill="#fff"/><circle cx="1.896" cy="1.614" r="0.2" fill="#fff"/><circle cx="3.160" cy="1.614" r="0.2" fill="#fff"/><circle cx="4.424" cy="1.614" r="0.2" fill="#fff"/><circle cx="5.688" cy="1.614" r="0.2" fill="#fff"/><circle cx="6.952" cy="1.614" r="0.2" fill="#fff"/><circle cx="1.264" cy="2.152" r="0.2" fill="#fff"/><circle cx="2.528" cy="2.152" r="0.2" fill="#fff"/><circle cx="3.792" cy="2.152" r="0.2" fill="#fff"/><circle cx="5.056" cy="2.152" r="0.2" fill="#fff"/><circle cx="6.320" cy="2.152" r="0.2" fill="#fff"/><circle cx="0.632" cy="2.690" r="0.2" fill="#fff"/><circle cx="1.896" cy="2.690" r="0.2" fill="#fff"/><circle cx="3.160" cy="2.690" r="0.2" fill="#fff"/><circle cx="4.424" cy="2.690" r="0.2" fill="#fff"/><circle cx="5.688" cy="2.690" r="0.2" fill="#fff"/><circle cx="6.952" cy="2.690" r="0.2" fill="#fff"/><circle cx="1.264" cy="3.228" r="0.2" fill="#fff"/><circle cx="2.528" cy="3.228" r="0.2" fill="#fff"/><circle cx="3.792" cy="3.228" r="0.2" fill="#fff"/><circle cx="5.056" cy="3.228" r="0.2" fill="#fff"/><circle cx="6.320" cy="3.228" r="0.2" fill="#fff"/><circle cx="0.632" cy="3.766" r="0.2" fill="#fff"/><circle cx="1.896" cy="3.766" r="0.2" fill="#fff"/><circle cx="3.160" cy="3.766" r="0.2" fill="#fff"/><circle cx="4.424" cy="3.766" r="0.2" fill="#fff"/><circle cx="5.688" cy="3.766" r="0.2" fill="#fff"/><circle cx="6.952" cy="3.766" r="0.2" fill="#fff"/><circle cx="1.264" cy="4.304" r="0.2" fill="#fff"/><circle cx="2.528" cy="4.304" r="0.2" fill="#fff"/><circle cx="3.792" cy="4.304" r="0.2" fill="#fff"/><circle cx="5.056" cy="4.304" r="0.2" fill="#fff"/><circle cx="6.320" cy="4.304" r="0.2" fill="#fff"/><circle cx="0.632" cy="4.842" r="0.2" fill="#fff"/><circle cx="1.896" cy="4.842" r="0.2" fill="#fff"/><circle cx="3.160" cy="4.842" r="0.2" fill="#fff"/><circle cx="4.424" cy="4.842" r="0.2" fill="#fff"/><circle cx="5.688" cy="4.842" r="0.2" fill="#fff"/><circle cx="6.952" cy="4.842" r="0.2" fill="#fff"/></svg></span>NEW YORK</div></div>
+		<div class="city right fade" data-step="1" style="left: 129px; top: 559px; --delay: 3.2s"><div class="dot"></div><div class="name"><span class="flag" style="width: 38px; height: 20px" title="US"><svg viewBox="0 0 19 10"><rect y="0.000" width="19" height="0.779" fill="#B22234"/><rect y="0.769" width="19" height="0.779" fill="#fff"/><rect y="1.538" width="19" height="0.779" fill="#B22234"/><rect y="2.308" width="19" height="0.779" fill="#fff"/><rect y="3.077" width="19" height="0.779" fill="#B22234"/><rect y="3.846" width="19" height="0.779" fill="#fff"/><rect y="4.615" width="19" height="0.779" fill="#B22234"/><rect y="5.385" width="19" height="0.779" fill="#fff"/><rect y="6.154" width="19" height="0.779" fill="#B22234"/><rect y="6.923" width="19" height="0.779" fill="#fff"/><rect y="7.692" width="19" height="0.779" fill="#B22234"/><rect y="8.462" width="19" height="0.779" fill="#fff"/><rect y="9.231" width="19" height="0.779" fill="#B22234"/><rect width="7.6" height="5.385" fill="#3C3B6E"/><circle cx="0.632" cy="0.538" r="0.2" fill="#fff"/><circle cx="1.896" cy="0.538" r="0.2" fill="#fff"/><circle cx="3.160" cy="0.538" r="0.2" fill="#fff"/><circle cx="4.424" cy="0.538" r="0.2" fill="#fff"/><circle cx="5.688" cy="0.538" r="0.2" fill="#fff"/><circle cx="6.952" cy="0.538" r="0.2" fill="#fff"/><circle cx="1.264" cy="1.076" r="0.2" fill="#fff"/><circle cx="2.528" cy="1.076" r="0.2" fill="#fff"/><circle cx="3.792" cy="1.076" r="0.2" fill="#fff"/><circle cx="5.056" cy="1.076" r="0.2" fill="#fff"/><circle cx="6.320" cy="1.076" r="0.2" fill="#fff"/><circle cx="0.632" cy="1.614" r="0.2" fill="#fff"/><circle cx="1.896" cy="1.614" r="0.2" fill="#fff"/><circle cx="3.160" cy="1.614" r="0.2" fill="#fff"/><circle cx="4.424" cy="1.614" r="0.2" fill="#fff"/><circle cx="5.688" cy="1.614" r="0.2" fill="#fff"/><circle cx="6.952" cy="1.614" r="0.2" fill="#fff"/><circle cx="1.264" cy="2.152" r="0.2" fill="#fff"/><circle cx="2.528" cy="2.152" r="0.2" fill="#fff"/><circle cx="3.792" cy="2.152" r="0.2" fill="#fff"/><circle cx="5.056" cy="2.152" r="0.2" fill="#fff"/><circle cx="6.320" cy="2.152" r="0.2" fill="#fff"/><circle cx="0.632" cy="2.690" r="0.2" fill="#fff"/><circle cx="1.896" cy="2.690" r="0.2" fill="#fff"/><circle cx="3.160" cy="2.690" r="0.2" fill="#fff"/><circle cx="4.424" cy="2.690" r="0.2" fill="#fff"/><circle cx="5.688" cy="2.690" r="0.2" fill="#fff"/><circle cx="6.952" cy="2.690" r="0.2" fill="#fff"/><circle cx="1.264" cy="3.228" r="0.2" fill="#fff"/><circle cx="2.528" cy="3.228" r="0.2" fill="#fff"/><circle cx="3.792" cy="3.228" r="0.2" fill="#fff"/><circle cx="5.056" cy="3.228" r="0.2" fill="#fff"/><circle cx="6.320" cy="3.228" r="0.2" fill="#fff"/><circle cx="0.632" cy="3.766" r="0.2" fill="#fff"/><circle cx="1.896" cy="3.766" r="0.2" fill="#fff"/><circle cx="3.160" cy="3.766" r="0.2" fill="#fff"/><circle cx="4.424" cy="3.766" r="0.2" fill="#fff"/><circle cx="5.688" cy="3.766" r="0.2" fill="#fff"/><circle cx="6.952" cy="3.766" r="0.2" fill="#fff"/><circle cx="1.264" cy="4.304" r="0.2" fill="#fff"/><circle cx="2.528" cy="4.304" r="0.2" fill="#fff"/><circle cx="3.792" cy="4.304" r="0.2" fill="#fff"/><circle cx="5.056" cy="4.304" r="0.2" fill="#fff"/><circle cx="6.320" cy="4.304" r="0.2" fill="#fff"/><circle cx="0.632" cy="4.842" r="0.2" fill="#fff"/><circle cx="1.896" cy="4.842" r="0.2" fill="#fff"/><circle cx="3.160" cy="4.842" r="0.2" fill="#fff"/><circle cx="4.424" cy="4.842" r="0.2" fill="#fff"/><circle cx="5.688" cy="4.842" r="0.2" fill="#fff"/><circle cx="6.952" cy="4.842" r="0.2" fill="#fff"/></svg></span>LOS ANGELES</div></div>
+
+		<!-- Monaco -->
+		<svg class="rings fade" width="1920" height="1080" aria-hidden="true" data-step="0" style="--period: 4.8s; --o: 0.6; --delay: 0.67s; --ring: var(--rose)">
+		<circle cx="1625" cy="409" r="160" style="animation-delay: -0.00s"/>
+		<circle cx="1625" cy="409" r="160" style="animation-delay: -1.21s"/>
+		<circle cx="1625" cy="409" r="160" style="animation-delay: -2.42s"/>
+		<circle cx="1625" cy="409" r="160" style="animation-delay: -3.64s"/>
+	</svg>
+		<div class="mdot pop" data-step="0" style="left: 1618px; top: 402px; width: 14px; height: 14px; --delay: .73s; --dur: .8s"></div>
+		<div class="abs here" data-step="0" style="left: 1643px; top: 415px; --delay: 1s"><span class="flag" style="width: 25px; height: 20px" title="MC"><svg viewBox="0 0 5 4" preserveAspectRatio="none"><rect width="5" height="2" fill="#CE1126"/><rect y="2" width="5" height="2" fill="#fff"/></svg></span>MONACO</div>
+	</div>
+	<div class="shade"></div>
+
+	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 72px">
+		<div class="line" data-step="0" style="--delay: .33s"><span>So the most determined <b>ones leave.</b></span></div>
+	</div>
+	<div class="abs" data-step="0" style="left: var(--margin); top: 255px; font-size: 28px; color: var(--ash); --delay: 1.13s">The industry is in London, Paris and the US: labels, managers, producers.</div>
+
+	<!-- Step 1 -->
+	<div class="abs row" data-step="1" style="left: var(--margin); top: 1000px; gap: 22px; --delay: .6s">
+		<span class="pill" style="color: var(--ash)">For example</span>
+		<div style="font-size: 28px">Matisse Jones: Académie Rainier III, The Voice Kids, <b>then London.</b></div>
+	</div>
+	<!-- running head -->
+	<div class="meta">
+		<div class="name">Monaco Music<br>Development Programme</div>
+		<div style="left: 680px">Developed in Monaco<br>Connected to the world</div>
+		<div style="left: 1240px">04<br>So they leave</div>
+		<div style="right: var(--margin); text-align: right">Programme<br>proposal</div>
+	</div>
+</section>
+</div>
+<script>
+/* ───────── How this slide plays ─────────
+   → (or click, or scroll down) plays the next step; ← goes back.
+   On an element:
+     data-step="2"            it comes in at step 2 (the first step is 0)
+     data-out="3"             it leaves at step 3
+     class                    how it comes in: rise (the default), line, fade, pop, swell, draw
+     style="--delay: .5s"     wait this long after the step starts; "--dur: 2s" changes the speed
+     data-class="3:confused"  adds a class at step 3; "3:happy@2.5" adds it 2.5 seconds later
+     data-count="223"         counts up to that number when it comes in (data-from, data-delay, data-dur)
+*/
+(() => {
+	const stage = document.querySelector('.stage');
+	const fit = () => stage.style.setProperty('--fit', Math.min(innerWidth / 1920, innerHeight / 1080));
+	addEventListener('resize', fit);
+	fit();
+
+	const els = [...stage.querySelectorAll('[data-step], [data-out], [data-class]')];
+	const rules = (e) => (e.dataset.class || '').split(/\s+/).filter(Boolean).map((r) => {
+		const m = r.match(/^(\d+):([\w-]+)(?:@([\d.]+))?$/);
+		return m ? {at: +m[1], cls: m[2], wait: m[3] ? +m[3] : 0} : null;
+	}).filter(Boolean);
+	const LAST = Math.max(0, ...els.flatMap((e) => [e.dataset.step, e.dataset.out, ...rules(e).map((r) => r.at)].filter((v) => v !== undefined).map(Number)));
+	const counters = [...stage.querySelectorAll('[data-count]')];
+	const embedded = window.parent !== window;
+	let step = -1;
+	let timers = [];
+
+	function count(c, n, jump) {
+		const host = c.closest('[data-step]');
+		const at = host ? +host.dataset.step : 0;
+		const from = +(c.dataset.from || 0);
+		const to = +c.dataset.count;
+		cancelAnimationFrame(c._raf);
+		if (n < at) { c.textContent = from; c._done = false; return; }
+		if (jump || c._done) { c.textContent = to; c._done = true; return; }
+		c._done = true;
+		const t0 = performance.now() + parseFloat(c.dataset.delay || 0) * 1000;
+		const dur = parseFloat(c.dataset.dur || 2) * 1000;
+		const tick = (t) => {
+			const p = Math.min(1, Math.max(0, (t - t0) / dur));
+			c.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 4)));
+			if (p < 1) c._raf = requestAnimationFrame(tick);
+		};
+		c.textContent = from;
+		c._raf = requestAnimationFrame(tick);
+	}
+
+	let hud = null;
+	if (!embedded) {
+		hud = document.createElement('div');
+		hud.className = 'hud';
+		document.body.appendChild(hud);
+	}
+
+	function show(n, jump = false) {
+		n = Math.max(0, Math.min(LAST, n));
+		timers.forEach(clearTimeout);
+		timers = [];
+		stage.classList.toggle('jump', jump);
+		for (const e of els) {
+			if (e.dataset.step !== undefined) e.classList.toggle('on', n >= +e.dataset.step);
+			if (e.dataset.out !== undefined) e.classList.toggle('off', n >= +e.dataset.out);
+			for (const r of rules(e)) {
+				const want = n >= r.at;
+				if (want && !jump && r.wait && n === r.at && !e.classList.contains(r.cls)) {
+					timers.push(setTimeout(() => e.classList.add(r.cls), r.wait * 1000));
+				} else e.classList.toggle(r.cls, want);
+			}
+		}
+		counters.forEach((c) => count(c, n, jump));
+		step = n;
+		if (hud) hud.textContent = `STEP ${n + 1} / ${LAST + 1}   ← →`;
+		document.dispatchEvent(new CustomEvent('slidestep', {detail: {step: n, jump}}));
+		if (embedded) parent.postMessage({mmdp: 'step', step: n, last: LAST}, '*');
+	}
+
+	const next = () => (step < LAST ? show(step + 1) : embedded && parent.postMessage({mmdp: 'end'}, '*'));
+	const prev = () => (step > 0 ? show(step - 1, true) : embedded && parent.postMessage({mmdp: 'start'}, '*'));
+	addEventListener('keydown', (e) => {
+		if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+		else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+		else if (e.key === 'Home') show(0, true);
+		else if (e.key === 'End') show(LAST, true);
+	});
+	addEventListener('click', next);
+	let wheelAt = 0;
+	addEventListener('wheel', (e) => {
+		const t = Date.now();
+		if (Math.abs(e.deltaY) < 8 || t - wheelAt < 800) return;
+		wheelAt = t;
+		e.deltaY > 0 ? next() : prev();
+	}, {passive: true});
+	addEventListener('message', (e) => {
+		const m = e.data && e.data.mmdp;
+		if (m === 'next') next();
+		else if (m === 'prev') prev();
+		else if (m === 'first') show(0, true);
+		else if (m === 'last') show(LAST, true);
+	});
+
+	window.slide = {show, next, prev, last: LAST, get step() { return step; }};
+	const begin = () => (location.hash === '#last' ? show(LAST, true) : show(0));
+	// start once the fonts are in (or after 2 seconds without them, e.g. offline)
+	const link = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]');
+	const sheet = new Promise((r) => {
+		if (!link || link.media === 'all') return r();
+		link.addEventListener('load', r);
+		link.addEventListener('error', r);
+	});
+	const fonts = sheet.then(() => document.fonts && Promise.all([document.fonts.load('300 1em "Inter Tight"'), document.fonts.load('1em "Archivo Black"')]));
+	// inside the player, wait for its signal that the pan in is nearly done (or 4 seconds), so step 0 plays on screen
+	const cue = new Promise((r) => {
+		if (!embedded || location.hash === '#last') return r();
+		addEventListener('message', (e) => { if (e.data && e.data.mmdp === 'go') r(); });
+		setTimeout(r, 4000);
+	});
+	Promise.all([Promise.race([fonts, new Promise((r) => setTimeout(r, 2000))]).catch(() => {}), cue])
+		.then(() => {
+			void stage.offsetWidth; // settle the hidden starting picture first, so step 0 animates in
+			setTimeout(begin, 30);
+		});
+})();
+</script>
+<script>
+/* paints the map picture in the --map colour */
+(() => {
+	const canvas = document.getElementById('map');
+	const img = new Image();
+	img.onload = () => {
+		const ctx = canvas.getContext('2d');
+		ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+		ctx.globalCompositeOperation = 'source-in';
+		ctx.fillStyle = getComputedStyle(canvas).getPropertyValue('--map').trim();
+		ctx.fillRect(0, 0, canvas.width, canvas.height);
+	};
+	img.src = 'assets/map.png';
+})();
+</script>
+</body>
+</html>

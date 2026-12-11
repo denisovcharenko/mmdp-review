@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. And then? · Monaco Music Development Programme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load in the background, so the slide still opens without internet (it then uses Arial) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Figtree:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
+<style>
+/* ───────── Colours and fonts: change these to restyle the slide ───────── */
+:root {
+	--burgundy: #762739;      /* burgundy slides, cards and lines */
+	--burgundy-deep: #5F1E2E; /* deeper burgundy */
+	--rose: #D74E62;          /* the Monaco dot and small accents */
+	--ivory: #F8F6F6;         /* white slides, and text on burgundy */
+	--text: #2B2325;          /* running text on white slides */
+	--font-text: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+	--font-accent: 'Archivo Black', 'Arial Black', sans-serif;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+/* Tones that follow the slide: burgundy ("dark") or white ("light") */
+.slide.dark {
+	background: var(--burgundy); color: var(--ivory);
+	--stone: #D592A1; --ash: #ECC3CC; --accent: var(--ivory); --hairline: rgba(248, 246, 246, .3);
+}
+.slide.light {
+	background: var(--ivory); color: var(--text);
+	--stone: #8A6E75; --ash: #B49DA3; --accent: var(--burgundy); --hairline: rgba(135, 23, 53, .25);
+}
+
+/* ───────── The 1920 × 1080 canvas, scaled to fit the window ───────── */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #140A0D; }
+.stage {
+	position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+	transform: translate(-50%, -50%) scale(var(--fit, .5));
+}
+.slide { position: absolute; inset: 0; overflow: hidden; font-family: var(--font-text); -webkit-font-smoothing: antialiased; }
+.slide *, .slide *::before { box-sizing: border-box; }
+.abs { position: absolute; }
+
+/* ───────── Type ───────── */
+.headline { font-weight: 300; letter-spacing: -0.025em; line-height: 1.04; }
+/* <b> marks the heavy accent words, as in the booklet */
+b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-spacing: -0.025em; color: var(--accent); }
+.pill {
+	display: inline-flex; align-items: center; gap: 10px; border: 1.25px solid currentColor; border-radius: 999px;
+	padding: 8px 17px; font-family: var(--font-accent); font-size: 14px; letter-spacing: .14em;
+	text-transform: uppercase; white-space: nowrap; line-height: 1;
+}
+.row { display: flex; align-items: center; gap: 14px; }
+.flag { display: inline-block; flex-shrink: 0; overflow: hidden; border-radius: 2.4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .18); }
+.flag svg { display: block; width: 100%; height: 100%; }
+.hair { position: absolute; height: 1.5px; background: var(--hairline); }
+
+/* Running head across the top */
+.meta div {
+	position: absolute; top: 44px; font-size: 14px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+	color: var(--stone); line-height: 1.45; animation: fade-in 1s var(--ease) .27s both;
+}
+.meta .name { left: var(--margin); font-family: var(--font-accent); font-weight: 400; font-size: 13px; letter-spacing: .16em; color: var(--ivory); }
+.light .meta .name { color: var(--burgundy); }
+
+/* The booklet's big thin circles, drawing themselves in */
+.circles { position: absolute; left: 0; top: 0; }
+.circles .disc { fill: rgba(255, 255, 255, .022); animation: fade-in 2.3s var(--ease-in-out) both; }
+.light .circles .disc { fill: rgba(255, 255, 255, .6); }
+.circles .ring { fill: none; stroke: rgba(255, 255, 255, .085); stroke-width: 1.6; stroke-dasharray: 1 1; animation: draw 2.3s var(--ease-in-out) both; }
+.light .circles .ring { stroke: rgba(135, 23, 53, .085); }
+.circles g:nth-child(2) * { animation-delay: .27s; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Rings rippling out from a point */
+.rings { position: absolute; left: 0; top: 0; overflow: visible; }
+.rings circle {
+	fill: none; stroke: var(--ring, var(--ash)); stroke-width: 1.25; vector-effect: non-scaling-stroke;
+	transform-box: fill-box; transform-origin: center; animation: ripple var(--period, 15s) linear infinite;
+}
+@keyframes ripple { 0% { transform: scale(0); opacity: 0; } 6% { opacity: var(--o, .3); } 100% { transform: scale(1); opacity: 0; } }
+
+/* The Monaco dot */
+.mdot { position: absolute; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 var(--halo, 7px) rgba(215, 78, 98, .22); }
+
+/* Career path: lines, dots and labels */
+.path { position: absolute; height: 1.5px; background: var(--burgundy); }
+.path.dash { background: repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px); }
+.node { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--burgundy); }
+.node-label { position: absolute; width: 250px; margin-left: -7px; color: var(--text); --y: 14px; }
+.node-label .t { font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.node-label .s { font-size: 19px; color: var(--stone); margin-top: 6px; line-height: 1.25; }
+.career { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--burgundy); }
+.career.ghost { background: none; border: 2px dashed #E4D6D9; }
+.career-label { position: absolute; margin-left: -14px; font-family: var(--font-accent); font-size: 38px; letter-spacing: -0.02em; color: var(--burgundy); --y: 14px; }
+.career-label.ghost { color: #E4D6D9; }
+
+/* ───────── Steps: how things come in ─────────
+   Every element with data-step is hidden until its step, then comes in.
+   The class picks the movement; "rise" is the default. */
+[data-step], [data-out] {
+	transition-property: opacity, transform, clip-path;
+	transition-duration: var(--dur, 1s);
+	transition-timing-function: var(--ease-fx, var(--ease));
+	transition-delay: var(--delay, 0s);
+}
+[data-step]:not(.on) { opacity: 0; transform: translateY(var(--y, 30px)); }
+.fade[data-step]:not(.on) { transform: none; }
+.pop[data-step]:not(.on) { transform: scale(0); }
+.swell[data-step]:not(.on) { transform: scale(.7); }
+.draw { --ease-fx: var(--ease-in-out); }
+.draw[data-step]:not(.on) { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); }
+.draw.on { clip-path: inset(0 0 0 0); }
+.linear { --ease-fx: linear; }
+/* lines of a heading slide up from behind their own baseline */
+.line { overflow: hidden; padding: 0 .15em .16em 0; margin-bottom: -.16em; }
+.line > span { display: block; transition: transform var(--dur, 1s) var(--ease) var(--delay, 0s); }
+.line[data-step]:not(.on) { opacity: 1; transform: none; }
+.line:not(.on) > span { transform: translateY(115%); }
+/* leaving at data-out */
+.off { opacity: 0; transform: translateY(-20px); transition-duration: .6s; transition-timing-function: var(--ease-in-out); transition-delay: var(--out-delay, 0s); }
+.fade.off, .pop.off, .swell.off, .draw.off { transform: none; }
+.line.off { opacity: 1; transform: none; }
+.line.off > span { transform: translateY(-115%); transition: transform .67s var(--ease-in-out) var(--out-delay, 0s); }
+/* going back jumps straight to the settled picture */
+.jump *, .jump *::before { transition: none !important; }
+.jump .once { animation: none !important; opacity: 0; }
+
+/* ───────── People emblems ───────── */
+.emblem svg { display: block; overflow: visible; }
+.emblem[data-step] { --dur: .87s; }
+.emblem[data-step]:not(.on) { transform: scale(.7); }
+.emblem .bg { fill: var(--f); opacity: 0; }
+.emblem .ring { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.emblem .dots { fill: none; stroke: var(--c); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0; }
+.emblem .bg, .emblem .ring, .emblem .dots { transition: opacity 1.33s var(--ease-in-out) var(--delay, 0s), stroke-dashoffset 1.33s var(--ease-in-out) var(--delay, 0s); }
+.emblem.on .bg { opacity: 1; }
+.emblem.on .ring { stroke-dashoffset: 0; }
+.emblem.on .dots { opacity: .3; }
+.emblem .figure { opacity: 0; fill: none; stroke: var(--c); stroke-width: 4.2; stroke-linecap: round; transition: opacity .73s var(--ease) calc(var(--delay, 0s) + .33s); }
+.emblem.on .figure { opacity: 1; }
+.emblem .bob { animation: bob 2.93s ease-in-out infinite; }
+.emblem .head circle { fill: var(--f); }
+.emblem .solid { fill: var(--c); stroke: none; }
+.emblem .paint { stroke: var(--a); stroke-width: 9; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.67s var(--ease-in-out) calc(var(--delay, 0s) + .67s); }
+.emblem.on .paint { stroke-dashoffset: 0; }
+.emblem .brush { transform-box: view-box; transform-origin: 134px 150px; animation: brush 1.9s ease-in-out infinite alternate; }
+.emblem .brush path { fill: var(--a); stroke-width: 2; }
+.emblem .notes { transition: opacity .47s; }
+.emblem .note { fill: var(--a); stroke: var(--a); stroke-width: 2.2; animation: note 2.2s linear infinite; }
+.emblem .note ellipse { stroke: none; }
+.emblem .note.n2 { animation-delay: -.73s; }
+.emblem .note.n3 { animation-delay: -1.47s; }
+.emblem.happy .note { animation-duration: 1.4s; }
+.emblem .arcs { opacity: .4; transition: opacity .5s; }
+.emblem .arcs path { stroke: var(--a); stroke-width: 3; animation: arc 1.4s linear infinite; }
+.emblem .arcs .a2 { animation-delay: -.47s; }
+.emblem .arcs .a3 { animation-delay: -.93s; }
+.emblem.happy .arcs { opacity: 1; }
+/* confused: question marks pop up and the head shakes */
+.emblem .q { font-family: var(--font-accent); fill: var(--c); text-anchor: middle; opacity: 0; transition: opacity .47s; animation: wobble 1.7s ease-in-out infinite alternate; }
+.emblem .q2 { transition-delay: .27s; animation-delay: -.6s; }
+.emblem .q3 { transition-delay: .53s; animation-delay: -1.2s; }
+.emblem.confused .q { opacity: 1; }
+.emblem.confused .notes { opacity: 0; }
+.emblem.confused .head { transform-box: view-box; transform-origin: 100px 108px; animation: tilt 1.26s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(3px); } }
+@keyframes brush { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes note { 0% { transform: translate(0, 0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translate(4px, -70px); opacity: 0; } }
+@keyframes arc { 0% { transform: translateX(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateX(22px); opacity: 0; } }
+@keyframes tilt { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes wobble { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+
+/* step counter, shown when the slide is opened on its own */
+.hud { position: fixed; right: 16px; bottom: 12px; font: 500 12px/1 var(--font-text); letter-spacing: .08em; color: rgba(255, 255, 255, .4); pointer-events: none; }
+
+/* ───────── This slide ───────── */
+#crowd { position: absolute; left: 0; top: 0; }
+.shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(135, 23, 53, 0) 55%, rgba(135, 23, 53, .94) 82%); }
+.tag { position: absolute; color: var(--ivory); opacity: 0; }
+/* the mess of platforms and buzzwords */
+.mess-item { position: absolute; --dur: .53s; --out-delay: .2s; }
+.mess-item[data-step]:not(.on) { transform: scale(.4); }
+.mess-item.off { transform: translate(var(--ex), var(--ey)); transition-duration: .73s; }
+.mess-item .center { transform: translate(-50%, -50%); }
+.mess-item .jiggle { animation: jiggle var(--t) ease-in-out infinite alternate; animation-delay: var(--j); }
+.mess-item svg { display: block; fill: var(--ivory); }
+.chip { font-family: var(--font-text); font-size: 20px; font-weight: 500; text-transform: none; letter-spacing: 0; padding: 7px 18px 8px; background: var(--burgundy); color: var(--ivory); }
+@keyframes jiggle {
+	from { transform: translate(-7px, 5px) rotate(calc(var(--r) - 5deg)); }
+	to { transform: translate(7px, -5px) rotate(calc(var(--r) + 5deg)); }
+}
+/* the songwriter shrinks into a single dot of the crowd */
+.shrink.off { opacity: 0; transform: none; transition: opacity .45s linear .15s; }
+</style>
+<!-- the booklet identity: palette and type of the manual -->
+<link rel="stylesheet" href="assets/booklet.css">
+<!-- motion: GSAP and the house motion layer -->
+<script src="assets/vendor/gsap/gsap.min.js"></script>
+<script src="assets/vendor/gsap/CustomEase.min.js"></script>
+<script src="assets/motion.js"></script>
+</head>
+<body>
+<!-- Slide 3 of 11: And then?. Press → to play each step, ← to go back. -->
+<div class="stage">
+<section class="slide dark black">
+	<svg class="circles" width="1920" height="1080" aria-hidden="true">
+		<g><circle class="disc" cx="1880" cy="-60" r="820"/><circle class="ring" cx="1880" cy="-60" r="820" pathLength="1" transform="rotate(-90 1880 -60)"/></g>
+		<g><circle class="disc" cx="140" cy="1150" r="540"/><circle class="ring" cx="140" cy="1150" r="540" pathLength="1" transform="rotate(-50 140 1150)"/></g>
+	</svg>
+	<!-- Steps 2–3 · the crowd of artists and the industry's magnifying glass, drawn by the script at the end -->
+	<canvas id="crowd" width="1920" height="1080"></canvas>
+	<div class="shade fade" data-step="2" style="--delay: .4s; --dur: .67s"></div>
+	<div class="tag" id="hero-tag"><span class="pill">Songwriter</span></div>
+	<div class="tag" id="lens-tag">
+		<span class="pill">Industry professionals</span>
+		<div style="font-size: 18px; color: var(--ash); margin-top: 10px; letter-spacing: .02em">Labels · managers · producers</div>
+	</div>
+
+	<!-- Step 1 · the online mess, filled in by the script below -->
+	<div id="mess"></div>
+	<!-- platform logos (Simple Icons, CC0; trademarks belong to their owners) -->
+	<svg style="display: none">
+		<symbol id="logo-spotify" viewBox="0 0 24 24"><title>Spotify</title><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></symbol>
+		<symbol id="logo-applemusic" viewBox="0 0 24 24"><title>Apple Music</title><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></symbol>
+		<symbol id="logo-youtube" viewBox="0 0 24 24"><title>YouTube</title><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+		<symbol id="logo-deezer" viewBox="0 0 24 24"><title>Deezer</title><path d="M.693 10.024c.381 0 .693-1.256.693-2.807 0-1.55-.312-2.807-.693-2.807C.312 4.41 0 5.666 0 7.217s.312 2.808.693 2.808ZM21.038 1.56c-.364 0-.684.805-.91 2.096C19.765 1.446 19.184 0 18.526 0c-.78 0-1.464 2.036-1.784 5-.312-2.158-.788-3.536-1.325-3.536-.745 0-1.386 2.704-1.62 6.472-.442-1.932-1.083-3.145-1.793-3.145s-1.35 1.213-1.793 3.145c-.242-3.76-.874-6.463-1.628-6.463-.537 0-1.013 1.378-1.325 3.535C6.938 2.036 6.262 0 5.474 0c-.658 0-1.247 1.447-1.602 3.665-.217-1.291-.546-2.105-.91-2.105-.675 0-1.221 2.807-1.221 6.272 0 3.466.546 6.273 1.221 6.273.277 0 .537-.476.736-1.273.32 2.928.996 4.938 1.776 4.938.606 0 1.143-1.204 1.507-3.11.251 3.622.875 6.195 1.602 6.195.46 0 .875-1.023 1.187-2.677C10.142 21.6 11 24 12.004 24c1.005 0 1.863-2.4 2.235-5.822.312 1.654.727 2.677 1.186 2.677.728 0 1.352-2.573 1.603-6.195.364 1.906.9 3.11 1.507 3.11.78 0 1.455-2.01 1.775-4.938.208.797.46 1.273.737 1.273.675 0 1.22-2.807 1.22-6.273-.008-3.457-.553-6.272-1.23-6.272ZM23.307 10.024c.381 0 .693-1.256.693-2.807 0-1.55-.312-2.807-.693-2.807-.381 0-.693 1.256-.693 2.807s.312 2.808.693 2.808Z"/></symbol>
+		<symbol id="logo-tiktok" viewBox="0 0 24 24"><title>TikTok</title><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
+		<symbol id="logo-instagram" viewBox="0 0 24 24"><title>Instagram</title><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
+		<symbol id="logo-soundcloud" viewBox="0 0 24 24"><title>SoundCloud</title><path d="M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z"/></symbol>
+		<symbol id="logo-tidal" viewBox="0 0 24 24"><title>TIDAL</title><path d="M12.012 3.992L8.008 7.996 4.004 3.992 0 7.996 4.004 12l4.004-4.004L12.012 12l-4.004 4.004 4.004 4.004 4.004-4.004L12.012 12l4.004-4.004-4.004-4.004zM16.042 7.996l3.979-3.979L24 7.996l-3.979 3.979z"/></symbol>
+		<symbol id="logo-youtubemusic" viewBox="0 0 24 24"><title>YouTube Music</title><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></symbol>
+		<symbol id="logo-shazam" viewBox="0 0 24 24"><title>Shazam</title><path d="M12 0C5.373 0-.001 5.371-.001 12c0 6.625 5.374 12 12.001 12s12-5.375 12-12c0-6.629-5.373-12-12-12M9.872 16.736c-1.287 0-2.573-.426-3.561-1.281-1.214-1.049-1.934-2.479-2.029-4.024-.09-1.499.42-2.944 1.436-4.067C6.86 6.101 8.907 4.139 8.993 4.055c.555-.532 1.435-.511 1.966.045.53.557.512 1.439-.044 1.971-.021.02-2.061 1.976-3.137 3.164-.508.564-.764 1.283-.719 2.027.049.789.428 1.529 1.07 2.086.844.73 2.51.891 3.553-.043.619-.559 1.372-1.377 1.38-1.386.52-.567 1.4-.603 1.965-.081.565.52.603 1.402.083 1.969-.035.035-.852.924-1.572 1.572-1.005.902-2.336 1.357-3.666 1.357m8.41-.099c-1.143 1.262-3.189 3.225-3.276 3.309-.27.256-.615.385-.96.385-.368 0-.732-.145-1.006-.43-.531-.559-.512-1.439.044-1.971.021-.02 2.063-1.977 3.137-3.166.508-.563.764-1.283.719-2.027-.048-.789-.428-1.529-1.07-2.084-.844-.73-2.51-.893-3.552.044-.621.556-1.373 1.376-1.38 1.384-.521.566-1.399.604-1.966.084-.564-.521-.604-1.404-.082-1.971.034-.037.85-.926 1.571-1.573 1.979-1.778 5.221-1.813 7.227-.077 1.214 1.051 1.935 2.48 2.028 4.025.092 1.497-.419 2.945-1.434 4.068"/></symbol>
+		<symbol id="logo-facebook" viewBox="0 0 24 24"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></symbol>
+		<symbol id="logo-x" viewBox="0 0 24 24"><title>X</title><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></symbol>
+		<symbol id="logo-snapchat" viewBox="0 0 24 24"><title>Snapchat</title><path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z"/></symbol>
+	</svg>
+
+	<!-- Step 0 · our songwriter, alone (shrinks into the crowd at step 2) -->
+	<div class="abs shrink" data-out="2" style="left: 810px; top: 350px">
+		<div class="emblem" data-step="0" data-class="1:confused" style="--delay: .2s"><svg viewBox="0 0 200 200" width="300" height="300" style="--c: var(--ivory); --a: var(--ash); --f: var(--burgundy-deep)" aria-label="songwriter"><circle class="bg" cx="100" cy="100" r="94"/><circle class="ring" cx="100" cy="100" r="94" pathLength="1"/><circle class="dots" cx="100" cy="100" r="84"/><g class="figure"><g class="bob"><path d="M58 168 C58 128 78 114 100 114 C122 114 142 128 142 168"/><g class="head"><path class="hair" d="M79 88 C72 62 85 50 101 50 C117 50 129 62 122 88 M79 88 C80 101 76 109 70 114 M122 88 C122 101 126 109 132 114"/><circle cx="100" cy="80" r="21"/></g><g class="guitar" transform="translate(76 154) rotate(-38)"><line x1="33" y1="0" x2="80" y2="0"/><rect x="80" y="-5" width="13" height="10" rx="2"/><path class="gbody" d="M0 -16 C8 -16 11 -10 12 -9 C14 -12 18 -12 22 -12 C29 -12 34 -7 34 0 C34 7 29 12 22 12 C18 12 14 12 12 9 C11 10 8 16 0 16 C-9 16 -16 9 -16 0 C-16 -9 -9 -16 0 -16 Z"/><circle cx="9" cy="0" r="4"/></g><g class="notes"><g transform="translate(150 110) scale(0.80)"><g class="note n1"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g><g transform="translate(154 110) scale(0.92)"><g class="note n2"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g><g transform="translate(158 110) scale(1.04)"><g class="note n3"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g></g></g></g><g class="qs"><g transform="rotate(-14 52 60)"><text class="q q1" x="52" y="60" font-size="36">?</text></g><g transform="rotate(0 150 52)"><text class="q q2" x="150" y="52" font-size="48">?</text></g><g transform="rotate(14 162 112)"><text class="q q3" x="162" y="112" font-size="36">?</text></g></g></svg></div>
+	</div>
+	<div class="abs" data-step="1" data-out="2" style="left: 0; width: 1920px; top: 675px; text-align: center; --delay: .2s">
+		<span class="headline" style="font-size: 50px; letter-spacing: -0.02em; background: var(--burgundy); padding: 4px 18px">“So what do I do now?”</span>
+	</div>
+	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
+		<div class="line" data-step="0" data-out="2" style="--delay: .13s"><span>And <b>then?</b></span></div>
+	</div>
+
+	<!-- Step 2 -->
+	<div class="abs headline" style="left: var(--margin); top: 910px; font-size: 62px">
+		<div class="line" data-step="2" data-out="3" style="--delay: .33s"><span>Millions of artists,</span></div>
+		<div class="line" data-step="2" data-out="3" style="--delay: .6s; --out-delay: .13s"><span><b>all competing for attention.</b></span></div>
+	</div>
+	<!-- Step 3 -->
+	<div class="abs headline" style="left: var(--margin); top: 910px; font-size: 62px">
+		<div class="line" data-step="3" style="--delay: .6s"><span>Our songwriter is one of them,</span></div>
+		<div class="line" data-step="3" style="--delay: .87s"><span><b>lost in the noise.</b></span></div>
+	</div>
+
+	<script>
+	/* Builds the mess around the songwriter: platform logos and buzzwords scattered on a loose grid,
+	   leaving the centre and the heading clear. Change the words in CHIPS freely. */
+	(() => {
+		const LOGOS = ['spotify', 'applemusic', 'youtube', 'deezer', 'tiktok', 'instagram', 'soundcloud', 'tidal', 'youtubemusic', 'shazam', 'facebook', 'x', 'snapchat'];
+		const CHIPS = ['+1.2K followers', 'New release', '▶ 3.4M views', '#trending', 'Playlist pitch', '♥ 248', 'Algorithm', 'Post daily', 'Go viral?', 'Sponsored'];
+		const E = {x: 960, y: 500}; // centre of the songwriter
+		let seed = 11;
+		const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+		const cells = [];
+		for (let r = 0; r < 6; r++) {
+			for (let c = 0; c < 10; c++) {
+				const x = 170 + c * 175, y = 180 + r * 150;
+				const centre = x > 600 && x < 1320 && y > 300 && y < 780;
+				const heading = x < 760 && y < 280;
+				if (!centre && !heading) cells.push({x, y, k: rnd()});
+			}
+		}
+		cells.sort((a, b) => a.k - b.k);
+		const total = Math.min(cells.length, LOGOS.length * 2 + CHIPS.length);
+		const mess = document.getElementById('mess');
+		for (let i = 0; i < total; i++) {
+			const chip = i >= LOGOS.length * 2 ? CHIPS[i - LOGOS.length * 2] : null;
+			const x = cells[i].x + (rnd() - .5) * 70, y = cells[i].y + (rnd() - .5) * 50;
+			const size = Math.round(52 + rnd() * 52), d = rnd();
+			const el = document.createElement('div');
+			el.className = 'mess-item';
+			el.dataset.step = '1';
+			el.dataset.out = '2';
+			el.style.cssText = `left: ${x.toFixed(0)}px; top: ${y.toFixed(0)}px; --delay: ${(0.07 + d * 1.4).toFixed(2)}s; ` +
+				`--ex: ${((x - E.x) * 0.7).toFixed(0)}px; --ey: ${((y - E.y) * 0.7).toFixed(0)}px`;
+			el.innerHTML = `<div class="center" style="opacity: ${chip ? .9 : (.55 + d * .45).toFixed(2)}">` +
+				`<div class="jiggle" style="--r: ${((rnd() - .5) * 30).toFixed(1)}deg; --t: ${(1.6 + rnd() * 1.4).toFixed(2)}s; --j: -${(rnd() * 2).toFixed(2)}s">` +
+				(chip ? `<span class="pill chip">${chip}</span>` : `<svg width="${size}" height="${size}"><use href="#logo-${LOGOS[i % LOGOS.length]}"/></svg>`) +
+				`</div></div>`;
+			mess.appendChild(el);
+		}
+	})();
+	</script>
+	<!-- running head -->
+	<div class="meta">
+		<div class="name">Monaco Music<br>Development Programme</div>
+		<div style="left: 680px">Developed in Monaco<br>Connected to the world</div>
+		<div style="left: 1240px">02<br>And then?</div>
+		<div style="right: var(--margin); text-align: right">Programme<br>proposal</div>
+	</div>
+</section>
+</div>
+<script>
+/* ───────── How this slide plays ─────────
+   → (or click, or scroll down) plays the next step; ← goes back.
+   On an element:
+     data-step="2"            it comes in at step 2 (the first step is 0)
+     data-out="3"             it leaves at step 3
+     class                    how it comes in: rise (the default), line, fade, pop, swell, draw
+     style="--delay: .5s"     wait this long after the step starts; "--dur: 2s" changes the speed
+     data-class="3:confused"  adds a class at step 3; "3:happy@2.5" adds it 2.5 seconds later
+     data-count="223"         counts up to that number when it comes in (data-from, data-delay, data-dur)
+*/
+(() => {
+	const stage = document.querySelector('.stage');
+	const fit = () => stage.style.setProperty('--fit', Math.min(innerWidth / 1920, innerHeight / 1080));
+	addEventListener('resize', fit);
+	fit();
+
+	const els = [...stage.querySelectorAll('[data-step], [data-out], [data-class]')];
+	const rules = (e) => (e.dataset.class || '').split(/\s+/).filter(Boolean).map((r) => {
+		const m = r.match(/^(\d+):([\w-]+)(?:@([\d.]+))?$/);
+		return m ? {at: +m[1], cls: m[2], wait: m[3] ? +m[3] : 0} : null;
+	}).filter(Boolean);
+	const LAST = Math.max(0, ...els.flatMap((e) => [e.dataset.step, e.dataset.out, ...rules(e).map((r) => r.at)].filter((v) => v !== undefined).map(Number)));
+	const counters = [...stage.querySelectorAll('[data-count]')];
+	const embedded = window.parent !== window;
+	let step = -1;
+	let timers = [];
+
+	function count(c, n, jump) {
+		const host = c.closest('[data-step]');
+		const at = host ? +host.dataset.step : 0;
+		const from = +(c.dataset.from || 0);
+		const to = +c.dataset.count;
+		cancelAnimationFrame(c._raf);
+		if (n < at) { c.textContent = from; c._done = false; return; }
+		if (jump || c._done) { c.textContent = to; c._done = true; return; }
+		c._done = true;
+		const t0 = performance.now() + parseFloat(c.dataset.delay || 0) * 1000;
+		const dur = parseFloat(c.dataset.dur || 2) * 1000;
+		const tick = (t) => {
+			const p = Math.min(1, Math.max(0, (t - t0) / dur));
+			c.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 4)));
+			if (p < 1) c._raf = requestAnimationFrame(tick);
+		};
+		c.textContent = from;
+		c._raf = requestAnimationFrame(tick);
+	}
+
+	let hud = null;
+	if (!embedded) {
+		hud = document.createElement('div');
+		hud.className = 'hud';
+		document.body.appendChild(hud);
+	}
+
+	function show(n, jump = false) {
+		n = Math.max(0, Math.min(LAST, n));
+		timers.forEach(clearTimeout);
+		timers = [];
+		stage.classList.toggle('jump', jump);
+		for (const e of els) {
+			if (e.dataset.step !== undefined) e.classList.toggle('on', n >= +e.dataset.step);
+			if (e.dataset.out !== undefined) e.classList.toggle('off', n >= +e.dataset.out);
+			for (const r of rules(e)) {
+				const want = n >= r.at;
+				if (want && !jump && r.wait && n === r.at && !e.classList.contains(r.cls)) {
+					timers.push(setTimeout(() => e.classList.add(r.cls), r.wait * 1000));
+				} else e.classList.toggle(r.cls, want);
+			}
+		}
+		counters.forEach((c) => count(c, n, jump));
+		step = n;
+		if (hud) hud.textContent = `STEP ${n + 1} / ${LAST + 1}   ← →`;
+		document.dispatchEvent(new CustomEvent('slidestep', {detail: {step: n, jump}}));
+		if (embedded) parent.postMessage({mmdp: 'step', step: n, last: LAST}, '*');
+	}
+
+	const next = () => (step < LAST ? show(step + 1) : embedded && parent.postMessage({mmdp: 'end'}, '*'));
+	const prev = () => (step > 0 ? show(step - 1, true) : embedded && parent.postMessage({mmdp: 'start'}, '*'));
+	addEventListener('keydown', (e) => {
+		if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+		else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+		else if (e.key === 'Home') show(0, true);
+		else if (e.key === 'End') show(LAST, true);
+	});
+	addEventListener('click', next);
+	let wheelAt = 0;
+	addEventListener('wheel', (e) => {
+		const t = Date.now();
+		if (Math.abs(e.deltaY) < 8 || t - wheelAt < 800) return;
+		wheelAt = t;
+		e.deltaY > 0 ? next() : prev();
+	}, {passive: true});
+	addEventListener('message', (e) => {
+		const m = e.data && e.data.mmdp;
+		if (m === 'next') next();
+		else if (m === 'prev') prev();
+		else if (m === 'first') show(0, true);
+		else if (m === 'last') show(LAST, true);
+	});
+
+	window.slide = {show, next, prev, last: LAST, get step() { return step; }};
+	const begin = () => (location.hash === '#last' ? show(LAST, true) : show(0));
+	// start once the fonts are in (or after 2 seconds without them, e.g. offline)
+	const link = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]');
+	const sheet = new Promise((r) => {
+		if (!link || link.media === 'all') return r();
+		link.addEventListener('load', r);
+		link.addEventListener('error', r);
+	});
+	const fonts = sheet.then(() => document.fonts && Promise.all([document.fonts.load('300 1em "Inter Tight"'), document.fonts.load('1em "Archivo Black"')]));
+	// inside the player, wait for its signal that the pan in is nearly done (or 4 seconds), so step 0 plays on screen
+	const cue = new Promise((r) => {
+		if (!embedded || location.hash === '#last') return r();
+		addEventListener('message', (e) => { if (e.data && e.data.mmdp === 'go') r(); });
+		setTimeout(r, 4000);
+	});
+	Promise.all([Promise.race([fonts, new Promise((r) => setTimeout(r, 2000))]).catch(() => {}), cue])
+		.then(() => {
+			void stage.offsetWidth; // settle the hidden starting picture first, so step 0 animates in
+			setTimeout(begin, 30);
+		});
+})();
+</script>
+<script>
+/* The crowd. At step 2 the camera pulls back from our songwriter: close up, the people around her are artists
+   like her (little portraits); as the view widens they become dots, millions of them. At step 3 she fades into
+   the crowd and the industry's glass lens sweeps past her; the lens is liquid glass: it magnifies, bends the
+   crowd at its rim, and shows the dots as faces again. */
+(() => {
+	const canvas = document.getElementById('crowd');
+	const ctx = canvas.getContext('2d');
+	const heroTag = document.getElementById('hero-tag');
+	const lensTag = document.getElementById('lens-tag');
+	const look = getComputedStyle(document.querySelector('.slide'));
+	const ASH = look.getPropertyValue('--ash').trim() || '#F6DCE2';
+	const IVORY = '#FFFFFF';
+	const ROSE = '#C2214C';
+	const F = {x: 960, y: 500};          // our songwriter: where her emblem stood
+	const S0 = 23.5;                      // the first frame: her glyph is as big as her emblem
+	const PATH = [[300, 760], [700, 330], [1080, 600], [1640, 300]];
+	const R = 118;                        // lens radius
+
+	let seed = 7;
+	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+	const dots = [];
+	while (dots.length < 2600) {
+		const d = {x: rnd() * 1920, y: rnd() * 1080, r: 4.2 + rnd() * 2.2, o: .35 + rnd() * .55, d: rnd(), hair: rnd() < .5, rose: rnd() < .14};
+		if (Math.hypot(d.x - F.x, d.y - F.y) > 16) dots.push(d);
+	}
+
+	const clamp = (v) => Math.max(0, Math.min(1, v));
+	const prog = (t, start, dur) => clamp((t - start) / dur);
+	const inOut = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+	const out = (t) => 1 - Math.pow(1 - t, 4);
+	const lensAt = (p) => {
+		const n = PATH.length - 1;
+		const seg = Math.min(n - 1, Math.floor(p * n));
+		const k = inOut(Math.min(1, p * n - seg));
+		const [a, b] = [PATH[seg], PATH[seg + 1]];
+		return {x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k};
+	};
+
+	let step = -1, t0 = 0;
+	document.addEventListener('slidestep', (e) => {
+		step = e.detail.step;
+		t0 = performance.now() - (e.detail.jump ? 1e7 : 0);
+	});
+
+	const state = (t) => {
+		const z = step === 2 ? t : 1e6;
+		return {
+			s: Math.exp(Math.log(S0) * (1 - inOut(prog(z, .35, 4.6)))),
+			fade: step === 2 ? out(prog(t, .1, .5)) : 1,
+			lost: step === 3 ? inOut(prog(t, 1.33, 1.33)) : 0,
+			ring: step === 2 ? out(prog(t, 3.9, .8)) : 1 - inOut(prog(t, 1.07, 1.33)),
+			lensP: step === 3 ? Math.min(.94, prog(t, 1.13, 4.67)) : 0,
+			lensO: step === 3 ? out(prog(t, 1.13, .6)) : 0,
+		};
+	};
+
+	// one artist: a small portrait in a ring, or a dot when too small to read
+	const glyph = (c, x, y, rr, col, alpha, hair, fillBg) => {
+		c.globalAlpha = alpha;
+		if (rr < 7) {
+			c.fillStyle = col;
+			c.beginPath(); c.arc(x, y, Math.max(1.4, rr * .62), 0, Math.PI * 2); c.fill();
+			return;
+		}
+		c.lineWidth = Math.max(1.2, rr * .07);
+		c.strokeStyle = col;
+		if (fillBg) { c.fillStyle = fillBg; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
+		c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.stroke();
+		c.beginPath(); c.arc(x, y - rr * .2, rr * .22, 0, Math.PI * 2); c.stroke();
+		c.beginPath();
+		c.moveTo(x - rr * .46, y + rr * .66);
+		c.bezierCurveTo(x - rr * .46, y + rr * .26, x - rr * .24, y + rr * .12, x, y + rr * .12);
+		c.bezierCurveTo(x + rr * .24, y + rr * .12, x + rr * .46, y + rr * .26, x + rr * .46, y + rr * .66);
+		c.stroke();
+		if (hair) {
+			c.beginPath();
+			c.moveTo(x - rr * .22, y - rr * .12);
+			c.bezierCurveTo(x - rr * .3, y - rr * .5, x + rr * .3, y - rr * .5, x + rr * .22, y - rr * .12);
+			c.moveTo(x - rr * .22, y - rr * .12); c.lineTo(x - rr * .3, y + rr * .1);
+			c.moveTo(x + rr * .22, y - rr * .12); c.lineTo(x + rr * .3, y + rr * .1);
+			c.stroke();
+		}
+	};
+
+	// the whole crowd at zoom s around F (into context c, which may be offset)
+	const field = (c, st, alpha, mag = 1, cx = F.x, cy = F.y, ox = 0, oy = 0) => {
+		const s = st.s * mag;
+		for (const d of dots) {
+			const x = (d.x - F.x) * st.s + F.x, y = (d.y - F.y) * st.s + F.y;           // after the camera
+			const X = (x - cx) * mag + cx + ox, Y = (y - cy) * mag + cy + oy;          // after the lens
+			const rr = d.r * s;
+			if (X < -rr || Y < -rr || X > c.canvas.width + rr || Y > c.canvas.height + rr) continue;
+			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, d.o * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null);
+		}
+		const hx = (F.x - cx) * mag + cx + ox, hy = (F.y - cy) * mag + cy + oy;
+		const hr = 6 * s;
+		glyph(c, hx, hy, hr, st.lost ? `rgba(255,255,255,${1 - .5 * st.lost})` : IVORY, alpha, true, hr >= 7 ? '#3A0D1A' : null);
+		c.globalAlpha = 1;
+	};
+
+	// liquid glass: the lens content, bent outward at the rim, then the glass itself
+	const off = document.createElement('canvas');
+	off.width = off.height = R * 2;
+	const octx = off.getContext('2d');
+	const lens = (L, st) => {
+		octx.setTransform(1, 0, 0, 1, 0, 0);
+		octx.clearRect(0, 0, R * 2, R * 2);
+		octx.fillStyle = '#0D0407';
+		octx.fillRect(0, 0, R * 2, R * 2);
+		field(octx, st, 1, 2.1, L.x, L.y, R - L.x, R - L.y);
+		ctx.save();
+		ctx.globalAlpha = st.lensO;
+		const RINGS = 44;
+		for (let i = RINGS; i >= 1; i--) {            // outer rings first, each a little more magnified: refraction
+			const r = R * i / RINGS;
+			const k = 1 - .28 * Math.pow(i / RINGS, 3);
+			ctx.save();
+			ctx.beginPath(); ctx.arc(L.x, L.y, r, 0, Math.PI * 2); ctx.clip();
+			ctx.translate(L.x, L.y); ctx.scale(1 / k, 1 / k); ctx.translate(-L.x, -L.y);
+			ctx.drawImage(off, L.x - R, L.y - R);
+			ctx.restore();
+		}
+		// the glass: a bright rim, a soft inner shade, a highlight up left
+		const g = ctx.createRadialGradient(L.x, L.y, R * .7, L.x, L.y, R);
+		g.addColorStop(0, 'rgba(255,255,255,0)');
+		g.addColorStop(.85, 'rgba(255,255,255,.10)');
+		g.addColorStop(1, 'rgba(255,255,255,.38)');
+		ctx.fillStyle = g;
+		ctx.beginPath(); ctx.arc(L.x, L.y, R, 0, Math.PI * 2); ctx.fill();
+		ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2;
+		ctx.beginPath(); ctx.arc(L.x, L.y, R, 0, Math.PI * 2); ctx.stroke();
+		ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+		ctx.beginPath(); ctx.arc(L.x, L.y, R - 12, Math.PI * 1.08, Math.PI * 1.42); ctx.stroke();
+		ctx.strokeStyle = 'rgba(234,77,77,.35)'; ctx.lineWidth = 3;
+		ctx.beginPath(); ctx.arc(L.x + 2, L.y + 2, R - 3, Math.PI * .1, Math.PI * .6); ctx.stroke();
+		// the handle, glass too
+		const hx = L.x + R * .72, hy = L.y + R * .72;
+		ctx.lineCap = 'round';
+		ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 22;
+		ctx.beginPath(); ctx.moveTo(hx + 6, hy + 6); ctx.lineTo(hx + 86, hy + 86); ctx.stroke();
+		ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2;
+		ctx.beginPath(); ctx.moveTo(hx + 2, hy + 12); ctx.lineTo(hx + 76, hy + 92); ctx.stroke();
+		ctx.restore();
+	};
+
+	const frame = (now) => {
+		requestAnimationFrame(frame);
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		ctx.clearRect(0, 0, 1920, 1080);
+		if (step < 2) { heroTag.style.opacity = lensTag.style.opacity = 0; return; }
+		const st = state((now - t0) / 1000);
+		field(ctx, st, 1);
+		// ring and tag on our songwriter, once she is small
+		ctx.globalAlpha = st.ring;
+		ctx.strokeStyle = IVORY;
+		ctx.lineWidth = 1.5;
+		ctx.beginPath();
+		ctx.arc(F.x, F.y, Math.max(20, 6 * st.s + 14), 0, Math.PI * 2);
+		ctx.stroke();
+		ctx.globalAlpha = 1;
+		heroTag.style.opacity = st.ring;
+		heroTag.style.left = `${F.x + Math.max(26, 6 * st.s + 20) + 14}px`;
+		heroTag.style.top = `${F.y - 52}px`;
+		if (st.lensO > 0) {
+			const L = lensAt(st.lensP);
+			lens(L, st);
+			const w = lensTag.offsetWidth;
+			lensTag.style.left = `${L.x + R + 24 + w > 1880 ? L.x - R - 24 - w : L.x + R + 24}px`;
+			lensTag.style.top = `${L.y - R - 10}px`;
+		}
+		lensTag.style.opacity = st.lensO;
+	};
+	requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

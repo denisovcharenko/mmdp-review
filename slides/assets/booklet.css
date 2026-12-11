@@ -1,0 +1,213 @@
+/* ───────── Booklet identity ─────────
+   The visual system of the identity manual (Persona_Manual-identidad.pdf), applied on top of every slide
+   so the deck reads as one piece with the printed booklet. Each slide loads this file after its own styles.
+
+   Colour    #871735 burgundy · #6B112A deep · #C2214C raspberry · #EA4D4D coral · #F4F4F4 mist · #FFFFFF · #010101
+   Type      H1 Circular Std Light, tracking -10 · H2 Scto Grotesk B Bold, caps, tracking 200 · text Scto Grotesk B Light
+             (Scto Grotesk B is used when installed; until then Barlow stands in, from Google Fonts)
+   Emphasis  colour, not weight: raspberry on white, coral on burgundy
+*/
+:root {
+	--burgundy: #871735;
+	--burgundy-deep: #6B112A;
+	--rose: #C2214C;
+	--coral: #EA4D4D;
+	--mist: #F4F4F4;
+	--ivory: #FFFFFF;
+	--text: #010101;
+	--font-head: 'Circular Std', 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+	--font-text: 'Scto Grotesk B', 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+	--font-accent: var(--font-head);
+}
+.slide.dark {
+	background: var(--burgundy); color: var(--ivory);
+	--stone: #E7AFBC; --ash: #F6DCE2; --accent: var(--coral); --hairline: rgba(255, 255, 255, .28);
+}
+.slide.light {
+	background: var(--ivory); color: var(--text);
+	--stone: #6E6266; --ash: #A3979B; --accent: var(--rose); --hairline: rgba(194, 33, 76, .3);
+}
+/* ───────── Design tokens (typography set in Figma, Monaco deck, slide 2) ─────────
+   Spacing   the page margin is 44px on every side; the running head sits on it
+   Type      sizes in px on the 1920 × 1080 stage; tracking in em, so it scales with any size override
+*/
+:root {
+	--margin: 44px;
+
+	/* Display: slide headlines (Circular Std Book) */
+	--display-font: var(--font-head); --display-weight: 400; --display-size: 76px; --display-leading: 1.06; --display-tracking: -0.08em;
+	/* Title: large labels, the end of a line ("Career"), names on cards (Circular Std Book) */
+	--title-font: var(--font-head); --title-weight: 400; --title-size: 38px; --title-leading: 1.15; --title-tracking: -0.02em;
+	/* Body: timeline stops, list items (Circular Std Book) */
+	--body-font: var(--font-head); --body-weight: 400; --body-size: 26px; --body-leading: 1.2; --body-tracking: -0.01em;
+	/* Lead: a sentence under the content, accent words in Circular (Scto / Barlow Light) */
+	--lead-font: var(--font-text); --lead-weight: 300; --lead-size: 28px; --lead-leading: 1.25; --lead-tracking: -0.05em;
+	/* Caption: small notes under a stop (Scto / Barlow Light) */
+	--caption-font: var(--font-text); --caption-weight: 300; --caption-size: 19px; --caption-leading: 1.25; --caption-tracking: 0;
+	/* Label: section lozenges and small caps headers (Scto / Barlow Bold) */
+	--label-font: var(--font-text); --label-weight: 700; --label-size: 15px; --label-leading: 1; --label-tracking: .2em;
+	/* Running head: the three-column page line at the top (Circular Medium + Scto / Barlow Regular) */
+	--head-font: var(--font-text); --head-weight: 400; --head-size: 15px; --head-leading: .8; --head-tracking: -0.06em;
+}
+.slide { font-family: var(--font-text); font-weight: 300; }
+
+/* ───────── Type ───────── */
+/* Display and everything set in Circular */
+.headline, .line, .pillar .title, .person .name, .stat .number, .artists, .value .name, .outcome .text,
+.card .names, .node-label .t, .career-label, .gtitle, .initials, .qnode, .emblem .q {
+	font-family: var(--display-font); font-weight: var(--display-weight);
+}
+.headline { letter-spacing: var(--display-tracking); line-height: var(--display-leading); }
+.light .headline { color: var(--burgundy); }
+/* accent words: colour carries the emphasis, the weight stays Book */
+b { font-family: var(--font-head); font-weight: 400; font-size: 1em; letter-spacing: inherit; color: var(--accent); }
+.artists b { font-weight: 400; }
+
+.node-label .t { font-family: var(--body-font); font-weight: var(--body-weight); font-size: var(--body-size); line-height: var(--body-leading); letter-spacing: var(--body-tracking); }
+.node-label .s { font-family: var(--caption-font); font-weight: var(--caption-weight); font-size: var(--caption-size); line-height: var(--caption-leading); letter-spacing: var(--caption-tracking); }
+.career-label { font-family: var(--title-font); font-weight: var(--title-weight); font-size: var(--title-size); letter-spacing: var(--title-tracking); }
+
+/* Label: capitals, wide tracking */
+.pill, .pillar .num, .value .num, .outcome .label, .stat .org, .city .name, .here {
+	font-family: var(--label-font); font-weight: var(--label-weight); letter-spacing: var(--label-tracking); text-transform: uppercase;
+}
+.pillar .num, .value .num, .outcome .label { color: var(--accent); font-size: 17px; }
+
+/* the section label of the manual: a filled lozenge */
+.pill {
+	border: 0; padding: 10px 24px 11px; font-size: var(--label-size); line-height: var(--label-leading);
+	background: var(--rose); color: var(--ivory) !important;
+}
+.light .pill { background: var(--rose); }
+/* on the coloured statistic discs the label turns white, like the lozenge on the booklet's raspberry pages */
+.dark .stat .pill { background: var(--ivory); color: var(--burgundy) !important; }
+.chip { font-family: var(--font-text); font-weight: 400; letter-spacing: 0; text-transform: none; background: var(--burgundy-deep); }
+
+/* ───────── Running head: three columns on the top margin ───────── */
+.meta div {
+	top: var(--margin); font-family: var(--head-font); font-weight: var(--head-weight); font-size: var(--head-size);
+	line-height: var(--head-leading); letter-spacing: var(--head-tracking); text-transform: none; color: var(--stone);
+}
+.light .meta div { color: var(--rose); }
+.meta .name { left: var(--margin); font-family: var(--font-head); font-weight: 500; font-size: var(--head-size); letter-spacing: var(--head-tracking); text-transform: none; color: var(--ivory); }
+.light .meta .name { color: var(--burgundy); }
+/* three columns, as in the Figma layout: the fourth ("Programme proposal") stays off */
+.meta div:last-child { display: none; }
+
+
+/* ───────── Shapes and colours inside the slides ───────── */
+.mdot { background: var(--coral); box-shadow: 0 0 0 var(--halo, 7px) rgba(234, 77, 77, .25); }
+.path { background: var(--rose); }
+.path.dash { background: repeating-linear-gradient(90deg, var(--rose) 0 8px, transparent 8px 16px); }
+.node, .career { background: var(--rose); }
+.career-label { color: var(--burgundy); }
+.rings circle { --ring: var(--rose); }
+.dark .rings circle { --ring: var(--ivory); }
+
+/* cards and panels: square corners, one corner rounded into the quarter circle */
+.card, .person, .photo, .pcard, .pcard-dash { border-radius: 0 0 0 0; }
+.card { border-top-right-radius: 120px; }
+.person { border-color: rgba(194, 33, 76, .35); }
+.initials { border-color: rgba(194, 33, 76, .4); font-weight: 400; }
+.initials::before { border-color: rgba(234, 77, 77, .7); }
+.card.open { border-color: var(--rose); }
+.mmdp { background: var(--rose); font-family: var(--font-text); font-weight: 700; letter-spacing: .2em; font-size: 17px; }
+.mmdp i { background: var(--ivory); }
+.token { background: var(--rose); }
+
+/* ───────── When the GSAP motion layer runs (assets/motion.js) ─────────
+   it moves opacity, transform and clip-path itself; CSS keeps only the colour changes */
+.motion [data-step], .motion [data-out], .motion .line > span {
+	transition-property: color, background-color, border-color, stroke-dashoffset, fill, stroke !important;
+}
+
+/* ───────── Booklet v2: the printed booklet's look (Monaco Music Office) ─────────
+   grounds    burgundy runs as a soft vertical gradient; one slide goes black with red rings
+   rings      big thin stroke circles behind the content, fading round their length
+   spheres    statistics and groups sit in full circles lit from the upper left (burgundy)
+              or in pale grey spheres on white; circles overlap like the booklet's clusters
+   type       Light for the line, Bold for the words that matter; on burgundy the emphasis
+              is white, never red text on red
+*/
+:root {
+	--ground-burgundy: linear-gradient(170deg, #5C1628 0%, #6A1A2E 45%, #7B1F35 100%);
+	--ground-black: #000;
+	--sphere-burgundy: radial-gradient(circle at 38% 34%, #B9354F 0%, #8E2440 38%, #6B1A30 72%, #561426 100%);
+	--sphere-rose: radial-gradient(circle at 38% 34%, #D9476A 0%, #C2214C 45%, #9C1A3D 100%);
+	--sphere-deep: radial-gradient(circle at 40% 36%, #7E2238 0%, #5E1629 60%, #4A1020 100%);
+	--sphere-grey: radial-gradient(circle at 46% 42%, #FFFFFF 0%, #F3F3F3 42%, #DCDCDC 100%);
+	--on-burgundy-soft: #F2C5D0;   /* small text and labels on burgundy: pale rose, 7:1 */
+	--display-weight: 300;
+	--display-tracking: -0.04em;
+	--display-leading: .94;   /* tight, as on the booklet cover */
+	--accent-weight: 700;
+}
+.slide.dark { background: var(--ground-burgundy); --accent: var(--ivory); --stone: var(--on-burgundy-soft); }
+.slide.black { background: var(--ground-black); }
+
+/* the line in Light, the words that matter in Bold */
+.headline, .line { font-weight: var(--display-weight); line-height: var(--display-leading); }
+b { font-weight: var(--accent-weight); }
+.artists b { font-weight: 300; color: var(--on-burgundy-soft); }
+.dark .headline, .dark .line { color: var(--ivory); }
+
+/* small capitals on burgundy: pale rose, not red */
+.dark .pillar .num, .dark .value .num, .dark .outcome .label { color: var(--on-burgundy-soft); }
+.dark .meta div { color: var(--on-burgundy-soft); opacity: .8; }
+.dark .meta .name { color: var(--ivory); opacity: 1; }
+
+/* the rings */
+.circles { display: block; }
+.circles .disc { fill: none; }
+.circles .ring { stroke: rgba(194, 33, 76, .38); stroke-width: 2; stroke-dasharray: none; }
+.black .circles .ring { stroke: rgba(160, 30, 62, .75); }
+.light .circles .ring { stroke: rgba(135, 23, 53, .12); }
+.motion .circles .ring { animation: none; }
+
+/* spheres */
+.circle { border-radius: 50%; }
+
+/* panels: burgundy runs diagonally, like the booklet's artist pages */
+:root {
+	--panel-burgundy: linear-gradient(150deg, #6A1A2F 0%, #8A2240 100%);
+	--panel-rose: linear-gradient(150deg, #9E1B42 0%, #C2214C 100%);
+	--panel-grey: linear-gradient(160deg, #FFFFFF 0%, #ECECEC 100%);
+}
+.card { background: var(--panel-burgundy); border-radius: 0; border-top-right-radius: 120px; }
+.card .note { color: var(--on-burgundy-soft); }
+.card.open { background: none; }
+.pcard { background: var(--panel-burgundy); }
+/* team cards: the booklet's pale panel, burgundy type */
+.person { background: var(--panel-grey); border: none; }
+.person.me { background: var(--panel-burgundy); }
+/* the photo takes the booklet's long curve on its lower left */
+.photo { border-radius: 0 0 0 100% / 0 0 0 42%; }
+
+/* ───────── v3: the heroines (both women: palette, guitar) ───────── */
+.emblem .gbody { fill: var(--f); }
+.emblem .dab { fill: var(--a); stroke: none; }
+.emblem .hair { stroke-width: 4.2; }
+
+/* ───────── v3: the cover tag, an outline on burgundy ───────── */
+.pill.outline { background: none !important; color: var(--ivory) !important; box-shadow: inset 0 0 0 1.5px var(--ivory); }
+
+/* ───────── v3: the path that works turns green (only the career line and the programme's mark) ───────── */
+:root { --success: #2F8A55; }
+.win.on { transition: background-color .9s ease var(--win, 0s), color .9s ease var(--win, 0s), box-shadow .9s ease var(--win, 0s) !important; }
+.path.win.on, .node.win.on, .career.win.on { background-color: var(--success); }
+.career.win.on { box-shadow: 0 0 0 8px rgba(47, 138, 85, .18); }
+.career-label.win.on { color: var(--success); }
+
+/* ───────── v3: artist photos on the country cards (stage shots), with the photographer's credit ───────── */
+.card.pic { overflow: hidden; justify-content: flex-end; gap: 14px; padding-bottom: 44px; }
+.card.pic > *:not(.ph) { position: relative; }
+.card.pic .row { position: absolute; top: 32px; left: 32px; }
+.card .ph { position: absolute !important; inset: 0; display: flex; }
+.card .ph img { flex: 1; min-width: 0; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.card .ph img + img { border-left: 2px solid rgba(255, 255, 255, .5); }
+.card .ph::after { content: ''; position: absolute; inset: 0;
+	background: linear-gradient(180deg, rgba(60, 12, 26, .55) 0%, rgba(60, 12, 26, 0) 22%, rgba(60, 12, 26, 0) 42%, rgba(92, 22, 40, .92) 78%, #5C1628 100%); }
+.card.pic .names { font-size: 44px; line-height: 1.02; }
+.card.pic .names div { margin-bottom: 4px; }
+.card.pic .note { min-height: 0; color: var(--on-burgundy-soft); font-size: 21px; }
+.card .credit { position: absolute !important; left: 32px; bottom: 14px; font-size: 12px; letter-spacing: .02em; color: rgba(255, 255, 255, .55); }
