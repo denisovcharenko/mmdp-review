@@ -41,19 +41,20 @@
 			// darkness closes in slowly around her while she drifts to the centre of the next slide
 			const [tx, ty, ts] = (slide.dataset.exitMove || '960,540,1').split(',').map(Number);
 			const mover = o.el.closest('.hero-move') || o.el;
-			const v = {x: o.x, y: o.y, rad: far * 1.1, soft: 420};
+			const farC = Math.hypot(tx, ty) + 20;
+			const v = {x: tx, y: ty, rad: farC * 1.15, soft: 520};
 			const mask = () => { const m = `radial-gradient(circle at ${v.x}px ${v.y}px, transparent ${v.rad}px, #000 ${v.rad + v.soft}px)`; bloom.style.webkitMaskImage = m; bloom.style.maskImage = m; };
 			bloom.style.clipPath = 'none'; mask();
 			const cur = getComputedStyle(mover).transform;
 			const tl2 = gsap.timeline({onComplete: done});
-			const r0 = (o.w || 150) / 2;
-			// 1 · the dark closes in on her where she stands
-			tl2.to(rest, {opacity: 0, duration: 1.8, ease: 'sine.inOut'}, 0)
-				.to(v, {rad: r0, soft: 6, duration: 2.4, ease: 'power2.inOut', onUpdate: mask}, 0)
-				.to(slide.querySelector('.meta'), {opacity: 0, duration: .8}, 1.2)
-			// 2 · then, in the dark, she drifts to the centre of the next slide
-				.to(v, {x: tx, y: ty, rad: r0 * ts, duration: 1.7, ease: 'power2.inOut', onUpdate: mask}, 2.6)
-				.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x, y: ty - o.y, scale: ts, duration: 1.7, ease: 'power2.inOut'}, 2.6)
+			const r0 = (mover.offsetWidth || o.w || 150) / 2;
+			const m0 = new DOMMatrix(cur === 'none' ? undefined : cur);
+			// 1 · she walks to the centre while the rest of the slide steps back
+			tl2.to(rest, {opacity: 0, duration: 1.2, ease: 'sine.inOut'}, 0)
+				.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x + m0.e, y: ty - o.y + m0.f, scale: ts, duration: 1.8, ease: 'power2.inOut'}, .2)
+			// 2 · then the dark slowly fades in around her
+				.to(v, {rad: r0 * ts, soft: 6, duration: 3, ease: 'sine.inOut', onUpdate: mask}, 1.9)
+				.to(slide.querySelector('.meta'), {opacity: 0, duration: 1}, 2.6)
 				.to({}, {duration: .3});
 			return;
 		}
