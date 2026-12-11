@@ -233,11 +233,12 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 <script src="assets/vendor/gsap/gsap.min.js"></script>
 <script src="assets/vendor/gsap/CustomEase.min.js"></script>
 <script src="assets/motion.js"></script>
+<script src="assets/outro.js" defer></script>
 </head>
 <body>
 <!-- Slide 4 of 11: Behind every song. Press → to play each step, ← to go back. -->
 <div class="stage">
-<section class="slide light">
+<section class="slide light" data-exit-to="dark" data-exit-from='.pcard' data-exit-shape="card">
 	<svg class="circles" width="1920" height="1080" aria-hidden="true">
 		<g><circle class="disc" cx="1460" cy="560" r="720"/><circle class="ring" cx="1460" cy="560" r="720" pathLength="1" transform="rotate(-90 1460 560)"/></g>
 		<g><circle class="disc" cx="1620" cy="480" r="430"/><circle class="ring" cx="1620" cy="480" r="430" pathLength="1" transform="rotate(-50 1620 480)"/></g>
@@ -400,7 +401,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		if (embedded) parent.postMessage({mmdp: 'step', step: n, last: LAST}, '*');
 	}
 
-	const next = () => (step < LAST ? show(step + 1) : embedded && parent.postMessage({mmdp: 'end'}, '*'));
+	const next = () => (step < LAST ? show(step + 1) : embedded && (window.outro ? window.outro().then(() => parent.postMessage({mmdp: 'end', cut: true}, '*')) : parent.postMessage({mmdp: 'end'}, '*')));
 	const prev = () => (step > 0 ? show(step - 1, true) : embedded && parent.postMessage({mmdp: 'start'}, '*'));
 	addEventListener('keydown', (e) => {
 		if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }

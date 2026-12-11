@@ -43,9 +43,9 @@
 		const c = el.classList;
 		if (c.contains('pop')) return 'back.out(2.4)';
 		if (c.contains('swell') || c.contains('emblem') || c.contains('mess-item') || c.contains('card') || c.contains('person') || c.contains('photo')) return give;
+		if (c.contains('linear')) return 'none';
 		if (c.contains('draw')) return 'power3.inOut';
 		if (c.contains('fade')) return 'power2.out';
-		if (c.contains('linear')) return 'none';
 		return settle;
 	}
 
