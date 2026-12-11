@@ -186,6 +186,14 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .glist li { height: 52px; display: flex; align-items: center; gap: 14px; border-top: 1.5px solid color-mix(in srgb, currentColor 22%, transparent); --y: 14px; }
 .glist small { font-size: 14px; font-weight: 500; opacity: .55; width: 22px; }
 .glist span { font-size: 24px; letter-spacing: -0.01em; }
+/* each group's title is first shown big in the middle of the slide, then settles into its place */
+.gtitle .pill { display: inline-block; transform-origin: 50% 50%; }
+.gtitle.on .pill { animation: gintro 2.1s var(--ease-in-out) var(--delay, 0s) both; }
+@keyframes gintro {
+	0% { opacity: 0; transform: translate(var(--dx), -170px) scale(2.1); }
+	20%, 58% { opacity: 1; transform: translate(var(--dx), -170px) scale(2.4); }
+	100% { opacity: 1; transform: none; }
+}
 /* the partnership card behind the middle group */
 .pcard, .pcard-dash { position: absolute; left: 755px; top: 495px; width: 410px; height: 370px; border-radius: 8px; opacity: 0; transition: opacity 1s var(--ease-in-out), transform 1s var(--ease-in-out); }
 .pcard { background: var(--burgundy); transform: scale(.92); }
@@ -196,7 +204,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .path.dash.stone { background: repeating-linear-gradient(90deg, var(--stone) 0 8px, transparent 8px 16px); }
 /* the song travelling from songwriter to listener */
 .token { position: absolute; left: 308px; top: 578px; width: 44px; height: 44px; border-radius: 50%; background: var(--burgundy); color: var(--ivory); display: flex; align-items: center; justify-content: center; font-size: 24px; opacity: 0; }
-.token.on { animation: travel 3.66s linear .73s forwards; }
+.token.on { animation: travel 9.17s linear 1.46s forwards; }
 @keyframes travel { from { transform: translateX(0); opacity: 1; } 99% { opacity: 1; } to { transform: translateX(1328px); opacity: 0; } }
 
 /* Step 1 · focus on the partnership */
@@ -261,39 +269,39 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<div class="pcard-dash"></div>
 
 		<!-- the path from songwriter to listener; its middle breaks at step 3 -->
-		<div class="path thick draw linear" data-step="0" style="left: 302px; top: 598.75px; width: 458px; --delay: .65s; --dur: 1.26s"></div>
-		<div class="mid"><div class="path thick draw linear" data-step="0" style="left: 760px; top: 598.75px; width: 400px; --delay: 1.91s; --dur: 1.1s"></div></div>
+		<div class="path thick draw linear" data-step="0" style="left: 302px; top: 598.75px; width: 458px; --delay: 1.46s; --dur: 3.16s"></div>
+		<div class="mid"><div class="path thick draw linear" data-step="0" style="left: 760px; top: 598.75px; width: 400px; --delay: 4.62s; --dur: 2.76s"></div></div>
 		<div class="mid-dash"><div class="path thick dash stone" style="left: 760px; top: 598.75px; width: 400px"></div></div>
-		<div class="path thick draw linear" data-step="0" style="left: 1160px; top: 598.75px; width: 498px; --delay: 3.01s; --dur: 1.37s"></div>
+		<div class="path thick draw linear" data-step="0" style="left: 1160px; top: 598.75px; width: 498px; --delay: 7.38s; --dur: 3.44s"></div>
 
 		<div class="group other">
-			<div class="gnode pop" data-step="0" style="left: 540px; --delay: 1.18s; --dur: .53s"></div>
-			<div class="gtitle" data-step="0" style="left: 540px; --delay: 1.18s"><span class="pill">Creative development</span></div>
+			<div class="gnode pop" data-step="0" style="left: 540px; --delay: 2.89s; --dur: .53s"></div>
+			<div class="gtitle" data-step="0" style="left: 540px; --delay: 1.0s; --dur: .01s; --y: 0px; --dx: 420px"><span class="pill">Creative development</span></div>
 			<ul class="glist" style="left: 540px">
-				<li data-step="0" style="--delay: 1.45s"><small>01</small><span>Songwriting &amp; repertoire</span></li>
-				<li data-step="0" style="--delay: 1.62s"><small>02</small><span>Recording &amp; production</span></li>
-				<li data-step="0" style="--delay: 1.78s"><small>03</small><span>Visual identity &amp; content</span></li>
-				<li data-step="0" style="--delay: 1.95s"><small>04</small><span>Live performance</span></li>
+				<li data-step="0" style="--delay: 3.14s"><small>01</small><span>Songwriting &amp; repertoire</span></li>
+				<li data-step="0" style="--delay: 3.31s"><small>02</small><span>Recording &amp; production</span></li>
+				<li data-step="0" style="--delay: 3.48s"><small>03</small><span>Visual identity &amp; content</span></li>
+				<li data-step="0" style="--delay: 3.65s"><small>04</small><span>Live performance</span></li>
 			</ul>
 		</div>
 		<div class="group partner">
-			<div class="gnode pop" data-step="0" style="left: 960px; --delay: 2.33s; --dur: .53s"></div>
-			<div class="gtitle" data-step="0" style="left: 960px; --delay: 2.33s"><span class="pill">Partnership</span></div>
+			<div class="gnode pop" data-step="0" style="left: 960px; --delay: 5.79s; --dur: .53s"></div>
+			<div class="gtitle" data-step="0" style="left: 960px; --delay: 3.9s; --dur: .01s; --y: 0px; --dx: 0px"><span class="pill">Partnership</span></div>
 			<ul class="glist" style="left: 960px">
-				<li data-step="0" style="--delay: 2.6s"><small>01</small><span>Funding &amp; advances</span></li>
-				<li data-step="0" style="--delay: 2.77s"><small>02</small><span>Release planning</span></li>
-				<li data-step="0" style="--delay: 2.93s"><small>03</small><span>Business &amp; rights advice</span></li>
-				<li data-step="0" style="--delay: 3.1s"><small>04</small><span>Industry network</span></li>
+				<li data-step="0" style="--delay: 6.04s"><small>01</small><span>Funding &amp; advances</span></li>
+				<li data-step="0" style="--delay: 6.21s"><small>02</small><span>Release planning</span></li>
+				<li data-step="0" style="--delay: 6.38s"><small>03</small><span>Business &amp; rights advice</span></li>
+				<li data-step="0" style="--delay: 6.55s"><small>04</small><span>Industry network</span></li>
 			</ul>
 		</div>
 		<div class="group other">
-			<div class="gnode pop" data-step="0" style="left: 1380px; --delay: 3.49s; --dur: .53s"></div>
-			<div class="gtitle" data-step="0" style="left: 1380px; --delay: 3.49s"><span class="pill">Commercial success</span></div>
+			<div class="gnode pop" data-step="0" style="left: 1380px; --delay: 8.69s; --dur: .53s"></div>
+			<div class="gtitle" data-step="0" style="left: 1380px; --delay: 6.8s; --dur: .01s; --y: 0px; --dx: -420px"><span class="pill">Commercial success</span></div>
 			<ul class="glist" style="left: 1380px">
-				<li data-step="0" style="--delay: 3.76s"><small>01</small><span>Distribution &amp; sync</span></li>
-				<li data-step="0" style="--delay: 3.93s"><small>02</small><span>Digital marketing</span></li>
-				<li data-step="0" style="--delay: 4.09s"><small>03</small><span>Press &amp; PR</span></li>
-				<li data-step="0" style="--delay: 4.26s"><small>04</small><span>Audience development</span></li>
+				<li data-step="0" style="--delay: 8.94s"><small>01</small><span>Distribution &amp; sync</span></li>
+				<li data-step="0" style="--delay: 9.11s"><small>02</small><span>Digital marketing</span></li>
+				<li data-step="0" style="--delay: 9.28s"><small>03</small><span>Press &amp; PR</span></li>
+				<li data-step="0" style="--delay: 9.45s"><small>04</small><span>Audience development</span></li>
 			</ul>
 		</div>
 
