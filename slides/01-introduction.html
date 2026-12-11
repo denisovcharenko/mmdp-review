@@ -179,11 +179,6 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the globe */
 .mc-label { padding: 6px 10px 7px; border-radius: 8px; background: rgba(74, 16, 32, .88); }
 #globe { position: absolute; inset: 0; pointer-events: none; }
-.callout { position: absolute; left: 0; top: 0; pointer-events: none; }
-.callout .lead { stroke: rgba(255,255,255,.55); stroke-width: 1.5; stroke-dasharray: 4 5; opacity: 0; }
-.callout .lens { fill: rgba(74, 16, 32, .94); stroke: rgba(255,255,255,.8); stroke-width: 1.5; opacity: 0; }
-.callout .mc { fill: rgba(242, 197, 208, .14); stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
-.callout-label { text-shadow: 0 0 10px #6A1A2E, 0 0 4px #6A1A2E; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--on-burgundy-soft, #F2C5D0); opacity: 0; }
 </style>
 <!-- the booklet identity: palette and type of the manual -->
 <link rel="stylesheet" href="assets/booklet.css">
@@ -200,30 +195,13 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<g><circle class="disc" cx="1240" cy="1060" r="900"/><circle class="ring" cx="1240" cy="1060" r="900" pathLength="1" transform="rotate(-90 1240 1060)"/></g>
 		<g><circle class="disc" cx="1700" cy="640" r="560"/><circle class="ring" cx="1700" cy="640" r="560" pathLength="1" transform="rotate(-50 1700 640)"/></g>
 	</svg>
-	<!-- the signal from Monaco: rings rippling out from the dot -->
-	<svg class="rings fade" width="1920" height="1080" aria-hidden="true" data-step="0" style="--period: 18.1s; --o: 0.28; --delay: 6.2s">
-		<circle cx="1400" cy="470" r="760" style="animation-delay: -0.00s"/>
-		<circle cx="1400" cy="470" r="760" style="animation-delay: -2.59s"/>
-		<circle cx="1400" cy="470" r="760" style="animation-delay: -5.17s"/>
-		<circle cx="1400" cy="470" r="760" style="animation-delay: -7.76s"/>
-		<circle cx="1400" cy="470" r="760" style="animation-delay: -10.34s"/>
-		<circle cx="1400" cy="470" r="760" style="animation-delay: -12.93s"/>
-		<circle cx="1400" cy="470" r="760" style="animation-delay: -15.51s"/>
-	</svg>
 	<!-- the globe: spins to Monaco, then zooms in (drawn by the script at the end) -->
 	<canvas id="globe" width="1920" height="1080"></canvas>
-	<div class="mdot pop" data-step="0" style="left: 1392px; top: 462px; width: 16px; height: 16px; --halo: 8px; --delay: 5.3s; --dur: .8s"></div>
-	<div class="abs mc-label" data-step="0" style="left: 1424px; top: 436px; --delay: 5.5s">
+	<div class="mdot pop" id="mc-dot" data-step="0" style="left: 1392px; top: 462px; background: #fff; box-shadow: 0 0 0 8px rgba(255,255,255,.22); z-index: 40; width: 16px; height: 16px; --halo: 8px; --delay: 5.3s; --dur: .8s"></div>
+	<div class="abs mc-label" id="mc-label" data-step="0" style="left: 1424px; top: 436px; --delay: 5.5s">
 		<div style="font-size: 16px; letter-spacing: .14em; font-weight: 700; color: var(--ivory)">MONACO</div>
-		<div style="font-size: 15px; letter-spacing: .04em; margin-top: 6px; color: var(--on-burgundy-soft, #F2C5D0); font-variant-numeric: tabular-nums">43.7384° N, 7.4246° E</div>
+		<div style="font-size: 15px; letter-spacing: .04em; margin-top: 6px; color: var(--on-burgundy-soft, #F2C5D0); font-variant-numeric: tabular-nums">Principality of Monaco</div>
 	</div>
-	<!-- the country itself, enlarged in a callout (outline traced by hand from the map: approximate) -->
-	<svg class="callout" width="1920" height="1080" aria-hidden="true">
-		<line class="lead" x1="1406" y1="480" x2="1560" y2="664"/>
-		<circle class="lens" cx="1660" cy="780" r="150"/>
-		<path class="mc" d=""/>
-	</svg>
-	<div class="abs callout-label" style="left: 1660px; top: 946px; transform: translateX(-50%); white-space: nowrap; padding: 6px 12px; border-radius: 8px; background: rgba(74, 16, 32, .9)">Principality of Monaco · 2 km²</div>
 
 	<!-- title -->
 	<div class="abs" style="left: var(--margin); top: 245px">
@@ -327,7 +305,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		if (embedded) parent.postMessage({mmdp: 'step', step: n, last: LAST}, '*');
 	}
 
-	const next = () => (step < LAST ? show(step + 1) : embedded && parent.postMessage({mmdp: 'end'}, '*'));
+	const next = () => (step < LAST ? show(step + 1) : embedded && (window.outro ? window.outro().then(() => parent.postMessage({mmdp: 'end', cut: true}, '*')) : parent.postMessage({mmdp: 'end'}, '*')));
 	const prev = () => (step > 0 ? show(step - 1, true) : embedded && parent.postMessage({mmdp: 'start'}, '*'));
 	addEventListener('keydown', (e) => {
 		if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
@@ -377,12 +355,13 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 <script src="assets/globe-dots.js"></script>
 <script>
-/* The cover globe. Land as dots (Natural Earth, public domain). On opening it spins from the Americas to Monaco,
-   then zooms in to Europe; Monaco's dot, label and coordinates come in (markup above), and a callout draws the
-   country's outline. Jumping to the slide shows the end state. */
+/* The cover globe. Land as dots (Natural Earth, public domain). On opening it spins from the Americas to Monaco and
+   zooms in to Europe; Monaco's white dot and name come in (markup above). From then on the map's own dots pulse in
+   waves out of Monaco. Leaving the slide in the player, the camera dives into Monaco's dot, which fills the screen
+   white: slide 2 starts on that white. */
 (() => {
 	const cv = document.getElementById('globe'), ctx = cv.getContext('2d');
-	const D = window.GLOBE_DOTS || [];
+	const D = window.GLOBE_DOTS || [], EU = window.GLOBE_DOTS_EU || [];
 	const MC = {lon: 7.4246, lat: 43.7384};
 	const START = {lon: -100, lat: 12, R: 380, x: 1420, y: 540};
 	const END = {R: 1700, x: 1400, y: 470};
@@ -391,28 +370,30 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	const prog = (t, a, d) => clamp((t - a) / d);
 	const inOut = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 	const expoInOut = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2);
-
-	// Monaco, traced by hand (lon, lat): border from Cap d'Ail, along the hills, to Roquebrune; back along the coast
-	const OUTLINE = [[7.4090,43.7247],[7.4112,43.7282],[7.4130,43.7310],[7.4168,43.7348],[7.4200,43.7393],[7.4246,43.7420],[7.4290,43.7445],[7.4325,43.7470],[7.4350,43.7490],[7.4378,43.7508],[7.4397,43.7517],
-		[7.4375,43.7493],[7.4340,43.7460],[7.4310,43.7428],[7.4298,43.7398],[7.4278,43.7372],[7.4262,43.7356],[7.4262,43.7338],[7.4240,43.7306],[7.4212,43.7296],[7.4190,43.7286],[7.4168,43.7270],[7.4130,43.7254],[7.4090,43.7247]];
-	const path = document.querySelector('.callout .mc');
-	{
-		const K = 7600, cosL = Math.cos(MC.lat * rad);
-		const cx0 = (7.4090 + 7.4397) / 2, cy0 = (43.7247 + 43.7517) / 2;
-		path.setAttribute('d', OUTLINE.map(([lo, la], i) => `${i ? 'L' : 'M'}${(1660 + (lo - cx0) * cosL * K).toFixed(1)} ${(780 - (la - cy0) * K).toFixed(1)}`).join(' ') + 'Z');
-	}
-	const len = path.getTotalLength();
-	path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
-	const lead = document.querySelector('.callout .lead'), lens = document.querySelector('.callout .lens'), cap = document.querySelector('.callout-label');
+	const dive = {k: 1, fade: 1};     // the outro's extra zoom and the map's fade
 
 	const view = (t) => {
 		const spin = inOut(prog(t, .2, 3.4)), zoom = expoInOut(prog(t, 3.3, 2.1));
 		return {
 			lon0: START.lon + (MC.lon - START.lon) * spin, lat0: START.lat + (MC.lat - START.lat) * spin,
-			R: Math.exp(Math.log(START.R) + (Math.log(END.R) - Math.log(START.R)) * zoom),
+			R: Math.exp(Math.log(START.R) + (Math.log(END.R) - Math.log(START.R)) * zoom) * dive.k,
 			x: START.x + (END.x - START.x) * zoom, y: START.y + (END.y - START.y) * zoom,
-			a: prog(t, 0, 1), zoom,
+			a: prog(t, 0, 1) * dive.fade, zoom, t,
 		};
+	};
+	// waves out of Monaco: every 2.4 s a front leaves the dot and runs out across the map
+	const WAVE = {every: 2.4, speed: 520, width: 70, from: 5.6};
+	const boost = (d, t) => {
+		if (t < WAVE.from) return 0;
+		const age = t - WAVE.from;
+		let b = 0;
+		for (let k = 0; k < 4; k++) {
+			const r = ((age - k * WAVE.every) % (WAVE.every * 4) + WAVE.every * 4) % (WAVE.every * 4) * WAVE.speed;
+			if (age - k * WAVE.every < 0) continue;
+			const x = (d - r) / WAVE.width;
+			b = Math.max(b, Math.exp(-x * x) * Math.max(0, 1 - r / 2600));
+		}
+		return b;
 	};
 	const draw = (v) => {
 		ctx.clearRect(0, 0, 1920, 1080);
@@ -423,52 +404,49 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			return {x: v.x + v.R * cp * Math.sin(l), y: v.y - v.R * (c0 * sp - s0 * cp * cl), z: s0 * sp + c0 * cp * cl};
 		};
 		ctx.globalAlpha = v.a;
-		// the sphere: faint body and a thin rim (the booklet's stroke globe)
 		const fade = 1 - v.zoom;
 		if (fade > 0) {
 			const g = ctx.createRadialGradient(v.x - v.R * .35, v.y - v.R * .35, v.R * .1, v.x, v.y, v.R);
 			g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,.015)');
 			ctx.fillStyle = g; ctx.beginPath(); ctx.arc(v.x, v.y, v.R, 0, Math.PI * 2); ctx.fill();
 			ctx.strokeStyle = `rgba(255,255,255,${.35 * fade})`; ctx.lineWidth = 1.5; ctx.stroke();
-			// graticule every 30 degrees
 			ctx.strokeStyle = `rgba(255,255,255,${.09 * fade})`; ctx.lineWidth = 1;
 			for (let lon = -180; lon < 180; lon += 30) { ctx.beginPath(); let on = false; for (let lat = -90; lat <= 90; lat += 3) { const q = proj(lon, lat); if (q.z > 0) { on ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); on = true; } else on = false; } ctx.stroke(); }
 			for (let lat = -60; lat <= 60; lat += 30) { ctx.beginPath(); let on = false; for (let lon = -180; lon <= 180; lon += 3) { const q = proj(lon, lat); if (q.z > 0) { on ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); on = true; } else on = false; } ctx.stroke(); }
 		}
-		// land dots: the whole world, then a finer Europe as the view closes in
 		const dots = (arr, r, a) => {
 			if (a <= 0) return;
-			ctx.fillStyle = '#F2C5D0';
 			for (let i = 0; i < arr.length; i += 2) {
 				const q = proj(arr[i], arr[i + 1]);
 				if (q.z <= 0.02 || q.x < -20 || q.x > 1940 || q.y < -20 || q.y > 1100) continue;
-				ctx.globalAlpha = a * v.a * (.25 + .6 * q.z) * (q.x < 980 ? Math.max(.1, (q.x - 760) / 220) : 1);
-				ctx.beginPath(); ctx.arc(q.x, q.y, r * (.6 + .4 * q.z), 0, Math.PI * 2); ctx.fill();
+				const b = boost(Math.hypot(q.x - v.x, q.y - v.y), v.t);
+				ctx.fillStyle = b > .05 ? `rgb(255,${Math.round(197 + 58 * b)},${Math.round(208 + 47 * b)})` : '#F2C5D0';
+				ctx.globalAlpha = Math.min(1, a * v.a * ((.25 + .6 * q.z) * (q.x < 980 ? Math.max(.1, (q.x - 760) / 220) : 1) + .45 * b));
+				ctx.beginPath(); ctx.arc(q.x, q.y, r * (.6 + .4 * q.z) * (1 + .75 * b), 0, Math.PI * 2); ctx.fill();
 			}
 		};
 		const k = clamp((v.zoom - .35) / .5);
 		dots(D, Math.min(4.6, Math.max(1.5, v.R * .0034)), 1 - k);
-		dots(window.GLOBE_DOTS_EU || [], Math.min(3, Math.max(1, v.R * .0019)), k);
+		dots(EU, Math.min(3, Math.max(1, v.R / dive.k * .0019)) * Math.sqrt(dive.k), k);
 		ctx.globalAlpha = 1;
 	};
-	const callout = (t) => {
-		lead.style.opacity = prog(t, 5.9, .5);
-		lens.style.opacity = prog(t, 6.0, .5);
-		lens.setAttribute('r', 150 * (.7 + .3 * inOut(prog(t, 6.0, .6))));
-		path.style.strokeDashoffset = len * (1 - inOut(prog(t, 6.3, 1.4)));
-		path.style.fillOpacity = prog(t, 7.4, .6);
-		cap.style.opacity = prog(t, 7.5, .6);
-	};
-	let t0 = null, raf = 0;
-	const run = (now) => {
-		const t = (now - t0) / 1000;
-		draw(view(t)); callout(t);
-		if (t < 8.5) raf = requestAnimationFrame(run);
-	};
+
+	let t0 = performance.now() - 1e7, raf = 0, playing = false;
+	const loop = (now) => { draw(view((now - t0) / 1000)); raf = requestAnimationFrame(loop); };
 	document.addEventListener('slidestep', (e) => {
-		cancelAnimationFrame(raf);
-		if (e.detail.jump) { draw(view(99)); callout(99); return; }
-		t0 = performance.now(); raf = requestAnimationFrame(run);
+		t0 = performance.now() - (e.detail.jump ? 6600 : 0);   // a jump lands as the first wave leaves Monaco
+		if (!playing) { playing = true; raf = requestAnimationFrame(loop); }
+	});
+
+	// the outro: dive into Monaco until its white dot fills the screen (GSAP)
+	window.outro = () => new Promise((done) => {
+		const rest = [...document.querySelectorAll('.slide > *:not(#globe):not(#mc-dot)')];
+		gsap.timeline({onComplete: done})
+			.to(rest, {opacity: 0, duration: .45, ease: 'power2.in'}, 0)
+			.to(dive, {k: 7, duration: 1.15, ease: 'expo.in'}, 0)
+			.to(dive, {fade: 0, duration: .4, ease: 'power1.in'}, .75)
+			.to('#mc-dot', {scale: 260, duration: .75, ease: 'expo.in'}, .55)
+			.to('#mc-dot', {boxShadow: '0 0 0 0 rgba(255,255,255,0)', duration: .3}, .55);
 	});
 })();
 </script>

@@ -37,7 +37,7 @@ let frame = null;
 let busy = false;
 const hud = document.getElementById('hud');
 
-function open(i, atEnd) {
+function open(i, atEnd, cut) {
 	if (i < 0 || i >= SLIDES.length || busy) return;
 	busy = true;
 	const old = frame;
@@ -47,12 +47,18 @@ function open(i, atEnd) {
 	f.title = `Slide ${i + 1}`;
 	const dir = forward ? 1 : -1;
 	// wait off-screen until it has loaded, then pan
-	if (old) gsap.set(f, {xPercent: 100 * dir});
+	if (old) gsap.set(f, cut ? {opacity: 0} : {xPercent: 100 * dir});
 	document.body.appendChild(f);
 	f.addEventListener('load', () => {
 		f.contentWindow.focus();
 		const go = () => f.contentWindow && f.contentWindow.postMessage({mmdp: 'go'}, '*');
 		if (!old) { go(); busy = false; return; }
+		// a cut: the old slide has ended on the same ground the next one starts on (cover: white), so just fade in
+		if (cut) {
+			gsap.to(f, {opacity: 1, duration: .35, ease: 'power1.out', onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
+			go();
+			return;
+		}
 		// a camera pan: both slides travel together, edge to edge, and the next one starts playing as it settles
 		const tl = gsap.timeline({onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
 		tl.to(f, {xPercent: 0, duration: 1.05, ease: 'power3.inOut'}, 0)
@@ -68,7 +74,7 @@ function open(i, atEnd) {
 addEventListener('message', (e) => {
 	if (!frame || e.source !== frame.contentWindow) return;
 	const m = e.data && e.data.mmdp;
-	if (m === 'end') open(index + 1);
+	if (m === 'end') open(index + 1, false, e.data.cut);
 	else if (m === 'start') open(index - 1, true);
 });
 // keys pressed while the player itself has focus go to the current slide
