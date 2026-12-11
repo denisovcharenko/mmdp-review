@@ -13,8 +13,8 @@
 @keyframes pulse{50%{opacity:.55}}
 .spark{opacity:0;animation:spark 2.8s ease-in-out infinite}.s2{animation-delay:-1.4s}
 @keyframes spark{0%{opacity:0}20%,60%{opacity:1}100%{opacity:0}}
-.lid{opacity:0;animation:blink 3.1s steps(1) infinite}
-@keyframes blink{0%,90%{opacity:0}91%,95%{opacity:1}96%,100%{opacity:0}}
+.lid{opacity:1;transform-box:fill-box;transform-origin:50% 0%;scale:1 0;animation:blink 3.1s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes blink{0%,90%{scale:1 0}92.5%{scale:1 1}93.5%{scale:1 1}96%{scale:1 0}100%{scale:1 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.tear{opacity:1}}
 </style>
 <rect x="-500" y="-500" width="2000" height="2000" fill="#fff"/>
