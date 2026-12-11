@@ -181,7 +181,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .value .name { margin-top: 28px; font-size: 52px; line-height: 1.05; }
 .artists { position: absolute; left: var(--margin); top: 340px; width: calc(1920px - 2 * var(--margin)); display: flex; flex-wrap: wrap; column-gap: 46px; row-gap: 18px; font-size: 92px; }
 /* step 2: the full-bleed collage from the collage editor, with the heading on a burgundy band over it */
-.collage-frame { position: absolute; inset: 0; z-index: 4; --dur: 1.2s; }
+.collage-frame { position: absolute; inset: 0; z-index: 4; opacity: 0; pointer-events: none; transition: opacity 1.2s var(--ease-in-out) .3s; }
+/* shown at step 2, gone for the closing line at step 3, back to close the deck at step 4 */
+.collage-frame.c1:not(.c2), .collage-frame.c3 { opacity: 1; }
+.jump .collage-frame { transition: none; }
 .collage-frame iframe { width: 1920px; height: 1080px; border: 0; display: block; pointer-events: none; }
 .headline .over { background: var(--burgundy); padding: 6px 22px 10px; margin-left: -22px; }
 .amb-grid { position: absolute; left: var(--margin); top: 300px; width: calc(1920px - 2 * var(--margin)); display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 34px; }
@@ -238,18 +241,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<div class="line" data-step="2" data-out="3" style="--delay: .8s"><span class="over">Many of them are <b>already here.</b></span></div>
 	</div>
 	<!-- the ambassadors: the collage built in the collage editor (collage/editor.html, its "my variant" preset) -->
-	<div class="collage-frame fade" data-step="2" data-out="3"><iframe id="collage" src="../collage/editor.html" title="Monaco artists" tabindex="-1"></iframe></div>
+	<div class="collage-frame" data-class="2:c1 3:c2 4:c3"><iframe id="collage" src="../collage/editor.html" title="Monaco artists" tabindex="-1"></iframe></div>
 
 	<!-- Step 3 · the closing message -->
-	<svg class="rings fade" width="1920" height="1080" aria-hidden="true" data-step="3" style="--period: 14.4s; --o: 0.25; --delay: 1.67s">
-		<circle cx="1600" cy="820" r="520" style="animation-delay: -0.00s"/>
-		<circle cx="1600" cy="820" r="520" style="animation-delay: -2.41s"/>
-		<circle cx="1600" cy="820" r="520" style="animation-delay: -4.81s"/>
-		<circle cx="1600" cy="820" r="520" style="animation-delay: -7.22s"/>
-		<circle cx="1600" cy="820" r="520" style="animation-delay: -9.63s"/>
-		<circle cx="1600" cy="820" r="520" style="animation-delay: -12.04s"/>
-	</svg>
-	<div class="mdot pop" data-step="3" style="left: 1592px; top: 812px; width: 16px; height: 16px; --halo: 8px; --delay: 2.33s; --dur: .8s"></div>
 	<div class="abs headline" style="left: var(--margin); top: 330px; font-size: 70px">
 		<div class="line" data-step="3" style="--delay: .67s"><span>Helping one or two Monaco artists succeed today</span></div>
 		<div class="line" data-step="3" style="--delay: 1s"><span><b>opens the way for the next generation.</b></span></div>
