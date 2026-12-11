@@ -45,7 +45,7 @@
 	/* Caption: small notes under a stop (Scto / Barlow Light) */
 	--caption-font: var(--font-text); --caption-weight: 300; --caption-size: 19px; --caption-leading: 1.25; --caption-tracking: 0;
 	/* Label: section lozenges and small caps headers (Scto / Barlow Bold) */
-	--label-font: var(--font-text); --label-weight: 700; --label-size: 15px; --label-leading: 1; --label-tracking: .1em;
+	--label-font: var(--font-text); --label-weight: 700; --label-size: 15px; --label-leading: 1; --label-tracking: .04em;
 	/* Running head: the three-column page line at the top (Circular Medium + Scto / Barlow Regular) */
 	--head-font: var(--font-text); --head-weight: 400; --head-size: 15px; --head-leading: .8; --head-tracking: -0.06em;
 }

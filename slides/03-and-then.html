@@ -47,7 +47,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #140A0D; }
 b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-spacing: -0.025em; color: var(--accent); }
 .pill {
 	display: inline-flex; align-items: center; gap: 10px; border: 1.25px solid currentColor; border-radius: 999px;
-	padding: 8px 17px; font-family: var(--font-accent); font-size: 14px; letter-spacing: .14em;
+	padding: 8px 17px; font-family: var(--font-accent); font-size: 14px; letter-spacing: var(--label-tracking);
 	text-transform: uppercase; white-space: nowrap; line-height: 1;
 }
 .row { display: flex; align-items: center; gap: 14px; }
@@ -501,14 +501,30 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		};
 	};
 
+	// the artists' portraits (assets/people), pre-rendered small so the crowd stays fast
+	const FACES = [];
+	const SINGER = {ready: false};
+	const bake = (src, into) => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 192; cv.getContext('2d').drawImage(im, 0, 0, 192, 192); into.cv = cv; into.ready = true; }; im.src = src; };
+	for (let i = 1; i <= 8; i++) { const f = {ready: false}; FACES.push(f); bake(`assets/people/person-${i}.svg`, f); }
+	bake('assets/singer.svg', SINGER);
+	const portrait = (c, x, y, rr, face, col) => {
+		if (!face || !face.ready) return false;
+		c.save(); c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.clip();
+		c.drawImage(face.cv, x - rr, y - rr, rr * 2, rr * 2); c.restore();
+		c.lineWidth = Math.max(1.2, rr * .07); c.strokeStyle = col;
+		c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.stroke();
+		return true;
+	};
+
 	// one artist: a small portrait in a ring, or a dot when too small to read
-	const glyph = (c, x, y, rr, col, alpha, hair, fillBg) => {
+	const glyph = (c, x, y, rr, col, alpha, hair, fillBg, face) => {
 		c.globalAlpha = alpha;
 		if (rr < 7) {
 			c.fillStyle = col;
 			c.beginPath(); c.arc(x, y, Math.max(1.4, rr * .62), 0, Math.PI * 2); c.fill();
 			return;
 		}
+		if (portrait(c, x, y, rr, face, col)) return;
 		c.lineWidth = Math.max(1.2, rr * .07);
 		c.strokeStyle = col;
 		if (fillBg) { c.fillStyle = fillBg; c.beginPath(); c.arc(x, y, rr, 0, Math.PI * 2); c.fill(); }
@@ -537,11 +553,11 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			const X = (x - cx) * mag + cx + ox, Y = (y - cy) * mag + cy + oy;          // after the lens
 			const rr = d.r * s;
 			if (X < -rr || Y < -rr || X > c.canvas.width + rr || Y > c.canvas.height + rr) continue;
-			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, d.o * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null);
+			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, d.o * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null, FACES[d.k ?? (d.k = Math.floor(Math.abs(Math.sin(d.x * 12.9898 + d.y * 78.233)) * 43758.5453) % 8)]);
 		}
 		const hx = (F.x - cx) * mag + cx + ox, hy = (F.y - cy) * mag + cy + oy;
 		const hr = 6 * s;
-		glyph(c, hx, hy, hr, st.lost ? `rgba(255,255,255,${1 - .5 * st.lost})` : IVORY, alpha, true, hr >= 7 ? '#3A0D1A' : null);
+		glyph(c, hx, hy, hr, st.lost ? `rgba(255,255,255,${1 - .5 * st.lost})` : IVORY, alpha, true, hr >= 7 ? '#3A0D1A' : null, SINGER);
 		c.globalAlpha = 1;
 	};
 
