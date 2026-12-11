@@ -46,11 +46,14 @@
 			bloom.style.clipPath = 'none'; mask();
 			const cur = getComputedStyle(mover).transform;
 			const tl2 = gsap.timeline({onComplete: done});
+			const r0 = (o.w || 150) / 2;
+			// 1 · the dark closes in on her where she stands
 			tl2.to(rest, {opacity: 0, duration: 1.8, ease: 'sine.inOut'}, 0)
-				.to(v, {rad: 75 * ts, soft: 6, duration: 3, ease: 'power2.inOut', onUpdate: mask}, 0)
-				.to(v, {x: tx, y: ty, duration: 2.4, ease: 'power2.inOut'}, .2)
-				.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x, y: ty - o.y, scale: ts, duration: 2.4, ease: 'power2.inOut'}, .2)
+				.to(v, {rad: r0, soft: 6, duration: 2.4, ease: 'power2.inOut', onUpdate: mask}, 0)
 				.to(slide.querySelector('.meta'), {opacity: 0, duration: .8}, 1.2)
+			// 2 · then, in the dark, she drifts to the centre of the next slide
+				.to(v, {x: tx, y: ty, rad: r0 * ts, duration: 1.7, ease: 'power2.inOut', onUpdate: mask}, 2.6)
+				.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x, y: ty - o.y, scale: ts, duration: 1.7, ease: 'power2.inOut'}, 2.6)
 				.to({}, {duration: .3});
 			return;
 		}
