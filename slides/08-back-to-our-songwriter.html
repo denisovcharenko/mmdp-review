@@ -184,7 +184,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .path.thick { height: 2.5px; }
 /* the programme moment */
 .stage { overflow: hidden; }
-.bgglow { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 200px 470px, rgba(226,124,151,.42) 0%, rgba(242,197,208,.22) 28%, rgba(242,197,208,0) 62%); }
+.bgglow { position: absolute; left: 200px; top: 470px; width: 1400px; height: 1400px; margin: -700px 0 0 -700px; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgba(226,124,151,.42) 0%, rgba(242,197,208,.22) 30%, rgba(242,197,208,0) 66%); will-change: transform, opacity; }
+/* she always stays on top of her own light and rings */
+.emblem { z-index: 20; }
+.charge .aura, .charge .rays { will-change: transform, opacity; }
 .charge { position: absolute; left: 200px; top: 470px; width: 0; height: 0; pointer-events: none; }
 .charge .aura { position: absolute; left: -280px; top: -280px; width: 560px; height: 560px; border-radius: 50%; opacity: 0;
 	background: radial-gradient(circle, rgba(255,255,255,1) 0 13%, rgba(255,226,234,.9) 22%, rgba(242,155,180,.55) 36%, rgba(194,33,76,.22) 52%, rgba(194,33,76,0) 68%); }
@@ -193,9 +196,6 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	-webkit-mask: radial-gradient(circle, #000 9%, rgba(0,0,0,.6) 30%, transparent 66%); mask: radial-gradient(circle, #000 9%, rgba(0,0,0,.6) 30%, transparent 66%);
 	animation: rays 30s linear infinite; }
 @keyframes rays { to { transform: rotate(360deg); } }
-.shock i { position: absolute; left: 200px; top: 470px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; opacity: 0; pointer-events: none;
-	background: radial-gradient(circle, rgba(255,255,255,0) 56%, rgba(255,255,255,.75) 63%, rgba(242,155,180,.85) 67%, rgba(194,33,76,.45) 70%, rgba(194,33,76,0) 74%); }
-.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 200px 470px, #fff 0%, rgba(255,240,244,.92) 30%, rgba(242,197,208,.5) 70%); }
 .waves i { position: absolute; left: 200px; top: 470px; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 2px solid var(--rose); opacity: 0; pointer-events: none; }
 .spark { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 5px rgba(194,33,76,.18); pointer-events: none; }
 #confetti { position: absolute; inset: 0; pointer-events: none; }
@@ -229,6 +229,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<!-- the energy she gathers: a glow over the page, an aura and slow rays behind her -->
 	<div class="bgglow" aria-hidden="true"></div>
 	<div class="charge" aria-hidden="true"><div class="rays"></div><div class="aura"></div></div>
+	<div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
 	<!-- Step 0 · where she had got to -->
 	<div class="abs emblem" data-step="0" data-class="1:happy@4.2" style="left: 125px; top: 395px; --delay: .13s"><div class="portrait"><img src="assets/singer.svg" alt="" onload="this.closest('.emblem').classList.add('has-photo')"></div><svg viewBox="0 0 200 200" width="150" height="150" style="--c: var(--burgundy); --a: var(--stone); --f: var(--ivory)" aria-label="songwriter"><circle class="bg" cx="100" cy="100" r="94"/><circle class="ring" cx="100" cy="100" r="94" pathLength="1"/><circle class="dots" cx="100" cy="100" r="84"/><g class="figure"><g class="bob"><path d="M53 205 C54 130 78 114 100 114 C122 114 146 130 147 205"/><g class="head"><path class="hair" d="M79 88 C72 62 85 50 101 50 C117 50 129 62 122 88 M79 88 C80 101 76 109 70 114 M122 88 C122 101 126 109 132 114"/><circle cx="100" cy="80" r="21"/></g><g class="guitar" transform="translate(76 154) rotate(-38)"><line x1="33" y1="0" x2="80" y2="0"/><rect x="80" y="-5" width="13" height="10" rx="2"/><path class="gbody" d="M0 -16 C8 -16 11 -10 12 -9 C14 -12 18 -12 22 -12 C29 -12 34 -7 34 0 C34 7 29 12 22 12 C18 12 14 12 12 9 C11 10 8 16 0 16 C-9 16 -16 9 -16 0 C-16 -9 -9 -16 0 -16 Z"/><circle cx="9" cy="0" r="4"/></g><g class="notes"><g transform="translate(150 110) scale(0.80)"><g class="note n1"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g><g transform="translate(154 110) scale(0.92)"><g class="note n2"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g><g transform="translate(158 110) scale(1.04)"><g class="note n3"><ellipse rx="5.5" ry="4.2" transform="rotate(-20)"/><line x1="4.6" y1="-1.5" x2="4.6" y2="-20"/><path d="M4.6 -20 C9 -18 11 -15 10 -10" fill="none"/></g></g></g></g></g><g class="qs"><g transform="rotate(-14 52 60)"><text class="q q1" x="52" y="60" font-size="36">?</text></g><g transform="rotate(0 150 52)"><text class="q q2" x="150" y="52" font-size="48">?</text></g><g transform="rotate(14 162 112)"><text class="q q3" x="162" y="112" font-size="36">?</text></g></g></svg></div>
 	<div class="path draw" data-step="0" style="left: 290px; top: 469.25px; width: 590px; --delay: .33s"></div>
@@ -239,11 +240,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<div class="node pop" data-step="0" style="left: 880px; top: 470px; --delay: .87s; --dur: .67s"></div>
 	<div class="node-label" data-step="0" style="left: 880px; top: 498px; --delay: .87s; --dur: .67s"><div class="t">On stage</div></div>
 
-	<!-- Step 1 · the three parts of the programme charge her up, then BOOM: flash, a shockwave across the slide, confetti, waves -->
-	<div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
+	<!-- Step 1 · the three parts of the programme charge her up, then one smooth impulse of light rolls out over the slide -->
 		<canvas id="confetti" width="1920" height="1080"></canvas>
-	<div class="shock" aria-hidden="true"><i></i><i></i><i></i></div>
-	<div class="flash" aria-hidden="true"></div>
+
 	<div class="outcome" style="left: var(--margin)">
 		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 480px; --delay: .2s; --dur: 1s"></div>
 		<div class="label" data-step="1" style="--delay: .3s">Artist Accelerator</div>
@@ -409,24 +408,21 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 <script>
 /* The programme moment (step 1). Each part of the programme sends a spark into the songwriter and she charges up:
-   the light around her grows (aura, slow rays, a glow over the page). Full, she breathes in, then BOOM: a flash,
-   a shockwave that runs across the whole slide and shoves everything it passes, confetti, and calm waves after.
+   the light around her grows (aura, slow rays, a glow over the page). Full, she breathes in, then one smooth
+   impulse of light rolls out over the whole slide (glow, rays and soft rings swell outward), confetti, calm waves after.
    Jumping (going back, #last) sets the end state at once, without the burst. */
 (() => {
 	const slideEl = document.querySelector('.slide');
 	const emblem = document.querySelector('.emblem');
 	const aura = document.querySelector('.charge .aura'), rays = document.querySelector('.charge .rays');
-	const bgglow = document.querySelector('.bgglow'), flash = document.querySelector('.flash');
-	const shocks = [...document.querySelectorAll('.shock i')];
+	const bgglow = document.querySelector('.bgglow');
 	const waves = [...document.querySelectorAll('.waves i')];
 	const cv = document.getElementById('confetti');
 	const cx = cv.getContext('2d');
 	const C = {x: 200, y: 470};
 	const FROM = [[44 + 20, 742], [680 + 20, 742], [1240 + 20, 742]];
 	const COLORS = ['#C2214C', '#871735', '#F2C5D0', '#E27C97', '#5C1628', '#FFFFFF'];
-	const SPEED = 2300;   // px per second: how fast the shockwave crosses the slide
 	let tl = null, waveTl = null, bits = [], raf = 0;
-	const pushed = () => [...slideEl.querySelectorAll('.headline, .node, .node-label, .path, .outcome, .mmdp, .career, .career-label, [data-step="0"].abs:not(.emblem)')];
 
 	const confetti = () => {
 		bits = Array.from({length: 220}, () => {
@@ -462,23 +458,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		document.querySelectorAll('.spark').forEach((e) => e.remove());
 		cancelAnimationFrame(raf); cx.clearRect(0, 0, 1920, 1080);
 		gsap.set(slideEl, {clearProps: 'transform'});
-		gsap.set(pushed(), {x: 0, y: 0});
-		gsap.set([aura, rays, bgglow, flash, ...shocks], {opacity: 0});
-		gsap.set(aura, {scale: .4}); gsap.set(shocks, {scale: .4});
+		gsap.set([aura, rays, bgglow], {opacity: 0});
+		gsap.set(aura, {scale: .4}); gsap.set([rays, bgglow], {scale: 1});
 		gsap.set(waves, {opacity: 0, scale: 1});
 		gsap.set(emblem, {clearProps: 'filter'});
-	};
-	const boom = (T) => {
-		// the wave crosses the slide; everything it passes is shoved outward, then springs back
-		const shove = gsap.timeline();
-		for (const el of pushed()) {
-			const r = el.getBoundingClientRect(), stage = slideEl.getBoundingClientRect(), k = 1920 / stage.width;
-			const ex = (r.left + r.width / 2 - stage.left) * k, ey = (r.top + r.height / 2 - stage.top) * k;
-			const dx = ex - C.x, dy = ey - C.y, d = Math.hypot(dx, dy) || 1, f = 26 * Math.max(.35, 1 - d / 2400);
-			shove.to(el, {x: dx / d * f, y: dy / d * f, duration: .14, ease: 'power2.out'}, d / SPEED)
-				.to(el, {x: 0, y: 0, duration: 1.1, ease: 'elastic.out(1, .4)'}, d / SPEED + .14);
-		}
-		tl.add(shove, T + .04);
 	};
 	const play = () => {
 		reset();
@@ -499,25 +482,20 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 				.to(emblem, {filter: glowOn(k), duration: .6, ease: 'power2.out'}, t + .95)
 				.fromTo(emblem, {scale: 1}, {scale: 1.06, duration: .12, yoyo: true, repeat: 1, ease: 'power2.out'}, t + .95);
 		});
-		const T = 4.35;   // full: a breath in, then BOOM
-		tl.to(aura, {scale: .7, opacity: 1, duration: .3, ease: 'power2.in'}, T - .3)
-			.to(emblem, {scale: .94, duration: .3, ease: 'power2.in'}, T - .3)
-			.to(flash, {opacity: .85, duration: .07, ease: 'none'}, T)
-			.to(flash, {opacity: 0, duration: .7, ease: 'power2.out'}, T + .07)
-			.to(emblem, {scale: 1, duration: .9, ease: 'elastic.out(1, .45)'}, T)
-			.to(slideEl, {scale: 1.06, transformOrigin: `${C.x}px ${C.y}px`, duration: .12, ease: 'power3.out'}, T)
-			.to(slideEl, {scale: 1, duration: .9, ease: 'elastic.out(1, .5)'}, T + .12)
-			.to(aura, {scale: 2.6, opacity: 0, duration: .9, ease: 'power3.out'}, T)
-			.to(aura, {scale: .8, opacity: .6, duration: 1.2, ease: 'power2.inOut'}, T + 1)
-			.to(rays, {opacity: 1, rotation: '+=40', duration: .5, ease: 'power3.out'}, T)
-			.to(rays, {opacity: .35, duration: 1.6, ease: 'power2.inOut'}, T + .6)
-			.to(bgglow, {opacity: 1, duration: .15}, T)
-			.to(bgglow, {opacity: .45, duration: 1.8, ease: 'power2.inOut'}, T + .4)
-			.to(emblem, {filter: glowOn(.45), duration: 1.6, ease: 'power2.inOut'}, T + .4)
-			.call(confetti, null, T + .05)
-			.call(() => pulse(false), null, T + .6);
-		shocks.forEach((s, i) => tl.fromTo(s, {scale: .4, opacity: 1}, {scale: 22, opacity: 0, duration: 2000 / SPEED * 1.15 + i * .25, ease: 'power1.out'}, T + i * .14));
-		boom(T);
+		const T = 4.35;   // full: a breath in, then one smooth impulse of light rolls out over the whole slide
+		tl.to(aura, {scale: .7, opacity: 1, duration: .35, ease: 'sine.in'}, T - .35)
+			.to(emblem, {scale: .95, duration: .35, ease: 'sine.in'}, T - .35)
+			.to(emblem, {scale: 1, duration: 1.2, ease: 'elastic.out(1, .5)'}, T)
+			.to(aura, {scale: 3.2, opacity: 0, duration: 1.6, ease: 'power2.out'}, T)
+			.fromTo(aura, {scale: .5, opacity: 0}, {scale: .8, opacity: .6, duration: 1.4, ease: 'sine.inOut', immediateRender: false}, T + 1.5)
+			.to(rays, {opacity: 1, scale: 2.6, rotation: '+=50', duration: 1.8, ease: 'power2.out'}, T)
+			.to(rays, {opacity: .35, scale: 1, duration: 1.8, ease: 'sine.inOut'}, T + 1.9)
+			.to(bgglow, {opacity: 1, scale: 3.2, duration: 1.9, ease: 'power2.out'}, T)
+			.to(bgglow, {opacity: .45, scale: 1, duration: 2, ease: 'sine.inOut'}, T + 2)
+			.to(emblem, {filter: glowOn(1), duration: .3, ease: 'power2.out'}, T)
+			.to(emblem, {filter: glowOn(.45), duration: 1.8, ease: 'sine.inOut'}, T + .5)
+			.call(confetti, null, T + .05);
+		tl.call(() => pulse(true), null, T + 2.4);   // then the calm rings behind her
 	};
 	const settle = () => {
 		reset();

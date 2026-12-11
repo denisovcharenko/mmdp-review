@@ -589,7 +589,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		field(octx, st, 1, 2.8, L.x, L.y, R - L.x, R - L.y, true);
 		ctx.save();
 		ctx.globalAlpha = st.lensO;
-		const RINGS = 44;
+		const RINGS = 26;
 		for (let i = RINGS; i >= 1; i--) {            // outer rings first, each a little more magnified: refraction
 			const r = R * i / RINGS;
 			const k = 1 - .28 * Math.pow(i / RINGS, 3);

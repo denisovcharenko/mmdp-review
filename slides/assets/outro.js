@@ -21,6 +21,13 @@
 		return {x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k, w: r.width / k, h: r.height / k, el};
 	}
 
+	// an element's four corner radii, in slide pixels, for a clip that starts in its exact shape
+	function corners(el) {
+		const cs = getComputedStyle(el), k = slide.getBoundingClientRect().width / W, h = el.getBoundingClientRect().height / k;
+		const px = (v) => { const n = parseFloat(v) || 0; return /%/.test(v) ? n / 100 * h : n; };
+		return {c1: px(cs.borderTopLeftRadius), c2: px(cs.borderTopRightRadius), c3: px(cs.borderBottomRightRadius), c4: px(cs.borderBottomLeftRadius)};
+	}
+
 	window.outro = () => new Promise((done) => {
 		const o = origin();
 		const card = slide.dataset.exitShape === 'card' && o.el;
@@ -28,11 +35,11 @@
 		bloom.style.cssText = `position:absolute;inset:0;z-index:90;pointer-events:none;background:${GROUND[slide.dataset.exitTo] || GROUND.light}`;
 		const rest = [...slide.children].filter((c) => !(o.el && c.contains(o.el)) && !c.classList.contains('meta'));
 		const p = card
-			? {t: o.y - o.h / 2, l: o.x - o.w / 2, b: H - (o.y + o.h / 2), r: W - (o.x + o.w / 2), round: 18}
+			? {t: o.y - o.h / 2, l: o.x - o.w / 2, b: H - (o.y + o.h / 2), r: W - (o.x + o.w / 2), ...corners(o.el)}
 			: {rad: o.r || 0};
 		const paint = () => {
 			bloom.style.clipPath = card
-				? `inset(${p.t}px ${p.r}px ${p.b}px ${p.l}px round ${p.round}px)`
+				? `inset(${p.t}px ${p.r}px ${p.b}px ${p.l}px round ${p.c1}px ${p.c2}px ${p.c3}px ${p.c4}px)`
 				: `circle(${p.rad}px at ${o.x}px ${o.y}px)`;
 		};
 		paint();
@@ -64,11 +71,12 @@
 		const tl = gsap.timeline({onComplete: done});
 		const keep = slide.hasAttribute('data-exit-keep');   // keep the scene: the next slide opens out of the lens over it
 		if (!keep) tl.to(rest, {opacity: 0, duration: .6, ease: 'power1.inOut'}, 0);
-		if (o.el) tl.to(o.el, {scale: 1.06, duration: .5, ease: 'sine.inOut', transformOrigin: '50% 50%'}, 0);
+		if (o.el && !card) tl.to(o.el, {scale: 1.06, duration: .5, ease: 'sine.inOut', transformOrigin: '50% 50%'}, 0);
 		if (card) {
+			// the colour first fills the card in its own shape (its arch included), then morphs out to the full screen
 			tl.set(bloom, {opacity: 0}, 0)
-				.to(bloom, {opacity: 1, duration: .35, ease: 'sine.inOut'}, .35)
-				.to(p, {t: 0, l: 0, b: 0, r: 0, round: 0, duration: 1.15, ease: 'power3.inOut', onUpdate: paint}, .45);
+				.to(bloom, {opacity: 1, duration: .45, ease: 'sine.inOut'}, .2)
+				.to(p, {t: 0, l: 0, b: 0, r: 0, c1: 0, c2: 0, c3: 0, c4: 0, duration: 1.2, ease: 'power3.inOut', onUpdate: paint}, .7);
 		} else {
 			tl.to(p, keep ? {rad: far, duration: 1.7, ease: 'power2.inOut', onUpdate: paint} : {rad: far, duration: 1.35, ease: 'power3.inOut', onUpdate: paint}, keep ? 0 : .3);
 		}
