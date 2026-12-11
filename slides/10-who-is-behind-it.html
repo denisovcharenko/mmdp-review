@@ -201,6 +201,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .person.me .name { color: #fff !important; }
 .person.me .role { color: var(--on-burgundy-soft, #F2C5D0) !important; }
 .photo { position: absolute; left: var(--margin); top: 330px; width: 396px; height: 350px; object-fit: cover; object-position: 50% 30%; border-radius: 4px; --y: 50px; --dur: 1.07s; }
+/* the slide opens on its title alone, said big in the middle; it then settles into its place and the rest comes in */
+.intro-title { transform-origin: 0 0; transform: translateY(300px) scale(1.5); transition: transform 1.3s var(--ease-in-out); }
+.intro-title.settle { transform: none; }
+.jump .intro-title { transition: none; }
 </style>
 <!-- the booklet identity: palette and type of the manual -->
 <link rel="stylesheet" href="assets/booklet.css">
@@ -219,21 +223,21 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<g><circle class="disc" cx="1780" cy="1180" r="620"/><circle class="ring" cx="1780" cy="1180" r="620" pathLength="1" transform="rotate(-50 1780 1180)"/></g>
 	</svg>
 	<!-- Step 0 · me -->
-	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
+	<div class="abs headline intro-title" data-class="0:settle@1.5" style="left: var(--margin); top: 150px; font-size: 76px">
 		<div class="line" data-step="0" data-out="1" style="--delay: .27s"><span>This is <b>my job.</b></span></div>
 	</div>
 	<div class="abs headline" style="left: var(--margin); top: 300px; font-size: 124px; font-family: var(--font-accent); font-weight: 400; letter-spacing: -0.03em; color: var(--burgundy)">
-		<div class="line" data-step="0" data-out="1" style="--delay: .6s"><span>Martin Muradyan</span></div>
+		<div class="line" data-step="0" data-out="1" style="--delay: 2.20s"><span>Martin Muradyan</span></div>
 	</div>
-	<div class="circle swell" data-step="0" data-out="1" style="left: var(--margin); background: var(--sphere-grey); --delay: 1.33s"></div>
-	<div class="circle swell" data-step="0" data-out="1" style="left: 588px; background: var(--sphere-grey); --delay: 2.87s"></div>
+	<div class="circle swell" data-step="0" data-out="1" style="left: var(--margin); background: var(--sphere-grey); --delay: 2.93s"></div>
+	<div class="circle swell" data-step="0" data-out="1" style="left: 588px; background: var(--sphere-grey); --delay: 4.47s"></div>
 	<div class="stat" style="left: var(--margin)">
-		<div class="number" data-step="0" data-out="1" style="--delay: 1.4s"><span data-count="7" data-delay=".2" data-dur="1.67">0</span>+</div>
-		<div class="label" data-step="0" data-out="1" style="--delay: 1.8s">years developing artists</div>
+		<div class="number" data-step="0" data-out="1" style="--delay: 3.00s"><span data-count="7" data-delay="3.2" data-dur="1.67">0</span>+</div>
+		<div class="label" data-step="0" data-out="1" style="--delay: 3.40s">years developing artists</div>
 	</div>
 	<div class="stat" style="left: 588px">
-		<div class="number" data-step="0" data-out="1" style="--delay: 2.93s"><span data-count="10" data-delay=".2" data-dur="1.67">0</span>M+</div>
-		<div class="label" data-step="0" data-out="1" style="--delay: 3.33s">engagement across projects</div>
+		<div class="number" data-step="0" data-out="1" style="--delay: 4.53s"><span data-count="10" data-delay="4.73" data-dur="1.67">0</span>M+</div>
+		<div class="label" data-step="0" data-out="1" style="--delay: 4.93s">engagement across projects</div>
 	</div>
 
 	<!-- Steps 1–4 · the team, one card per step -->

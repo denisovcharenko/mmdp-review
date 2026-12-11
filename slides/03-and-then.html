@@ -204,6 +204,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 }
 /* the songwriter shrinks into a single dot of the crowd */
 .shrink.off { opacity: 0; transform: none; transition: opacity .45s linear .15s; }
+/* who the industry is: small white tags under the red label, readable over the busy crowd */
+.roles { display: flex; gap: 8px; margin-top: 10px; }
+.pill.white { background: var(--ivory) !important; color: var(--burgundy) !important; border-color: var(--ivory); font-size: 15px; padding: 7px 14px; }
 </style>
 <!-- the booklet identity: palette and type of the manual -->
 <link rel="stylesheet" href="assets/booklet.css">
@@ -227,7 +230,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<div class="tag" id="hero-tag"><span class="pill">Songwriter</span></div>
 	<div class="tag" id="lens-tag">
 		<span class="pill">Industry professionals</span>
-		<div style="font-size: 18px; color: var(--ash); margin-top: 10px; letter-spacing: .02em">Labels · managers · producers</div>
+		<div class="roles"><span class="pill white">Labels</span><span class="pill white">Managers</span><span class="pill white">Producers</span></div>
 	</div>
 
 	<!-- Step 1 · the online mess, filled in by the script below -->

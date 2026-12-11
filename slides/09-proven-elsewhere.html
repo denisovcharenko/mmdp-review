@@ -196,6 +196,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the "from → to" arrow: a thin drawn line with an open head, in the booklet's hairline style (not the font's arrow glyph) */
 .stat .number .arrow { display: inline-block; width: .82em; height: .26em; margin: 0 .22em 0 .2em; vertical-align: .32em; overflow: visible; }
 .stat .number .arrow path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* the slide opens on its title alone, said big in the middle; it then settles into its place and the rest comes in */
+.intro-title { transform-origin: 0 0; transform: translateY(300px) scale(var(--big, 1.5)); transition: transform 1.3s var(--ease-in-out); }
+.intro-title.settle { transform: none; }
+.jump .intro-title { transition: none; }
 </style>
 <!-- the booklet identity: palette and type of the manual -->
 <link rel="stylesheet" href="assets/booklet.css">
@@ -213,10 +217,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<g><circle class="disc" cx="1460" cy="560" r="720"/><circle class="ring" cx="1460" cy="560" r="720" pathLength="1" transform="rotate(-90 1460 560)"/></g>
 		<g><circle class="disc" cx="1620" cy="480" r="430"/><circle class="ring" cx="1620" cy="480" r="430" pathLength="1" transform="rotate(-50 1620 480)"/></g>
 	</svg>
-	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
+	<div class="abs headline intro-title" data-class="0:settle@1.5" style="--big: 1.32; left: var(--margin); top: 150px; font-size: 76px">
 		<div class="line" data-step="0" data-out="4" style="--delay: .27s"><span>Many countries have <b>a music export office.</b></span></div>
 	</div>
-	<div class="abs" data-step="0" data-out="4" style="left: var(--margin); top: 260px; font-size: 28px; color: var(--ash); --delay: 1.13s">Even very small countries fund the bridge from talent to market.</div>
+	<div class="abs" data-step="0" data-out="4" style="left: var(--margin); top: 260px; font-size: 28px; color: var(--ash); --delay: 2.73s">Even very small countries fund the bridge from talent to market.</div>
 
 	<!-- the booklet's translucent figure circles, one per country -->
 	<div class="circle swell" data-step="1" data-out="4" style="left: -5px; background: var(--sphere-deep)"></div>
@@ -225,21 +229,21 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 	<!-- one country per step -->
 	<div class="stat" style="left: var(--margin)">
-		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 1s; --dur: 1.33s"></div>
+		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 2.60s; --dur: 1.33s"></div>
 		<div class="row" data-step="1" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 42px; height: 30px" title="IS"><svg viewBox="0 0 25 18"><rect width="25" height="18" fill="#02529C"/><rect x="7" width="4" height="18" fill="#fff"/><rect y="7" width="25" height="4" fill="#fff"/><rect x="8" width="2" height="18" fill="#DC1E35"/><rect y="8" width="25" height="2" fill="#DC1E35"/></svg></span><span class="pill" style="color: var(--ash)">Iceland</span></div>
 		<div class="number" data-step="1" data-out="4" style="--delay: .2s"><span data-count="223" data-delay=".27">0</span></div>
 		<div class="desc" data-step="1" data-out="4" style="--delay: .67s">music projects supported in 2025</div>
 		<div class="org" data-step="1" data-out="4" style="--delay: .93s">Iceland Music Fund</div>
 	</div>
 	<div class="stat" style="left: 669px">
-		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 1.27s; --dur: 1.33s"></div>
+		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 2.87s; --dur: 1.33s"></div>
 		<div class="row" data-step="2" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 30px; height: 30px" title="CH"><svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DA291C"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg></span><span class="pill" style="color: var(--ash)">Switzerland</span></div>
 		<div class="number" data-step="2" data-out="4" style="--delay: .2s"><span data-count="32" data-delay=".27">0</span></div>
 		<div class="desc" data-step="2" data-out="4" style="--delay: .67s">artists and 2 labels supported</div>
 		<div class="org" data-step="2" data-out="4" style="--delay: .93s">Swiss Music Export · Pro Helvetia · Fondation SUISA</div>
 	</div>
 	<div class="stat" style="left: 1295px">
-		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 1.53s; --dur: 1.33s"></div>
+		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 3.13s; --dur: 1.33s"></div>
 		<div class="row" data-step="3" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 50px; height: 30px" title="LU"><svg viewBox="0 0 5 3" preserveAspectRatio="none"><rect width="5" height="1" fill="#EA141D"/><rect y="1" width="5" height="1" fill="#fff"/><rect y="2" width="5" height="1" fill="#51ADDA"/></svg></span><span class="pill" style="color: var(--ash)">Luxembourg</span></div>
 		<div class="number" data-step="3" data-out="4" style="--delay: .2s"><small>40<svg class="arrow" viewBox="0 0 64 20" aria-label="to"><path d="M2 10 H60 M50 2.5 L60 10 L50 17.5"/></svg></small><span data-count="400" data-from="40" data-delay=".27">40</span></div>
 		<div class="desc" data-step="3" data-out="4" style="--delay: .67s">international concerts in two years</div>
