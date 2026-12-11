@@ -205,8 +205,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the songwriter shrinks into a single dot of the crowd */
 .shrink.off { opacity: 0; transform: none; transition: opacity .45s linear .15s; }
 /* who the industry is: small white tags under the red label, readable over the busy crowd */
-.roles { display: flex; gap: 8px; margin-top: 10px; }
-.pill.white { background: var(--ivory) !important; color: var(--burgundy) !important; border-color: var(--ivory); font-size: 15px; padding: 7px 14px; }
+.roles { display: flex; gap: 4px; margin-top: 10px; }
+.pill.white { background: var(--ivory) !important; color: var(--burgundy) !important; border-color: var(--ivory); font-size: 15px; padding: 7px 14px; justify-content: center; }
 </style>
 <!-- the booklet identity: palette and type of the manual -->
 <link rel="stylesheet" href="assets/booklet.css">
@@ -637,13 +637,15 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		ctx.globalAlpha = st.ring;
 		ctx.strokeStyle = IVORY;
 		ctx.lineWidth = 1.5;
+		const rr = Math.max(20, 6 * st.s + 14), gap = 30;   // the ring, then a short leader straight to her label
 		ctx.beginPath();
-		ctx.arc(F.x, F.y, Math.max(20, 6 * st.s + 14), 0, Math.PI * 2);
+		ctx.arc(F.x, F.y, rr, 0, Math.PI * 2);
+		ctx.moveTo(F.x + rr, F.y); ctx.lineTo(F.x + rr + gap, F.y);
 		ctx.stroke();
 		ctx.globalAlpha = 1;
 		heroTag.style.opacity = st.ring;
-		heroTag.style.left = `${F.x + Math.max(26, 6 * st.s + 20) + 14}px`;
-		heroTag.style.top = `${F.y - 52}px`;
+		heroTag.style.left = `${F.x + rr + gap}px`;
+		heroTag.style.top = `${F.y - heroTag.offsetHeight / 2}px`;
 		if (st.lensO > 0) {
 			const L = lensAt(st.lensP);
 			window.lensNow = {x: L.x, y: L.y, r: R};   // the exit grows the next slide out of the lens
