@@ -55,6 +55,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .flag svg { display: block; width: 100%; height: 100%; }
 .hair { position: absolute; height: 1.5px; background: var(--hairline); }
 
+/* a soft dark band under the running head so it always reads over the noise */
+.topshade { position: absolute; left: 0; top: 0; width: 1920px; height: 230px; pointer-events: none; background: linear-gradient(to bottom, rgba(0,0,0,.92) 0, rgba(0,0,0,.7) 45%, rgba(0,0,0,0) 100%); }
+
 /* Running head across the top */
 .meta div {
 	position: absolute; top: 44px; font-size: 14px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
@@ -300,6 +303,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	})();
 	</script>
 	<!-- running head -->
+	<div class="topshade" aria-hidden="true"></div>
 	<div class="meta">
 		<div class="name">Monaco Music<br>Development Programme</div>
 		<div style="left: 680px">Developed in Monaco<br>Connected to the world</div>
