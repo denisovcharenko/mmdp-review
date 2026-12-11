@@ -460,7 +460,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	const ROSE = '#C2214C';
 	const F = {x: 960, y: 500};          // our songwriter: where her emblem stood
 	const S0 = 23.5;                      // the first frame: her glyph is as big as her emblem
-	const PATH = [[300, 760], [700, 330], [1080, 600], [1640, 300]];
+	const PATH = [[300, 760], [700, 330], [1520, 330], [960, 500]];   // searches the crowd, ends on her
 	const R = 118;                        // lens radius
 
 	let seed = 7;
@@ -503,7 +503,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			fade: step === 2 ? (1 - Math.cos(Math.PI * prog(t, .1, 2.2))) / 2 : 1,
 			lost: step === 3 ? inOut(prog(t, 1.33, 1.33)) : 0,
 			ring: step === 2 ? out(prog(t, 9.4, .8)) : 1 - inOut(prog(t, 1.07, 1.33)),
-			lensP: step === 3 ? Math.min(.94, prog(t, 1.13, 4.67)) : 0,
+			lensP: step === 3 ? prog(t, 1.13, 5.2) : 0,
 			lensO: step === 3 ? out(prog(t, 1.13, .6)) : 0,
 		};
 	};
@@ -553,17 +553,26 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	};
 
 	// the whole crowd at zoom s around F (into context c, which may be offset)
-	const field = (c, st, alpha, mag = 1, cx = F.x, cy = F.y, ox = 0, oy = 0) => {
+	const field = (c, st, alpha, mag = 1, cx = F.x, cy = F.y, ox = 0, oy = 0, inLens = false) => {
 		const s = st.s * mag;
 		for (const d of dots) {
 			const x = (d.x - F.x) * st.s + F.x, y = (d.y - F.y) * st.s + F.y;           // after the camera
 			const X = (x - cx) * mag + cx + ox, Y = (y - cy) * mag + cy + oy;          // after the lens
 			const rr = d.r * s;
 			if (X < -rr || Y < -rr || X > c.canvas.width + rr || Y > c.canvas.height + rr) continue;
-			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, d.o * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null, FACES[d.k ?? (d.k = Math.floor(Math.abs(Math.sin(d.x * 12.9898 + d.y * 78.233)) * 43758.5453) % 13)]);
+			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, (inLens ? .82 + .18 * d.o : d.o) * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null, FACES[d.k ?? (d.k = Math.floor(Math.abs(Math.sin(d.x * 12.9898 + d.y * 78.233)) * 43758.5453) % 13)]);
 		}
 		const hx = (F.x - cx) * mag + cx + ox, hy = (F.y - cy) * mag + cy + oy;
-		const hr = 6 * s;
+		// in the lens: as the glass passes over her she grows a little and glows white (found her)
+		const found = inLens ? Math.max(0, 1 - Math.hypot(F.x - cx, F.y - cy) / (R * .95)) : 0;
+		const hr = 6 * s * (1 + .7 * found);
+		if (found > 0) {
+			c.save(); c.globalAlpha = alpha * found;
+			c.shadowColor = 'rgba(255,255,255,.95)'; c.shadowBlur = 34;
+			c.fillStyle = 'rgba(255,255,255,.9)';
+			c.beginPath(); c.arc(hx, hy, hr + 4, 0, Math.PI * 2); c.fill();
+			c.shadowBlur = 0; c.restore();
+		}
 		glyph(c, hx, hy, hr, st.lost ? `rgba(255,255,255,${1 - .5 * st.lost})` : IVORY, alpha, true, hr >= 7 ? '#3A0D1A' : null, SINGER);
 		c.globalAlpha = 1;
 	};
@@ -577,7 +586,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		octx.clearRect(0, 0, R * 2, R * 2);
 		octx.fillStyle = '#0D0407';
 		octx.fillRect(0, 0, R * 2, R * 2);
-		field(octx, st, 1, 2.1, L.x, L.y, R - L.x, R - L.y);
+		field(octx, st, 1, 2.8, L.x, L.y, R - L.x, R - L.y, true);
 		ctx.save();
 		ctx.globalAlpha = st.lensO;
 		const RINGS = 44;
