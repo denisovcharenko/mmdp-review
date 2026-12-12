@@ -88,13 +88,13 @@
 		if (card) {
 			// the colour first fills the card in its own shape (its arch included), then morphs out to the full screen
 			tl.set(bloom, {opacity: 0}, 0)
-				.to(bloom, {opacity: 1, duration: .45, ease: 'sine.inOut'}, .2)
-				.to(p, {t: 0, l: 0, b: 0, r: 0, c1: 0, c2: 0, c3: 0, c4: 0, duration: 1.2, ease: 'power3.inOut', onUpdate: paint}, .7)
-			if (melt) tl.to(melt, {opacity: 1, duration: .8, ease: 'sine.inOut'}, 1.75);
+				.to(bloom, {opacity: 1, duration: 1, ease: 'sine.inOut'}, .2)
+				.to(p, {t: 0, l: 0, b: 0, r: 0, c1: 0, c2: 0, c3: 0, c4: 0, duration: 1.3, ease: 'power3.inOut', onUpdate: paint}, 1.05)
+			if (melt) tl.to(melt, {opacity: 1, duration: .8, ease: 'sine.inOut'}, 2.2);
 		} else {
 			// out of her white disc: the white settles on her first, then opens out gently over the whole slide
-			if (o.hero) tl.set(bloom, {opacity: 0}, 0).to(bloom, {opacity: 1, duration: .5, ease: 'sine.inOut'}, 0)
-				.to(p, {rad: far, duration: 2, ease: 'power2.in', onUpdate: paint}, .45);
+			if (o.hero) tl.set(bloom, {opacity: 0}, 0).to(bloom, {opacity: 1, duration: 1.1, ease: 'sine.inOut'}, 0)
+				.to(p, {rad: far, duration: 2, ease: 'power2.inOut', onUpdate: paint}, .9);
 			else tl.to(p, keep ? {rad: far, duration: 1.7, ease: 'power2.inOut', onUpdate: paint} : {rad: far, duration: 1.35, ease: 'power3.inOut', onUpdate: paint}, keep ? 0 : .3);
 		}
 		tl.to(slide.querySelector('.meta'), {opacity: 0, duration: .5}, .8);
