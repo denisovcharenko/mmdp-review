@@ -234,7 +234,8 @@ b { font-weight: var(--accent-weight); }
 .circle { animation: float 4.8s ease-in-out infinite alternate; }
 .circle:nth-of-type(2n) { animation-duration: 5.9s; animation-delay: -1.6s; }
 .circle:nth-of-type(3n) { animation-duration: 4.1s; animation-delay: -2.9s; }
-@keyframes float { from { translate: 0 -6px; } to { translate: 0 6px; } }
+/* margin, not translate: GSAP folds a CSS translate into its own transform while a step plays, then drops it, and the sphere jumps */
+@keyframes float { from { margin-top: -6px; } to { margin-top: 6px; } }
 .initials::before { animation: orbit 14s linear infinite; }
 @keyframes orbit { from { rotate: 0deg; } to { rotate: 360deg; } }
 .card .ph { overflow: hidden; border-radius: inherit; }

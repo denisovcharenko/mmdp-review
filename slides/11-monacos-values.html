@@ -251,7 +251,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<div class="collage-frame" data-class="2:c1 3:c2 4:c3"><iframe id="collage" src="../collage/editor.html" title="Monaco artists" tabindex="-1"></iframe></div>
 
 	<!-- Step 3 · the closing message -->
-	<div class="abs headline" style="left: var(--margin); top: 330px; font-size: 70px">
+	<div class="abs headline" style="left: var(--margin); top: 300px; font-size: 88px">
 		<div class="line" data-step="3" style="--delay: .67s"><span>Helping one or two Monaco artists succeed today</span></div>
 		<div class="line" data-step="3" style="--delay: 1s"><span><b>opens the way for the next generation.</b></span></div>
 	</div>
@@ -370,7 +370,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	});
 
 	window.slide = {show, next, prev, last: LAST, get step() { return step; }};
-	const begin = () => (location.hash === '#last' ? show(LAST, true) : show(0));
+	// #last opens on the last step; #s3 opens on step 3 (the step before is set at once, then step 3 plays)
+	const at = +((location.hash.match(/^#s(\d+)$/) || [])[1] || 0);
+	const begin = () => (location.hash === '#last' ? show(LAST, true) : at > 0 ? (show(Math.min(at, LAST) - 1, true), requestAnimationFrame(() => show(Math.min(at, LAST)))) : show(0));
 	// start once the fonts are in (or after 2 seconds without them, e.g. offline)
 	const link = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]');
 	const sheet = new Promise((r) => {

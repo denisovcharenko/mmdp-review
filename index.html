@@ -29,13 +29,14 @@ iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; bac
 .overview .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; color: #F8F6F6; font: 500 14px/1 'Circular Std', 'Figtree', Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .overview .top button { all: unset; cursor: pointer; color: rgba(255, 255, 255, .7); font: inherit; letter-spacing: inherit; padding: 10px 16px; border-radius: 999px; box-shadow: inset 0 0 0 1.25px rgba(255, 255, 255, .3); }
 .overview .top button:hover { color: #fff; box-shadow: inset 0 0 0 1.25px #fff; }
-.overview .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 24px; }
+.overview .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px 20px; }
 .tile { all: unset; cursor: pointer; display: block; }
 .tile img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s; }
 .tile:hover img, .tile:focus-visible img { transform: translateY(-4px); box-shadow: 0 0 0 2px rgba(255, 255, 255, .7), 0 18px 40px rgba(0, 0, 0, .45); }
 .tile.now img { box-shadow: 0 0 0 2px #D74E62; }
 .tile .name { display: flex; gap: 12px; margin-top: 12px; color: rgba(248, 246, 246, .85); font: 400 16px/1.2 'Circular Std', 'Figtree', Arial, sans-serif; }
 .tile .name small { color: rgba(248, 246, 246, .45); font-size: 13px; letter-spacing: .08em; padding-top: 2px; }
+.tile .name em { margin-left: auto; font-style: normal; font-size: 13px; letter-spacing: .08em; color: rgba(248, 246, 246, .45); }
 .zoomer { position: fixed; z-index: 40; object-fit: cover; border-radius: 6px; pointer-events: none; }
 </style>
 <script src="slides/assets/vendor/gsap/gsap.min.js"></script>
@@ -111,7 +112,11 @@ function open(i, atEnd, cut) {
 // names for the overview, in the same order as SLIDES
 const NAMES = ['Introduction', 'Two young people', 'And then?', 'Behind every song', 'So they leave', 'A name that travels',
 	'The talent is here', 'The programme', 'Back to our songwriter', 'Proven elsewhere', 'Who is behind it', 'Monaco’s values'];
-const thumb = (i) => `slides/assets/thumbs/${String(i + 1).padStart(2, '0')}.jpg`;
+const thumb = (i, k) => `slides/assets/thumbs/${String(i + 1).padStart(2, '0')}-${k}.jpg`;
+// every frame of the deck: [slide, step]
+const FRAMES = STEPS.flatMap((n, i) => Array.from({length: n}, (_, k) => [i, k]));
+const stepNow = () => { try { return Math.max(0, frame.contentWindow.slide.step); } catch (e) { return 0; } };
+const frameNow = () => Math.max(0, FRAMES.findIndex(([i, k]) => i === index && k === Math.min(stepNow(), STEPS[i] - 1)));
 
 // ← → buttons: the same as the keys, sent to the slide that is playing
 const send = (m) => frame && frame.contentWindow.postMessage({mmdp: m}, '*');
@@ -128,8 +133,8 @@ function stageRect() {
 	const k = Math.min(innerWidth / 1920, innerHeight / 1080), w = 1920 * k, h = 1080 * k;
 	return {left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h};
 }
-function zoomer(i, from) {
-	const z = new Image(); z.src = thumb(i); z.className = 'zoomer';
+function zoomer(i, k, from) {
+	const z = new Image(); z.src = thumb(i, k); z.className = 'zoomer';
 	Object.assign(z.style, {left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px'});
 	document.body.appendChild(z);
 	return z;
@@ -138,38 +143,39 @@ const box = (r) => ({left: r.left, top: r.top, width: r.width, height: r.height}
 
 // the overview: the slide shrinks into its tile among all the others
 const overview = document.getElementById('overview'), grid = document.getElementById('grid');
-SLIDES.forEach((_, i) => {
+FRAMES.forEach(([i, k], n) => {
 	const t = document.createElement('button');
-	t.className = 'tile';
-	t.innerHTML = `<img src="${thumb(i)}" alt="" loading="lazy"><div class="name"><small>${String(i + 1).padStart(2, '0')}</small>${NAMES[i]}</div>`;
-	t.onclick = () => enter(i);
+	t.className = 'tile' + (k === 0 ? ' first' : '');
+	t.innerHTML = `<img src="${thumb(i, k)}" alt="" loading="lazy"><div class="name"><small>${String(n + 1).padStart(2, '0')}</small>${NAMES[i]}${STEPS[i] > 1 ? `<em>${k + 1} / ${STEPS[i]}</em>` : ''}</div>`;
+	t.onclick = () => enter(n);
 	grid.appendChild(t);
 });
 let showing = false;
 function showAll() {
 	if (showing) return;
 	showing = true;
-	const tiles = [...grid.children];
-	tiles.forEach((t, j) => t.classList.toggle('now', j === index));
+	const tiles = [...grid.children], n = frameNow();
+	tiles.forEach((t, j) => t.classList.toggle('now', j === n));
 	overview.classList.add('open');
-	const tile = tiles[index].querySelector('img');
+	const tile = tiles[n].querySelector('img');
 	tile.scrollIntoView({block: 'center'});
 	gsap.set(tile, {opacity: 0});
-	const z = zoomer(index, stageRect());
+	const z = zoomer(...FRAMES[n], stageRect());
 	gsap.timeline({onComplete: () => { gsap.set(tile, {opacity: 1}); z.remove(); }})
 		.to(overview, {opacity: 1, duration: .5, ease: 'sine.out'}, .1)
 		.to(z, {...box(tile.getBoundingClientRect()), duration: .75, ease: 'power3.inOut'}, 0);
-	grid.children[index].focus({preventScroll: true});
+	tiles[n].focus({preventScroll: true});
 }
 function hideAll() {
 	if (!showing) return;
-	enter(index, true);
+	enter(frameNow(), true);
 }
 // a tile grows back to the full slide, and the slide starts over (or carries on, for the one we left)
-function enter(i, same) {
+function enter(n, same) {
 	if (!showing) return;
-	const tile = grid.children[i].querySelector('img');
-	const z = zoomer(i, box(tile.getBoundingClientRect()));
+	const [i, k] = FRAMES[n];
+	const tile = grid.children[n].querySelector('img');
+	const z = zoomer(i, k, box(tile.getBoundingClientRect()));
 	gsap.set(tile, {opacity: 0});
 	const done = () => { showing = false; overview.classList.remove('open'); gsap.set(tile, {opacity: 1}); };
 	gsap.timeline()
@@ -177,16 +183,16 @@ function enter(i, same) {
 		.to(overview, {opacity: 0, duration: .45, ease: 'sine.in'}, .2)
 		.call(() => {
 			done();
-			if (same || i === index) { gsap.to(z, {opacity: 0, duration: .4, delay: .1, onComplete: () => z.remove()}); frame && frame.contentWindow.focus(); return; }
-			jump(i, z);
+			if (same || n === frameNow()) { gsap.to(z, {opacity: 0, duration: .4, delay: .1, onComplete: () => z.remove()}); frame && frame.contentWindow.focus(); return; }
+			jump(i, z, k);
 		}, null, .75);
 }
 // straight to any slide: it loads under the picture of it, then the picture lifts away
-function jump(i, cover) {
+function jump(i, cover, k = 0) {
 	busy = true;
 	const old = frame;
 	const f = document.createElement('iframe');
-	f.src = SLIDES[i];
+	f.src = SLIDES[i] + (k > 0 ? `#s${k}` : '');
 	f.title = `Slide ${i + 1}`;
 	document.body.insertBefore(f, document.getElementById('bar'));
 	f.addEventListener('load', () => {

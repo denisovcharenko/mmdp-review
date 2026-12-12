@@ -383,7 +383,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	});
 
 	window.slide = {show, next, prev, last: LAST, get step() { return step; }};
-	const begin = () => (location.hash === '#last' ? show(LAST, true) : show(0));
+	// #last opens on the last step; #s3 opens on step 3 (the step before is set at once, then step 3 plays)
+	const at = +((location.hash.match(/^#s(\d+)$/) || [])[1] || 0);
+	const begin = () => (location.hash === '#last' ? show(LAST, true) : at > 0 ? (show(Math.min(at, LAST) - 1, true), requestAnimationFrame(() => show(Math.min(at, LAST)))) : show(0));
 	// start once the fonts are in (or after 2 seconds without them, e.g. offline)
 	const link = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]');
 	const sheet = new Promise((r) => {
