@@ -320,7 +320,21 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		else if (e.key === 'Home') show(0, true);
 		else if (e.key === 'End') show(LAST, true);
 	});
-	addEventListener('click', next);
+	// a click or tap: the left third goes back, the rest goes on; on phones a sideways swipe does the same
+	const tap = (x) => (x < innerWidth * .3 ? prev() : next());
+	let touch = null;
+	addEventListener('touchstart', (e) => { const t = e.touches[0]; touch = e.touches.length === 1 ? {x: t.clientX, y: t.clientY} : null; }, {passive: true});
+	addEventListener('touchend', (e) => {
+		if (!touch || e.touches.length) return;
+		const t = e.changedTouches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+		touch = null;
+		if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next() : prev());
+		else if (Math.abs(dx) < 14 && Math.abs(dy) < 14) tap(t.clientX);
+		else return;
+		e.preventDefault();   // the tap is handled: no click after it (and no double-tap zoom)
+	}, {passive: false});
+	addEventListener('click', (e) => tap(e.clientX));
+	document.documentElement.style.touchAction = 'manipulation';
 	let wheelAt = 0;
 	addEventListener('wheel', (e) => {
 		const t = Date.now();

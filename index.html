@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140A0D">
 <title>Monaco Music Development Programme</title>
 <style>
 /* Plays the slide files one after another, like the presentation.
@@ -38,10 +39,36 @@ iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; bac
 .tile .name small { color: rgba(248, 246, 246, .45); font-size: 13px; letter-spacing: .08em; padding-top: 2px; }
 .tile .name em { margin-left: auto; font-style: normal; font-size: 13px; letter-spacing: .08em; color: rgba(248, 246, 246, .45); }
 .zoomer { position: fixed; z-index: 40; object-fit: cover; border-radius: 6px; pointer-events: none; }
+.bar { right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
+.turn { display: none; }
+
+/* phones and tablets: no mouse to wake the bar, so it always shows, with bigger buttons;
+   tap the left third of a slide to go back, the rest to go on, or swipe sideways */
+@media (hover: none) {
+	.bar { background: rgba(20, 10, 13, .72); box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: rgba(255, 255, 255, .85); }
+	.bar button { opacity: 1; width: 44px; height: 44px; }
+	.bar button svg { width: 18px; height: 18px; }
+	.bar button:hover { background: none; }
+	.bar button:active { background: rgba(255, 255, 255, .18); }
+	.tile:hover img { transform: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+	.tile.now img { box-shadow: 0 0 0 2px #D74E62; }
+}
+/* a phone held upright: the slide is a thin strip, so suggest turning it; the bar sits centred under the slide */
+@media (hover: none) and (orientation: portrait) {
+	.turn { display: flex; position: fixed; left: 0; right: 0; top: max(28px, env(safe-area-inset-top)); justify-content: center; gap: 10px; align-items: center; z-index: 15; pointer-events: none;
+		font: 500 13px/1.3 'Circular Std', 'Figtree', Arial, sans-serif; letter-spacing: .06em; color: rgba(255, 255, 255, .6); text-transform: uppercase; }
+	.turn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+	.bar { right: 50%; transform: translateX(50%); bottom: max(28px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 700px) {
+	.overview { padding: max(20px, env(safe-area-inset-top)) 16px 24px; }
+	.overview .grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px 14px; }
+}
 </style>
 <script src="slides/assets/vendor/gsap/gsap.min.js"></script>
 </head>
 <body>
+<div class="turn" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 3.5 A9 9 0 0 1 18 5 M18 1.5 V5 H14.5"/></svg>Turn your phone for the full view</div>
 <div class="bar" id="bar">
 	<button id="all" title="All slides (G)" aria-label="All slides"><svg viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/></svg></button>
 	<button id="prev" title="Back (←)" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M14 8H3M7.5 3.5 3 8l4.5 4.5"/></svg></button>
