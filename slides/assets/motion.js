@@ -49,6 +49,7 @@
 		return settle;
 	}
 
+	let back = false, lastStep = -1;   // stepping back: what leaves goes at once, and what returns waits for it
 	function animate(el, was, now) {
 		const t = target(el);
 		const running = gsap.isTweening(t);
@@ -60,7 +61,9 @@
 		setState(el, now);
 		const to = pose(t);
 		const appearing = visible(el, now);
-		const dur = Math.max(.35, to.dur || 1) * (appearing ? 1.1 : 1.25);   // leaving takes ~70% of arriving, so steps don't snap away
+		const dur = Math.max(.35, to.dur || 1) * (appearing ? 1.1 : 1.25);
+		if (back) to.delay = appearing ? to.delay + .55 : 0;
+		const len = back && !appearing ? Math.min(dur, .55) : dur;   // leaving takes ~70% of arriving, so steps don't snap away
 		// only clip when the element really draws itself with a clip: an inset(0) clip on anything else crops
 		// whatever overflows its box (rotated icons, shadows) into squares while it moves
 		const FULL = 'inset(0% 0% 0% 0%)';
@@ -68,13 +71,14 @@
 		const a = {opacity: from.opacity, transform: from.transform}, z = {opacity: to.opacity, transform: to.transform};
 		if (clips) { a.clipPath = from.clipPath; z.clipPath = to.clipPath; }
 		const tw = gsap.fromTo(t, a,
-			{...z, duration: dur, delay: to.delay,
+			{...z, duration: len, delay: to.delay,
 				ease: easeFor(el, appearing), overwrite: true, clearProps: PROPS, onComplete: () => live.delete(tw)});
 		live.add(tw);
 	}
 
 	document.addEventListener('slidestep', (e) => {
-		const {jump} = e.detail;
+		const {jump, step} = e.detail;
+		back = step < lastStep; lastStep = step;
 		if (!stage) {
 			stage = document.querySelector('.stage');
 			els = [...stage.querySelectorAll('[data-step], [data-out]')];

@@ -205,17 +205,17 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<g><circle class="disc" cx="1700" cy="640" r="560"/><circle class="ring" cx="1700" cy="640" r="560" pathLength="1" transform="rotate(-50 1700 640)"/></g>
 	</svg>
 	<!-- Step 0 · the statement (fades away at step 1) -->
-	<div class="abs fade" data-out="1" style="inset: 0">
+	<div class="abs fade" data-out="1" style="inset: 0; --dur: .5s">
 		<div class="abs headline" style="left: var(--margin); top: 380px; font-size: 96px">
 			<div class="line" data-step="0" style="--delay: .33s"><span>An artist takes their country’s name</span></div>
 			<div class="line" data-step="0" style="--delay: .67s"><span><b>everywhere they go.</b></span></div>
 		</div>
 	</div>
 
-	<div class="abs" data-step="1" style="left: var(--margin); top: 160px; --delay: .2s"><span class="pill">A name that travels</span></div>
+	<div class="abs" data-step="1" style="left: var(--margin); top: 160px; --delay: .75s"><span class="pill">A name that travels</span></div>
 
 	<!-- one card per step -->
-	<div class="card pic" data-step="1" style="left: var(--margin); --delay: .33s">
+	<div class="card pic" data-step="1" style="left: var(--margin); --delay: .85s">
 		<div class="ph"><img src="assets/photos/stromae.jpg" alt="Stromae"><img src="assets/photos/angele.jpg" alt="Angèle"></div>
 		<div class="row"><span class="flag" style="width: 45px; height: 30px" title="BE"><svg viewBox="0 0 3 2" preserveAspectRatio="none"><rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fill="#FDDA24"/><rect x="2" width="1" height="2" fill="#EF3340"/></svg></span><span class="pill" style="color: var(--ash)">Belgium</span></div>
 		<div class="names"><div>Stromae</div><div>Angèle</div></div>
