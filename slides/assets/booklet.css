@@ -249,3 +249,13 @@ b { font-weight: var(--accent-weight); }
 	*, *::before, *::after { animation-iteration-count: 1 !important; }
 	.circles g, .circle, .initials::before, .card .ph img, .emblem .bob, .emblem .brush, .emblem .note, .emblem .arcs path, .rings circle { animation: none !important; }
 }
+
+/* Phones and tablets (Safari on iPhone above all): every element that animates its size or turns gets its own
+   picture in memory, drawn at the screen's 3× density, and two slides are alive while they pan. The big background
+   rings breathing and rippling, the drifting photos and slide 8's turning rays came to hundreds of MB, enough for
+   iOS to close the tab. On touch screens these loops stay still; the steps themselves still animate. */
+@media (hover: none), (pointer: coarse) {
+	.circles g, .rings circle, .card .ph img, .charge .rays { animation: none !important; }
+	.rings circle { opacity: 0 !important; }
+	.charge .aura, .charge .rays, .token, .path.seg { will-change: auto !important; }
+}

@@ -270,9 +270,17 @@ function count() {
 	const before = STEPS.slice(0, index).reduce((a, b) => a + b, 0);
 	const total = STEPS.reduce((a, b) => a + b, 0);
 	hud.textContent = `${Math.min(total, before + step + 1)} / ${total}`;
+	try { sessionStorage.setItem('mmdp-at', `${index}:${step}`); } catch (e) { /* private mode */ }
 }
 setInterval(count, 150);
-open(0);
+// if the tab reloads (a phone that ran short of memory reloads it on its own), carry on where it was
+const saved = (() => { try { return (sessionStorage.getItem('mmdp-at') || '').split(':').map(Number); } catch (e) { return []; } })();
+if (saved.length === 2 && saved[0] > 0 && saved[0] < SLIDES.length) {
+	const cover = document.createElement('div');
+	cover.style.cssText = 'position:fixed;inset:0;z-index:40;background:#140A0D;pointer-events:none';
+	document.body.appendChild(cover);
+	jump(saved[0], cover, Math.min(saved[1] || 0, STEPS[saved[0]] - 1));
+} else open(0);
 </script>
 </body>
 </html>
