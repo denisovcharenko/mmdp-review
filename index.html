@@ -124,7 +124,7 @@ function open(i, atEnd, cut, rise, wipe, canvas) {
 	const dir = forward ? 1 : -1;
 	// wait off-screen until it has loaded, then pan
 	if (old) gsap.set(f, cut ? {opacity: 0} : rise ? {yPercent: 100} : wipe ? {autoAlpha: 0} : {xPercent: 100 * dir});
-	const wiped = old && wipe ? curvedWipe(old, NAMES[i]) : null;
+	const wiped = old && wipe ? curvedWipe(old, '') : null;   // a clean panel: no text in transitions (client)
 	document.body.insertBefore(f, document.getElementById('bar'));
 	f.addEventListener('load', () => {
 		hook(f);
