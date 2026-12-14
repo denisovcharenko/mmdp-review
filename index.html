@@ -87,7 +87,6 @@ const SLIDES = [
 	'slides/04-behind-every-song.html',
 	'slides/05-so-they-leave.html',
 	'slides/06-a-name-that-travels.html',
-	'slides/06b-the-talent-is-here.html',
 	'slides/07-the-programme.html',
 	'slides/08-back-to-our-songwriter.html',
 	'slides/09-proven-elsewhere.html',
@@ -96,7 +95,7 @@ const SLIDES = [
 ];
 
 // how many steps each slide has (every press of → is one frame of the deck); a slide that is open reports its own
-const STEPS = [1, 10, 4, 4, 2, 5, 1, 2, 4, 5, 5, 5];
+const STEPS = [1, 10, 4, 4, 2, 5, 2, 4, 5, 5, 5];
 let index = -1;
 let frame = null;
 let busy = false;
@@ -138,7 +137,7 @@ function open(i, atEnd, cut) {
 
 // names for the overview, in the same order as SLIDES
 const NAMES = ['Introduction', 'Two young people', 'And then?', 'Behind every song', 'So they leave', 'A name that travels',
-	'The talent is here', 'The programme', 'Back to our songwriter', 'Proven elsewhere', 'Who is behind it', 'Monaco’s values'];
+	'The programme', 'Back to our songwriter', 'Proven elsewhere', 'Who is behind it', 'Monaco’s values'];
 const thumb = (i, k) => `slides/assets/thumbs/${String(i + 1).padStart(2, '0')}-${k}.jpg`;
 // every frame of the deck: [slide, step]
 const FRAMES = STEPS.flatMap((n, i) => Array.from({length: n}, (_, k) => [i, k]));
