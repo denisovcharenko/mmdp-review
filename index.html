@@ -38,6 +38,17 @@ iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; bac
 .tile .name { display: flex; gap: 12px; margin-top: 12px; color: rgba(248, 246, 246, .85); font: 400 16px/1.2 'Circular Std', 'Figtree', Arial, sans-serif; }
 .tile .name small { color: rgba(248, 246, 246, .45); font-size: 13px; letter-spacing: .08em; padding-top: 2px; }
 .tile .name em { margin-left: auto; font-style: normal; font-size: 13px; letter-spacing: .08em; color: rgba(248, 246, 246, .45); }
+/* curved wipe (after Osmo's "Curved Wipe"): a burgundy panel with rounded ends sweeps up over the slide,
+   the next slide's name rises in it, and it carries on up to show the next slide */
+.wipe { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: clip; }
+.wipe__panel { color: #871735; background-color: currentColor; position: absolute; top: 100%; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; visibility: hidden; }
+.wipe__top, .wipe__bottom { position: absolute; left: 0; width: 100%; height: 0%; display: flex; flex-flow: column; align-items: center; overflow: hidden; }
+.wipe__top { transform-origin: bottom; bottom: calc(100% - 1px); }
+.wipe__bottom { transform-origin: top; top: calc(100% - 1px); justify-content: flex-end; }
+.wipe__circle { position: absolute; width: 125%; height: 500%; border-radius: 50%; background-color: currentColor; }
+.wipe__label { position: relative; display: flex; gap: .28em; overflow: hidden; padding: .08em 0 .14em; color: #F8F6F6;
+	font: 300 clamp(28px, 4.2vw, 76px)/1 'Circular Std', 'Figtree', Arial, sans-serif; letter-spacing: -0.02em; }
+.wipe__label span { display: inline-block; }
 .zoomer { position: fixed; z-index: 40; object-fit: cover; border-radius: 6px; pointer-events: none; }
 .bar { right: max(16px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
 .turn { display: none; }
@@ -66,9 +77,11 @@ iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; bac
 }
 </style>
 <script src="slides/assets/vendor/gsap/gsap.min.js"></script>
+<script src="slides/assets/vendor/gsap/CustomEase.min.js"></script>
 </head>
 <body>
 <div class="turn" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 3.5 A9 9 0 0 1 18 5 M18 1.5 V5 H14.5"/></svg>Turn your phone for the full view</div>
+<div class="wipe" id="wipe"><div class="wipe__panel"><div class="wipe__top"><div class="wipe__circle"></div></div><div class="wipe__bottom"><div class="wipe__circle"></div></div><div class="wipe__label"></div></div></div>
 <div class="bar" id="bar">
 	<button id="all" title="All slides (G)" aria-label="All slides"><svg viewBox="0 0 16 16"><path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z"/></svg></button>
 	<button id="prev" title="Back (←)" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M14 8H3M7.5 3.5 3 8l4.5 4.5"/></svg></button>
@@ -101,7 +114,7 @@ let frame = null;
 let busy = false;
 const hud = document.getElementById('hud');
 
-function open(i, atEnd, cut, rise) {
+function open(i, atEnd, cut, rise, wipe) {
 	if (i < 0 || i >= SLIDES.length || busy) return;
 	busy = true;
 	const old = frame;
@@ -111,7 +124,8 @@ function open(i, atEnd, cut, rise) {
 	f.title = `Slide ${i + 1}`;
 	const dir = forward ? 1 : -1;
 	// wait off-screen until it has loaded, then pan
-	if (old) gsap.set(f, cut ? {opacity: 0} : rise ? {yPercent: 100} : {xPercent: 100 * dir});
+	if (old) gsap.set(f, cut ? {opacity: 0} : rise ? {yPercent: 100} : wipe ? {autoAlpha: 0} : {xPercent: 100 * dir});
+	const wiped = old && wipe ? curvedWipe(old, NAMES[i]) : null;
 	document.body.insertBefore(f, document.getElementById('bar'));
 	f.addEventListener('load', () => {
 		hook(f);
@@ -122,6 +136,11 @@ function open(i, atEnd, cut, rise) {
 		if (cut) {
 			gsap.to(f, {opacity: 1, duration: .7, ease: 'sine.inOut', onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
 			go();
+			return;
+		}
+		// wipe: once the panel covers the screen, it carries on up and the next slide rises in under it
+		if (wiped) {
+			wiped.then((reveal) => reveal(f, go, () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }));
 			return;
 		}
 		// rise: the next slide comes up from the bottom over this one, which drifts up a little behind it
@@ -141,6 +160,37 @@ function open(i, atEnd, cut, rise) {
 	frame = f;
 	index = i;
 	count();
+}
+
+// the curved wipe: cover (1s), hold on the next slide's name, then reveal (1s); timings and curves as in Osmo's resource
+gsap.registerPlugin(CustomEase);
+const OSMO = CustomEase.create('osmo', '0.625, 0.05, 0, 1');
+function curvedWipe(old, name) {
+	const wrap = document.getElementById('wipe'), panel = wrap.querySelector('.wipe__panel');
+	const top = wrap.querySelector('.wipe__top'), bottom = wrap.querySelector('.wipe__bottom'), label = wrap.querySelector('.wipe__label');
+	label.innerHTML = (name || '').split(' ').map((w) => `<span>${w}</span>`).join('');
+	const words = label.querySelectorAll('span');
+	gsap.killTweensOf([panel, top, bottom, words]);
+	const tl = gsap.timeline({defaults: {ease: OSMO}});
+	tl.set(panel, {autoAlpha: 1, yPercent: 0}, 0)
+		.set(top, {scaleY: 0, height: '15vw'}, 0)
+		.set(bottom, {scaleY: 1, height: '20vw'}, 0)
+		.set(words, {yPercent: 105}, 0)
+		.to(panel, {yPercent: -100, duration: 1}, 0)
+		.to(top, {scaleY: 1, duration: 1}, 0)
+		.to(words, {yPercent: 0, duration: .8, ease: 'expo.out', stagger: {amount: .06}}, .4)
+		.fromTo(old, {y: 0}, {y: '-15vh', duration: 1}, 0);
+	const covered = new Promise((r) => tl.call(r, null, 1.35));
+	return covered.then(() => (next, go, done) => {
+		const t2 = gsap.timeline({defaults: {ease: OSMO}, onComplete: done});
+		t2.set(next, {autoAlpha: 1}, 0)
+			.to(words, {yPercent: -130, duration: 1.2, ease: 'expo.inOut', stagger: {amount: -.06}}, 0)
+			.to(panel, {yPercent: -200, duration: 1}, .4)
+			.to(bottom, {scaleY: 0, duration: 1}, .4)
+			.from(next, {y: '25vh', duration: 1}, .4)
+			.set(panel, {autoAlpha: 0}, 1.4)
+			.call(go, null, 1.1);
+	});
 }
 
 // names for the overview, in the same order as SLIDES
@@ -259,7 +309,7 @@ document.getElementById('close').onclick = hideAll;
 addEventListener('message', (e) => {
 	if (!frame || e.source !== frame.contentWindow) return;
 	const m = e.data && e.data.mmdp;
-	if (m === 'end') open(index + 1, false, e.data.cut, e.data.rise);
+	if (m === 'end') open(index + 1, false, e.data.cut, e.data.rise, e.data.wipe);
 	else if (m === 'start') open(index - 1, true);
 });
 // keys pressed while the player itself has focus go to the current slide

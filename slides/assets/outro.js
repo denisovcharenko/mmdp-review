@@ -4,7 +4,7 @@
      data-exit-to="light | dark | black"      the next slide's ground
      data-exit-from="#selector" or "x,y"      where it grows from (slide pixels); default the centre
                                               @lens: the lens; @hero: her white disc inside the lens
-     data-exit-shape="circle | card | rise"   card: the element itself opens up to full screen;
+     data-exit-shape="circle | card | rise | wipe"   card: the element itself opens up to full screen;
                                               rise: the player slides the next slide up from the bottom
      data-exit-tint="var(--burgundy)"          card: fill in this colour first, then melt into the ground
 */
@@ -39,8 +39,10 @@
 	}
 
 	// rise: no exit of its own; the player slides the next slide up from the bottom over this one
-	if (slide.dataset.exitShape === 'rise') {
-		window.outro = () => { parent.postMessage({mmdp: 'end', rise: true}, '*'); return new Promise(() => {}); };
+	// wipe: the same, but the player sweeps a curved burgundy panel over (Osmo's curved wipe)
+	if (slide.dataset.exitShape === 'rise' || slide.dataset.exitShape === 'wipe') {
+		const how = slide.dataset.exitShape;
+		window.outro = () => { parent.postMessage({mmdp: 'end', [how]: true}, '*'); return new Promise(() => {}); };
 		return;
 	}
 
