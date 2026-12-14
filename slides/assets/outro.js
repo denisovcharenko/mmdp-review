@@ -4,7 +4,8 @@
      data-exit-to="light | dark | black"      the next slide's ground
      data-exit-from="#selector" or "x,y"      where it grows from (slide pixels); default the centre
                                               @lens: the lens; @hero: her white disc inside the lens
-     data-exit-shape="circle | card"          card: the element itself opens up to full screen
+     data-exit-shape="circle | card | rise"   card: the element itself opens up to full screen;
+                                              rise: the player slides the next slide up from the bottom
      data-exit-tint="var(--burgundy)"          card: fill in this colour first, then melt into the ground
 */
 (() => {
@@ -35,6 +36,12 @@
 		const w = el.getBoundingClientRect().width / k, cap = Math.min(w, h) / 2;   // a pill's 999px is really half its height
 		const px = (v) => { const n = parseFloat(v) || 0; return Math.min(cap, /%/.test(v) ? n / 100 * h : n); };
 		return {c1: px(cs.borderTopLeftRadius), c2: px(cs.borderTopRightRadius), c3: px(cs.borderBottomRightRadius), c4: px(cs.borderBottomLeftRadius)};
+	}
+
+	// rise: no exit of its own; the player slides the next slide up from the bottom over this one
+	if (slide.dataset.exitShape === 'rise') {
+		window.outro = () => { parent.postMessage({mmdp: 'end', rise: true}, '*'); return new Promise(() => {}); };
+		return;
 	}
 
 	window.outro = () => new Promise((done) => {

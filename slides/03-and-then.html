@@ -197,7 +197,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .mess-item .center { transform: translate(-50%, -50%); }
 .mess-item .jiggle { animation: jiggle var(--t) ease-in-out infinite alternate; animation-delay: var(--j); }
 .mess-item svg { display: block; fill: var(--ivory); }
-.chip { font-family: var(--font-text); font-size: 26px; font-weight: 500; text-transform: none; letter-spacing: 0; padding: 9px 22px 10px; background: var(--burgundy); color: var(--ivory); }
+.chip { font-family: var(--font-text); font-size: 30px; font-weight: 500; text-transform: none; letter-spacing: 0; padding: 10px 25px 12px; background: var(--burgundy); color: var(--ivory); }
 @keyframes jiggle {
 	from { transform: translate(-7px, 5px) rotate(calc(var(--r) - 5deg)); }
 	to { transform: translate(7px, -5px) rotate(calc(var(--r) + 5deg)); }
@@ -227,7 +227,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<!-- Steps 2–3 · the crowd of artists and the industry's magnifying glass, drawn by the script at the end -->
 	<canvas id="crowd" width="1920" height="1080"></canvas>
 	<div class="shade fade" data-step="2" style="--delay: .4s; --dur: .67s"></div>
-	<div class="tag" id="hero-tag"><span class="pill">Songwriter</span></div>
+	<div class="tag" id="hero-tag"><span class="pill">Monaco songwriter</span></div>
 	<div class="tag" id="lens-tag">
 		<span class="pill">Industry professionals</span>
 		<div class="roles"><span class="pill white">Labels</span><span class="pill white">Managers</span><span class="pill white">Producers</span></div>
@@ -278,8 +278,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	/* Builds the mess around the songwriter: platform logos and buzzwords scattered on a loose grid,
 	   leaving the centre and the heading clear. Change the words in CHIPS freely. */
 	(() => {
-		const LOGOS = ['spotify', 'applemusic', 'youtube', 'heart', 'tiktok', 'instagram', 'soundcloud', 'tidal', 'youtubemusic', 'shazam', 'facebook', 'x', 'snapchat'];
-		const CHIPS = ['+1.2K followers', 'New release', '▶ 3.4M views', '#trending', 'Playlist pitch', '♥ 248', 'Algorithm', 'Post daily', 'Go viral?', 'Sponsored'];
+		const LOGOS = ['spotify', 'applemusic', 'youtube', 'tiktok', 'instagram', 'soundcloud', 'tidal', 'youtubemusic', 'shazam', 'facebook', 'snapchat'];   // no X, no hearts (client)
+		const CHIPS = ['+1.2K followers', 'Digital marketing', 'New release', '▶ 3.4M views', 'Social media', '#trending', 'Playlist pitch', 'Festival bookings', '♥ 248', 'Algorithm', 'Post daily', 'Go viral?', 'Sponsored'];
 		const E = {x: 960, y: 500}; // centre of the songwriter
 		let seed = 11;
 		const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -522,7 +522,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			fade: step === 2 ? (1 - Math.cos(Math.PI * prog(t, .1, 2.2))) / 2 : 1,
 			lost: step === 3 ? inOut(prog(t, 1.33, 1.33)) : 0,
 			ring: step === 2 ? out(prog(t, 9.4, .8)) : 1 - inOut(prog(t, 1.07, 1.33)),
-			lensP: step === 3 ? prog(t, 1.13, 5.2) : 0,
+			lensP: step === 3 ? prog(t, 1.13, 8.4) : 0,                       // the glass searches slowly (client)
+			fill: step === 3 ? inOut(prog(t, 9.6, 1.4)) : 0,                  // found her: she grows to fill the whole lens
 			lensO: step === 3 ? out(prog(t, 1.13, .6)) : 0,
 		};
 	};
@@ -596,14 +597,14 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		for (const d of dots) {
 			const x = (d.x - F.x) * st.s + F.x, y = (d.y - F.y) * st.s + F.y;           // after the camera
 			const X = (x - cx) * mag + cx + ox, Y = (y - cy) * mag + cy + oy;          // after the lens
-			const rr = d.r * s;
+			const rr = d.r * s * (inLens ? 2.07 : 1);   // in the glass each artist is 20% bigger than before (3.8 × 1.2 = 2.2 × 2.07)
 			if (X < -rr || Y < -rr || X > c.canvas.width + rr || Y > c.canvas.height + rr) continue;
-			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, (inLens ? .82 + .18 * d.o : d.o) * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null, FACES[d.k ?? (d.k = Math.floor(Math.abs(Math.sin(d.x * 12.9898 + d.y * 78.233)) * 43758.5453) % 13)]);
+			glyph(c, X, Y, rr, d.rose ? ROSE : ASH, (inLens ? (.82 + .18 * d.o) * (1 - st.fill) : d.o) * alpha * st.fade, d.hair, rr >= 7 ? 'rgba(40,8,18,.55)' : null, FACES[d.k ?? (d.k = Math.floor(Math.abs(Math.sin(d.x * 12.9898 + d.y * 78.233)) * 43758.5453) % 13)]);
 		}
 		const hx = (F.x - cx) * mag + cx + ox, hy = (F.y - cy) * mag + cy + oy;
 		// in the lens: as the glass passes over her she grows a little and glows white (found her)
 		const found = inLens ? Math.max(0, 1 - Math.hypot(F.x - cx, F.y - cy) / (R * .95)) : 0;
-		const hr = 6 * s * (1 + .7 * found);
+		const hr0 = 6 * s * (1 + .7 * found), hr = inLens ? hr0 + (R * .9 - hr0) * st.fill : hr0;
 		if (found > 0) {
 			c.save(); c.globalAlpha = alpha * found;
 			c.shadowColor = 'rgba(255,255,255,.95)'; c.shadowBlur = 34;
@@ -625,7 +626,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		octx.clearRect(0, 0, R * 2, R * 2);
 		octx.fillStyle = '#0D0407';
 		octx.fillRect(0, 0, R * 2, R * 2);
-		field(octx, st, 1, 3.8, L.x, L.y, R - L.x, R - L.y, true);
+		field(octx, st, 1, 2.2, L.x, L.y, R - L.x, R - L.y, true);   // a wider view in the glass, so it is never empty
 		ctx.save();
 		ctx.globalAlpha = st.lensO;
 		const RINGS = 26;

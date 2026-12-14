@@ -176,12 +176,26 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .hud { position: fixed; right: 16px; bottom: 12px; font: 500 12px/1 var(--font-text); letter-spacing: .08em; color: rgba(255, 255, 255, .4); pointer-events: none; }
 
 /* ───────── This slide ───────── */
-.pillar { position: absolute; top: 420px; width: 581px; }   /* three equal columns, 44px apart, margin to margin */
-.pillar .num { position: absolute; top: 24px; font-size: 18px; font-weight: 500; color: var(--stone); letter-spacing: .06em; }
-.pillar .title { position: absolute; top: 76px; width: 581px; font-size: 56px; line-height: 1.05; }
-.pillar .need { position: absolute; top: 76px; width: 581px; transition: transform 1s var(--ease-in-out); }
-.pillar .need.down { transform: translateY(130px); }
-.pillar .need div { font-size: 46px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 300; color: var(--ivory); }
+/* the songwriter's road so far (all done, ticked), the gap where the programme goes, and a career out of reach */
+.me { position: absolute; width: 150px; height: 150px; }
+.road { position: absolute; height: 1.5px; background: var(--ivory); }
+.road.dash { background: repeating-linear-gradient(90deg, var(--stone) 0 8px, transparent 8px 16px); }
+.stop { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ivory); }
+.stop-label { position: absolute; width: 230px; margin-left: -7px; font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; color: var(--ivory); --y: 14px; }
+.tick { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--success); display: grid; place-items: center; }
+.tick svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gap-box { position: absolute; left: 1040px; top: 460px; width: 600px; height: 360px; border-radius: 8px; border: 2px dashed var(--stone);
+	transition: background-color .9s var(--ease-in-out), border-color .9s var(--ease-in-out), opacity 1s var(--ease-in-out), transform 1s var(--ease-in-out); }
+.gap-box.filled { background-color: var(--ivory); border-color: var(--ivory); border-style: solid; }
+.gap-label { position: absolute; left: 1040px; top: 412px; font-size: 22px; color: var(--stone); letter-spacing: .02em; }
+.need-row { position: absolute; left: 1076px; width: 528px; height: 104px; display: flex; align-items: center; gap: 18px; border-top: 1.5px solid var(--hairline); }
+.need-row small { font-size: 18px; font-weight: 500; color: var(--stone); letter-spacing: .06em; width: 30px; }
+.need-row span { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 300; color: var(--ivory); }
+.prog-name { position: absolute; left: 1040px; top: 460px; width: 600px; height: 360px; display: flex; align-items: center; justify-content: center; text-align: center;
+	font-family: var(--font-accent); font-size: 44px; line-height: 1.12; letter-spacing: -0.02em; color: var(--burgundy); --y: 0px; }
+.prog-name b { display: block; color: var(--burgundy); font-weight: 700; }
+.career-ghost { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; border: 2px dashed var(--stone); }
+.career-ghost-label { position: absolute; right: var(--margin); font-family: var(--font-accent); font-size: 38px; letter-spacing: -0.02em; color: var(--stone); opacity: .75; --y: 14px; }
 /* a slide that opens on its title alone: the title is said big in the middle first, then settles into its place as the rest comes in */
 .intro-title { transform-origin: 0 0; transform: translateY(300px) scale(1.5); transition: transform 1.3s var(--ease-in-out); }
 .intro-title.settle { transform: none; }
@@ -198,33 +212,42 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 <body>
 <!-- Slide 7 of 11: The programme. Press → to play each step, ← to go back. -->
 <div class="stage">
-<section class="slide dark" data-exit-to="light" data-exit-from='@ring:700,700,470' data-exit-shape="circle">
+<section class="slide dark" data-exit-to="light" data-exit-shape="rise">
 	<svg class="circles" width="1920" height="1080" aria-hidden="true">
 		<g><circle class="disc" cx="520" cy="620" r="640"/><circle class="ring" cx="520" cy="620" r="640" pathLength="1" transform="rotate(-90 520 620)"/></g>
 		<g><circle class="disc" cx="700" cy="700" r="470"/><circle class="ring" cx="700" cy="700" r="470" pathLength="1" transform="rotate(-50 700 700)"/></g>
 	</svg>
-	<!-- Steps 0–1 · what is missing -->
+	<!-- Step 0 · the title, said big; Step 1 · the talent is here, the support too: her road so far, every stop ticked -->
 	<div class="abs headline intro-title" data-class="1:settle" style="left: var(--margin); top: 160px; font-size: 76px">
 		<div class="line" data-step="0" style="--delay: .27s"><span>Everything is <b>already here.</b></span></div>
 	</div>
-	<div class="abs" data-step="1" style="left: var(--margin); top: 270px; font-size: 28px; color: var(--ash); --delay: 1.37s">What our artists still need</div>
+	<div class="abs me emblem has-photo" data-step="1" style="left: var(--margin); top: 565px; --delay: .9s"><div class="portrait"><img src="assets/singer.svg" alt=""></div></div>
+	<div class="abs" data-step="1" style="left: calc(var(--margin) - 125px); width: 400px; top: 734px; text-align: center; --delay: 1.1s"><span class="pill">Monaco songwriter</span></div>
+	<div class="road draw linear" data-step="1" style="left: 194px; top: 639.25px; width: 746px; --delay: 1.2s; --dur: 1.3s"></div>
+	<div class="stop pop" data-step="1" style="left: 420px; top: 640px; --delay: 1.5s; --dur: .53s"></div>
+	<div class="stop-label" data-step="1" style="left: 420px; top: 670px; --delay: 1.5s; --dur: .67s">Académie Rainier III</div>
+	<div class="tick pop" data-step="1" style="left: 420px; top: 596px; --delay: 1.85s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<div class="stop pop" data-step="1" style="left: 680px; top: 640px; --delay: 1.9s; --dur: .53s"></div>
+	<div class="stop-label" data-step="1" style="left: 680px; top: 670px; --delay: 1.9s; --dur: .67s">A grant for a first EP</div>
+	<div class="tick pop" data-step="1" style="left: 680px; top: 596px; --delay: 2.25s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<div class="stop pop" data-step="1" style="left: 940px; top: 640px; --delay: 2.3s; --dur: .53s"></div>
+	<div class="stop-label" data-step="1" style="left: 940px; top: 670px; --delay: 2.3s; --dur: .67s">On stage</div>
+	<div class="tick pop" data-step="1" style="left: 940px; top: 596px; --delay: 2.65s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<!-- …and then a gap: what is missing -->
+	<div class="road dash draw linear" data-step="1" style="left: 940px; top: 639.25px; width: 100px; --delay: 2.8s; --dur: .4s"></div>
+	<div class="gap-box fade" data-step="1" data-class="5:filled" style="--delay: 3.1s"></div>
+	<div class="gap-label" data-step="1" data-out="5" style="--delay: 3.3s">What’s missing</div>
+	<div class="road dash draw linear" data-step="1" style="left: 1640px; top: 639.25px; width: 150px; --delay: 3.4s; --dur: .6s"></div>
+	<div class="career-ghost pop" data-step="1" style="left: 1804px; top: 640px; --delay: 3.9s; --dur: .67s"></div>
+	<div class="career-ghost-label" data-step="1" style="top: 670px; --delay: 3.9s; --dur: .67s">Career</div>
 
-	<!-- three columns: what is still missing (the programme answers it on the next slide) -->
-	<div class="pillar" style="left: var(--margin)">
-		<div class="hair draw" data-step="1" style="--delay: 1.1s; left: 0; top: 0; width: 581px; --dur: 1.33s"></div>
-		<div class="num" data-step="1" style="--delay: 1.43s">01</div>
-		<div class="need"><div data-step="1" style="--delay: 2.73s">Someone to support the artists</div></div>
-	</div>
-	<div class="pillar" style="left: 669px">
-		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --delay: 1.37s; --dur: 1.33s"></div>
-		<div class="num" data-step="1" style="--delay: 1.70s">02</div>
-		<div class="need"><div data-step="1" style="--delay: 3.73s">Access to the industry</div></div>
-	</div>
-	<div class="pillar" style="left: 1295px">
-		<div class="hair draw" data-step="1" style="left: 0; top: 0; width: 581px; --delay: 1.63s; --dur: 1.33s"></div>
-		<div class="num" data-step="1" style="--delay: 1.97s">03</div>
-		<div class="need"><div data-step="1" style="--delay: 4.73s">A showcase for Monaco</div></div>
-	</div>
+	<!-- Steps 2–4 · what is missing, one per click -->
+	<div class="need-row" data-step="2" data-out="5" style="border-top: 0; top: 482px; --delay: .1s"><small>01</small><span>Someone to support the artists</span></div>
+	<div class="need-row" data-step="3" data-out="5" style="top: 588px; --delay: .1s"><small>02</small><span>Access to the industry</span></div>
+	<div class="need-row" data-step="4" data-out="5" style="top: 694px; --delay: .1s"><small>03</small><span>A showcase for Monaco</span></div>
+
+	<!-- Step 5 · the gap becomes the programme: the link with the industry Martin brings to Monaco -->
+	<div class="prog-name" data-step="5" style="--delay: .7s"><div>Monaco Music<b>Development Programme</b></div></div>
 
 	<!-- running head -->
 	<div class="meta">

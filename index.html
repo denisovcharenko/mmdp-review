@@ -95,13 +95,13 @@ const SLIDES = [
 ];
 
 // how many steps each slide has (every press of → is one frame of the deck); a slide that is open reports its own
-const STEPS = [1, 10, 4, 4, 2, 5, 2, 4, 5, 5, 5];
+const STEPS = [1, 10, 4, 4, 2, 5, 6, 4, 5, 5, 5];
 let index = -1;
 let frame = null;
 let busy = false;
 const hud = document.getElementById('hud');
 
-function open(i, atEnd, cut) {
+function open(i, atEnd, cut, rise) {
 	if (i < 0 || i >= SLIDES.length || busy) return;
 	busy = true;
 	const old = frame;
@@ -111,7 +111,7 @@ function open(i, atEnd, cut) {
 	f.title = `Slide ${i + 1}`;
 	const dir = forward ? 1 : -1;
 	// wait off-screen until it has loaded, then pan
-	if (old) gsap.set(f, cut ? {opacity: 0} : {xPercent: 100 * dir});
+	if (old) gsap.set(f, cut ? {opacity: 0} : rise ? {yPercent: 100} : {xPercent: 100 * dir});
 	document.body.insertBefore(f, document.getElementById('bar'));
 	f.addEventListener('load', () => {
 		hook(f);
@@ -122,6 +122,14 @@ function open(i, atEnd, cut) {
 		if (cut) {
 			gsap.to(f, {opacity: 1, duration: .7, ease: 'sine.inOut', onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
 			go();
+			return;
+		}
+		// rise: the next slide comes up from the bottom over this one, which drifts up a little behind it
+		if (rise) {
+			const tr = gsap.timeline({onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
+			tr.to(f, {yPercent: 0, duration: 1.15, ease: 'power3.inOut'}, 0)
+				.to(old, {yPercent: -18, duration: 1.15, ease: 'power3.inOut'}, 0)
+				.call(go, null, .8);
 			return;
 		}
 		// a camera pan: both slides travel together, edge to edge, and the next one starts playing as it settles
@@ -251,7 +259,7 @@ document.getElementById('close').onclick = hideAll;
 addEventListener('message', (e) => {
 	if (!frame || e.source !== frame.contentWindow) return;
 	const m = e.data && e.data.mmdp;
-	if (m === 'end') open(index + 1, false, e.data.cut);
+	if (m === 'end') open(index + 1, false, e.data.cut, e.data.rise);
 	else if (m === 'start') open(index - 1, true);
 });
 // keys pressed while the player itself has focus go to the current slide
