@@ -245,7 +245,7 @@ section.slide.light.burg { background: var(--burgundy); }
 /* the programme's name: white from the first frame, and it lands with weight (word by word, out of a blur) */
 .slide .mmdp-title, .slide .mmdp-title b { color: var(--ivory) !important; transition: none !important; }
 .mmdp-title .line { overflow: visible; }
-.mmdp-title .w { display: inline-block; font-style: normal; }
+.mmdp-title .w { display: inline-block; font-style: normal; transform-origin: 0 60%; }
 /* a slide that opens on its title alone: the title is said big in the middle first, then settles into its place as the rest comes in */
 .intro-title { transform-origin: 0 0; transform: translateY(300px) scale(1.5); transition: transform 1.3s var(--ease-in-out); }
 .intro-title.settle { transform: none; }
@@ -511,8 +511,8 @@ section.slide.light.burg { background: var(--burgundy); }
 		const {step, jump} = e.detail, fwd = step > last; last = step;
 		gsap.killTweensOf(words);
 		if (step === 10 && fwd && !jump) {
-			gsap.fromTo(words, {yPercent: 60, opacity: 0, scale: 1.25, filter: 'blur(18px)', letterSpacing: '0.08em'},
-				{yPercent: 0, opacity: 1, scale: 1, filter: 'blur(0px)', letterSpacing: '0em', duration: 1.5, ease: 'expo.out', stagger: .14, delay: .35, clearProps: 'filter,letterSpacing'});
+			gsap.fromTo(words, {yPercent: 60, opacity: 0, scale: 1.25, filter: 'blur(18px)'},
+				{yPercent: 0, opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.5, ease: 'expo.out', stagger: .14, delay: .35, clearProps: 'filter,transform'});
 		} else gsap.set(words, {clearProps: 'all'});
 	});
 })();
