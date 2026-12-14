@@ -202,7 +202,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .need-row .tx { display: grid; align-items: center; }
 .need-row .tx > * { grid-area: 1 / 1; }
 .need-row .tx span { font-size: 40px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 400; color: var(--ivory); }
-.need-row .tx span.p { font-weight: 700; }
+.need-row .tx span.p { font-weight: 400; }
 .need-row .tx small { display: block; margin-bottom: 10px; font-family: var(--font-accent); font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 246, 238, .7); }
 .caption { position: absolute; left: 0; width: 1920px; top: 935px; text-align: center; font-family: var(--font-accent); font-size: 40px; letter-spacing: -0.02em; color: var(--burgundy); }
 .caption b { color: var(--rose); }
@@ -217,13 +217,17 @@ section.slide.light.burg { background: var(--burgundy); }
 .slide .path, .slide .node { transition: background-color 1s var(--ease-in-out); }
 .slide.burg .meta div, .slide.burg .meta .name, .slide.burg .headline, .slide.burg .headline b, .slide.burg .node-label, .slide.burg .caption, .slide.burg .caption b { color: var(--ivory); }
 .slide.burg .node-label .s { color: rgba(255, 246, 238, .6); }
-.slide.burg .path:not(.dash):not(.pale), .slide.burg .node { background-color: var(--rose); }
-.slide.burg .path.dash { background: repeating-linear-gradient(90deg, var(--rose) 0 8px, transparent 8px 16px); }
-.slide.burg .gap-box.prog { background: transparent; }
+.slide.burg .path:not(.dash):not(.pale), .slide.burg .node { background-color: var(--ivory); }
+.slide.burg .path.dash, .slide.burg .path.pale:not(.won) { background: repeating-linear-gradient(90deg, var(--ivory) 0 8px, transparent 8px 16px) !important; }
+.slide.burg .career.ghost:not(.won) { border-color: var(--ivory); }
+.slide.burg .gap-box.prog { background: transparent; box-shadow: inset 0 0 0 2.5px var(--ivory); }
 .need-row { box-shadow: inset 0 0 0 0 transparent; }
 .slide.burg .need-row:not(.prog) { box-shadow: inset 0 0 0 1.5px rgba(255, 246, 238, .3); }
 .slide.burg .circles .disc { fill: rgba(255, 255, 255, .03); }
 .slide.burg .circles .ring { stroke: rgba(255, 255, 255, .08); }
+/* when the programme is all there, she becomes the rock star: the client's transformation, then the star drawing stays */
+.emblem .portrait .rise, .emblem .portrait .star { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease-in-out); will-change: opacity; }
+.emblem .portrait .rise.play, .emblem .portrait .star.show { opacity: 1; }
 /* a slide that opens on its title alone: the title is said big in the middle first, then settles into its place as the rest comes in */
 .intro-title { transform-origin: 0 0; transform: translateY(300px) scale(1.5); transition: transform 1.3s var(--ease-in-out); }
 .intro-title.settle { transform: none; }
@@ -260,7 +264,7 @@ section.slide.light.burg { background: var(--burgundy); }
 	</div>
 	<!-- Step 1 · back to the songwriter of slide 2 -->
 	<div class="abs" data-step="1" data-out="10" style="left: var(--margin); top: 260px; font-size: 28px; color: var(--stone); --delay: .5s">The talent is here. The support too.</div>
-	<div class="abs" style="left: var(--margin); top: 500px; width: 200px; height: 200px"><div class="me emblem has-photo" data-step="1" data-class="15:happy" style="left: 0; top: 0; --delay: .1s"><div class="portrait"><img src="assets/singer.svg" alt=""></div></div></div>
+	<div class="abs" style="left: var(--margin); top: 500px; width: 200px; height: 200px"><div class="me emblem has-photo" data-step="1" data-class="15:happy" style="left: 0; top: 0; --delay: .1s"><div class="portrait"><img src="assets/singer.svg" alt=""><video class="rise" src="assets/singer-rise.mp4" muted playsinline preload="auto"></video><img class="star" src="assets/singer-star.svg" alt=""></div></div></div>
 	<div class="abs" data-step="1" style="left: calc(var(--margin) - 100px); width: 400px; text-align: center; top: 726px; --delay: .3s"><span class="pill">Songwriter</span></div>
 	<!-- Steps 2–4 · her road, one stop per click; Step 5 · every stop ticked -->
 	<div class="path draw linear" data-step="2" data-w1="96" style="left: 244px; top: 599.25px; width: 176px; --delay: 0s; --dur: .9s"></div>
@@ -279,9 +283,9 @@ section.slide.light.burg { background: var(--burgundy); }
 	<!-- Step 6 · and then the gap: what is missing, and a career out of reach -->
 	<div class="path dash draw linear" data-step="6" style="left: 860px; top: 599.25px; width: 190px; --delay: .8s; --dur: .5s"></div>
 	<div class="gap-box fade" data-step="6" data-class="10:prog" style="--delay: 1s"></div>
-	<div class="path pale draw linear" data-step="6" data-class="16:won" style="--delay: 1.2s; left: 1710px; top: 599.25px; width: 114px; background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); --delay: .8s; --dur: .5s"></div>
-	<div class="career ghost pop" data-step="6" data-class="16:won@.5" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"></div>
-	<div class="career-label ghost" data-step="6" data-class="16:won@.5" style="left: 1782px; top: 622px; --delay: 1.2s; --dur: .67s">Career</div>
+	<div class="path pale draw linear" data-step="6" data-class="13:won@.8" style="--delay: 1.2s; left: 1710px; top: 599.25px; width: 114px; background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); --delay: .8s; --dur: .5s"></div>
+	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"></div>
+	<div class="career-label ghost" data-step="6" data-class="13:won@1.2" style="left: 1782px; top: 622px; --delay: 1.2s; --dur: .67s">Career</div>
 
 
 	<!-- Steps 7–9 · what is missing, one per click; 11–13 · what the programme brings for each; 16–18 · what it brought her -->
@@ -461,6 +465,22 @@ section.slide.light.burg { background: var(--burgundy); }
 			if (jump) gsap.set(r.el, to); else gsap.to(r.el, {...to, duration: .9, ease: 'power2.inOut'});
 		});
 		sec.classList.toggle('burg', step >= 10 && step < 15);
+	});
+})();
+</script>
+<script>
+(() => {
+	const rise = document.querySelector('.emblem .rise'), star = document.querySelector('.emblem .star');
+	if (star.decode) star.decode().catch(() => {});
+	let timer = 0;
+	rise.addEventListener('ended', () => { star.classList.add('show'); setTimeout(() => rise.classList.remove('play'), 500); });
+	document.addEventListener('slidestep', (e) => {
+		const {step, jump} = e.detail;
+		clearTimeout(timer);
+		if (step < 13) { rise.pause(); rise.classList.remove('play'); star.classList.remove('show'); return; }
+		if (jump || step > 13) { rise.pause(); rise.classList.remove('play'); star.classList.add('show'); return; }
+		star.classList.remove('show');
+		timer = setTimeout(() => { rise.currentTime = 0; rise.classList.add('play'); rise.play().catch(() => star.classList.add('show')); }, 1400);
 	});
 })();
 </script>

@@ -97,3 +97,22 @@
 		els.forEach((el) => prev.set(el, stateOf(el)));
 	});
 })();
+
+/* ───────── Full bleed ─────────
+   The 1920 × 1080 picture still fits the window whole (nothing cropped, nothing stretched), but the window
+   around it takes the slide's own background, so on any screen the slide reads edge to edge, with no bars.
+   It follows the background as it changes (a slide that turns burgundy mid-way). */
+const bleed = () => {
+	const sec = document.querySelector('section.slide');
+	if (!sec) return;
+	const root = document.documentElement;
+	const copy = () => { const cs = getComputedStyle(sec); const bg = cs.backgroundImage !== 'none' ? `${cs.backgroundImage}, ${cs.backgroundColor}` : cs.backgroundColor; root.style.background = bg; document.body.style.background = bg; };
+	let raf = 0, until = 0;
+	const follow = () => { copy(); if (performance.now() < until) raf = requestAnimationFrame(follow); else raf = 0; };
+	const watch = (ms) => { until = Math.max(until, performance.now() + ms); if (!raf) raf = requestAnimationFrame(follow); };
+	copy();
+	new MutationObserver(() => watch(1600)).observe(sec, {attributes: true, attributeFilter: ['class', 'style']});
+	document.addEventListener('slidestep', () => watch(1600));
+	addEventListener('load', copy);
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bleed); else bleed();
