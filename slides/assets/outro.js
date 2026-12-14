@@ -82,12 +82,13 @@
 			const tl2 = gsap.timeline({onComplete: done});
 			const r0 = (mover.offsetWidth || o.w || 150) / 2;
 			const m0 = new DOMMatrix(cur === 'none' ? undefined : cur);
-			// 1 · she walks to the centre while the rest of the slide steps back
+			// 1 · she walks to the centre; 2 · around her, a crossfade to black (after Osmo's Cross Fade:
+			//     the page fades out 0.5s power1.in while the black fades in 0.75s power1.inOut, both at once)
+			bloom.style.webkitMaskImage = bloom.style.maskImage = 'none';
 			tl2.to(rest, {opacity: 0, duration: 1.2, ease: 'sine.inOut'}, 0)
 				.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x + m0.e, y: ty - o.y + m0.f, scale: ts, duration: 1.8, ease: 'power2.inOut'}, .2)
-			// 2 · then everything around her simply fades into the dark (no spotlight)
-				.fromTo(bloom, {opacity: 0}, {opacity: 1, duration: 2.4, ease: 'sine.inOut', immediateRender: false}, 1.9)
-				.to(slide.querySelector('.meta'), {opacity: 0, duration: 1}, 2.6)
+				.to(slide.querySelector('.meta'), {autoAlpha: 0, duration: .5, ease: 'power1.in'}, 1.9)
+				.fromTo(bloom, {opacity: 0}, {opacity: 1, duration: .75, ease: 'power1.inOut', immediateRender: false}, 1.9)
 				.to({}, {duration: .3});
 			return;
 		}
