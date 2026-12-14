@@ -676,7 +676,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 				gl.uniform1f(U('uHighlight'), GLASS.highlight); gl.uniform1f(U('uRim'), GLASS.rim);
 				gl.uniform1f(U('uInnerShadow'), GLASS.innerShadow); gl.uniform1f(U('uDropShadow'), GLASS.dropShadow);
 				gl.viewport(0, 0, GS * Q, GS * Q);
-				glass = () => {
+				const uD = U('uDistortion'), uA = U('uAberration');
+				glass = (flat = 0) => {   // flat 1: she fills the glass, shown as she is, without bending or colour split
+					gl.uniform1f(uD, GLASS.distortion * (1 - flat)); gl.uniform1f(uA, GLASS.aberration * (1 - flat));
 					gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, off);
 					gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
 					gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -693,7 +695,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		ctx.save();
 		ctx.globalAlpha = st.lensO;
 		if (glass) {
-			glass();
+			glass(st.fill);
 			ctx.drawImage(glassCanvas, L.x - GS / 2, L.y - GS / 2, GS, GS);
 		} else {
 			ctx.beginPath(); ctx.arc(L.x, L.y, R, 0, Math.PI * 2); ctx.clip();
