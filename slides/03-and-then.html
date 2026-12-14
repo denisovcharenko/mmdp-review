@@ -509,9 +509,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		return {x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k};
 	};
 
-	let step = -1, t0 = 0;
+	let step = -1, t0 = 0, still = '';
 	document.addEventListener('slidestep', (e) => {
-		step = e.detail.step;
+		step = e.detail.step; still = '';
 		t0 = performance.now() - (e.detail.jump ? 1e7 : 0);
 	});
 
@@ -548,26 +548,24 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	const GLOW = {};
 	const glowOf = (col) => {
 		if (GLOW[col]) return GLOW[col];
-		const g = document.createElement('canvas'); g.width = g.height = 64;
-		const gc = g.getContext('2d'), gr = gc.createRadialGradient(32, 32, 0, 32, 32, 32);
+		// the dot and its glow baked into one sprite: one drawImage per far-away artist, no blend-mode switching
+		// (2600 dots × composite switches made the last seconds of the zoom-out stutter)
+		const N = 64, g = document.createElement('canvas'); g.width = g.height = N;
+		const gc = g.getContext('2d'), gr = gc.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2);
 		gr.addColorStop(0, col); gr.addColorStop(.25, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
-		gc.globalAlpha = .55; gc.fillStyle = gr; gc.fillRect(0, 0, 64, 64);
+		gc.globalAlpha = .5; gc.fillStyle = gr; gc.fillRect(0, 0, N, N);
+		gc.globalAlpha = 1; gc.fillStyle = col; gc.beginPath(); gc.arc(N / 2, N / 2, N / 2 / 3.25, 0, Math.PI * 2); gc.fill();
 		return (GLOW[col] = g);
 	};
 	// one artist: a small portrait in a ring, or a glowing dot when too small to read.
-	// Between the two (radius 6 to 10) they cross-fade, so nothing pops while the camera pulls back.
+	// Between the two (radius 9 to 13) they cross-fade, so nothing pops while the camera pulls back.
 	const glyph = (c, x, y, rr, col, alpha, hair, fillBg, face) => {
-		const toDot = Math.max(0, Math.min(1, (10 - rr) / 4));
+		const toDot = Math.max(0, Math.min(1, (13 - rr) / 4));   // all plain dots well before the zoom-out ends (portraits with clips are the costly part)
 		if (toDot > 0) {
 			const dr = Math.max(1.8, Math.min(rr, 10) * .85);   // far-away artists a little bigger (client)
-			c.globalAlpha = alpha * toDot;
-			c.fillStyle = col;
-			c.beginPath(); c.arc(x, y, dr, 0, Math.PI * 2); c.fill();
-			c.globalCompositeOperation = 'lighter';           // the light glow around each far-away artist
-			c.globalAlpha = alpha * toDot * .9;
+			c.globalAlpha = alpha * toDot;                     // the dot with its soft glow, one sprite
 			const gs = dr * 6.5;
 			c.drawImage(glowOf(col), x - gs / 2, y - gs / 2, gs, gs);
-			c.globalCompositeOperation = 'source-over';
 			if (toDot >= 1) return;
 		}
 		c.globalAlpha = alpha * (1 - toDot);
@@ -665,10 +663,15 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 	const frame = (now) => {
 		requestAnimationFrame(frame);
+		const t = (now - t0) / 1000;
+		// once everything has settled the picture no longer changes: stop redrawing it
+		const settled = step < 2 || (step === 2 && t > 10.4) || (step === 3 && t > 11.2) || (step > 3 && t > 3);
+		if (settled && still === `${step}`) return;
+		if (settled) still = `${step}`;
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 		ctx.clearRect(0, 0, 1920, 1080);
 		if (step < 2) { heroTag.style.opacity = lensTag.style.opacity = 0; return; }
-		const st = state((now - t0) / 1000);
+		const st = state(t);
 		field(ctx, st, 1);
 		// ring and tag on our songwriter, once she is small
 		ctx.globalAlpha = st.ring;

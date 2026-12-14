@@ -101,20 +101,19 @@ const SLIDES = [
 	'slides/05-so-they-leave.html',
 	'slides/06-a-name-that-travels.html',
 	'slides/07-the-programme.html',
-	'slides/08-back-to-our-songwriter.html',
 	'slides/09-proven-elsewhere.html',
 	'slides/10-who-is-behind-it.html',
 	'slides/11-monacos-values.html',
 ];
 
 // how many steps each slide has (every press of → is one frame of the deck); a slide that is open reports its own
-const STEPS = [1, 10, 4, 4, 2, 5, 6, 4, 5, 5, 5];
+const STEPS = [1, 10, 4, 4, 2, 5, 20, 5, 5, 5];
 let index = -1;
 let frame = null;
 let busy = false;
 const hud = document.getElementById('hud');
 
-function open(i, atEnd, cut, rise, wipe) {
+function open(i, atEnd, cut, rise, wipe, canvas) {
 	if (i < 0 || i >= SLIDES.length || busy) return;
 	busy = true;
 	const old = frame;
@@ -136,6 +135,30 @@ function open(i, atEnd, cut, rise, wipe) {
 		if (cut) {
 			gsap.to(f, {opacity: 1, duration: .7, ease: 'sine.inOut', onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
 			go();
+			return;
+		}
+		// canvas: one wide slide. The running head stays where it is (it is the same on both), everything else
+		// (content and background circles) travels left together, and the next composition comes in from the right
+		// with its title already in place
+		if (canvas) {
+			const fit = Math.min(innerWidth / 1920, innerHeight / 1080), far = innerWidth / fit;   // one window width, in slide pixels
+			const oldMeta = old.contentDocument && old.contentDocument.querySelector('.meta');
+			const newMeta = f.contentDocument && f.contentDocument.querySelector('.meta');
+			const og = old.contentWindow.gsap, ng = f.contentWindow.gsap;
+			if (newMeta && ng) ng.set(newMeta, {x: -far, transition: 'none'});
+			if (oldMeta) oldMeta.style.transition = 'none';   // the new head rides exactly where the old one sits
+			go();
+			const D = 1.5, E = 'power2.inOut';
+			const tl = gsap.timeline({onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
+			tl.to(f, {xPercent: 0, duration: D, ease: E}, 0)
+				.to(old, {xPercent: -100, duration: D, ease: E}, 0);
+			if (oldMeta && og) og.to(oldMeta, {x: far, duration: D, ease: E});
+			if (newMeta && ng) {
+				ng.to(newMeta, {x: 0, duration: D, ease: E});
+				// only the section label differs: it changes as the canvas settles
+				const lab = newMeta.children[2], oldLab = oldMeta && oldMeta.children[2];
+				if (lab && oldLab) { ng.fromTo(lab, {opacity: 0}, {opacity: 1, duration: .5, delay: D - .45}); og.to(oldLab, {opacity: 0, duration: .45, delay: D - .55}); }
+			}
 			return;
 		}
 		// wipe: once the panel covers the screen, it carries on up and the next slide rises in under it
@@ -195,7 +218,7 @@ function curvedWipe(old, name) {
 
 // names for the overview, in the same order as SLIDES
 const NAMES = ['Introduction', 'Two young people', 'And then?', 'Behind every song', 'So they leave', 'A name that travels',
-	'The programme', 'Back to our songwriter', 'Proven elsewhere', 'Who is behind it', 'Monaco’s values'];
+	'The programme', 'Proven elsewhere', 'Who is behind it', 'Monaco’s values'];
 const thumb = (i, k) => `slides/assets/thumbs/${String(i + 1).padStart(2, '0')}-${k}.jpg`;
 // every frame of the deck: [slide, step]
 const FRAMES = STEPS.flatMap((n, i) => Array.from({length: n}, (_, k) => [i, k]));
@@ -309,7 +332,7 @@ document.getElementById('close').onclick = hideAll;
 addEventListener('message', (e) => {
 	if (!frame || e.source !== frame.contentWindow) return;
 	const m = e.data && e.data.mmdp;
-	if (m === 'end') open(index + 1, false, e.data.cut, e.data.rise, e.data.wipe);
+	if (m === 'end') open(index + 1, false, e.data.cut, e.data.rise, e.data.wipe, e.data.canvas);
 	else if (m === 'start') open(index - 1, true);
 });
 // keys pressed while the player itself has focus go to the current slide

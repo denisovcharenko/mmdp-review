@@ -183,6 +183,11 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .stat .number small { color: var(--stone); font-size: .5em; letter-spacing: -0.03em; }
 .stat .desc { margin-top: 22px; font-size: 30px; line-height: 1.25; }
 .stat .org { margin-top: 14px; font-size: 19px; color: var(--stone); line-height: 1.3; }
+/* each country sits centred in its circle, no rule above; the lines under the number are narrower so they stay inside the circle (client) */
+.stat { top: 400px; text-align: center; }
+.stat .row { justify-content: center; }
+.stat .desc { max-width: 400px; margin-left: auto; margin-right: auto; font-size: 28px; }
+.stat .org { max-width: 380px; margin-left: auto; margin-right: auto; }
 /* song camps */
 .camp { position: absolute; top: 400px; width: 860px; }
 .camp .faces { display: flex; }
@@ -230,21 +235,18 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 	<!-- one country per step -->
 	<div class="stat" style="left: var(--margin)">
-		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 2.60s; --dur: 1.33s"></div>
 		<div class="row" data-step="1" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 42px; height: 30px" title="IS"><svg viewBox="0 0 25 18"><rect width="25" height="18" fill="#02529C"/><rect x="7" width="4" height="18" fill="#fff"/><rect y="7" width="25" height="4" fill="#fff"/><rect x="8" width="2" height="18" fill="#DC1E35"/><rect y="8" width="25" height="2" fill="#DC1E35"/></svg></span><span class="pill" style="color: var(--ash)">Iceland</span></div>
 		<div class="number" data-step="1" data-out="4" style="--delay: .2s"><span data-count="223" data-delay=".27">0</span></div>
 		<div class="desc" data-step="1" data-out="4" style="--delay: .67s">music projects supported in 2025</div>
 		<div class="org" data-step="1" data-out="4" style="--delay: .93s">Iceland Music Fund</div>
 	</div>
 	<div class="stat" style="left: 669px">
-		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 2.87s; --dur: 1.33s"></div>
 		<div class="row" data-step="2" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 30px; height: 30px" title="CH"><svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DA291C"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg></span><span class="pill" style="color: var(--ash)">Switzerland</span></div>
 		<div class="number" data-step="2" data-out="4" style="--delay: .2s"><span data-count="32" data-delay=".27">0</span></div>
 		<div class="desc" data-step="2" data-out="4" style="--delay: .67s">artists and 2 labels supported</div>
 		<div class="org" data-step="2" data-out="4" style="--delay: .93s">Swiss Music Export · Pro Helvetia · Fondation SUISA</div>
 	</div>
 	<div class="stat" style="left: 1295px">
-		<div class="hair draw" data-step="0" data-out="4" style="left: 0; top: 0; width: 581px; --delay: 3.13s; --dur: 1.33s"></div>
 		<div class="row" data-step="3" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 50px; height: 30px" title="LU"><svg viewBox="0 0 5 3" preserveAspectRatio="none"><rect width="5" height="1" fill="#EA141D"/><rect y="1" width="5" height="1" fill="#fff"/><rect y="2" width="5" height="1" fill="#51ADDA"/></svg></span><span class="pill" style="color: var(--ash)">Luxembourg</span></div>
 		<div class="number" data-step="3" data-out="4" style="--delay: .2s"><small>40<svg class="arrow" viewBox="0 0 40 24" aria-label="to"><path d="M3 12 H36 M25 3 L36 12 L25 21"/></svg></small><span data-count="400" data-from="40" data-delay=".27">40</span></div>
 		<div class="desc" data-step="3" data-out="4" style="--delay: .67s">international concerts in two years</div>
