@@ -194,10 +194,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .need-row { position: absolute; left: 1054px; width: 652px; height: 174px; border-radius: 7px; padding: 0 44px; box-sizing: border-box;
 	display: grid; align-items: center; background-color: var(--burgundy); transition: background-color .8s var(--ease-in-out); }
 .need-row.prog { background-color: var(--success); }
-.need-row { grid-template-columns: auto 1fr; column-gap: 0; transition: background-color .8s var(--ease-in-out), column-gap .6s var(--ease-in-out); }
-.need-row.prog { column-gap: 22px; }
-.need-row .ok { width: 0; height: 44px; border-radius: 50%; background: var(--ivory); display: grid; place-items: center; overflow: hidden; transform: scale(0); transition: width .6s var(--ease-in-out), transform .5s var(--ease) .3s; }
-.need-row.prog .ok { width: 44px; transform: scale(1); }
+.need-row { transition: background-color .8s var(--ease-in-out); }
+.need-row .tx span.p { padding-left: 66px; }   /* room for its tick, so nothing moves */
+.need-row .ok { position: absolute; left: 44px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: var(--ivory); display: grid; place-items: center; opacity: 0; transform: scale(.4); transition: opacity .3s ease .7s, transform .5s var(--ease) .7s; }
+.need-row.prog .ok { opacity: 1; transform: none; }
 .need-row .ok svg { width: 22px; height: 22px; fill: none; stroke: var(--success); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .need-row .tx { display: grid; align-items: center; }
 .need-row .tx > * { grid-area: 1 / 1; }
@@ -309,13 +309,13 @@ section.slide.light.burg { background: var(--burgundy); }
 
 	<!-- Steps 7–9 · what is missing, one per click; 11–13 · what the programme brings for each; 16–18 · what it brought her -->
 	<div class="need-row" data-step="7" data-class="11:prog" style="top: 334px; --delay: .1s">
-		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="7" data-out="11" style="--delay: .1s">Someone to support the artists</span><span class="p" data-step="11" style="--delay: .45s">Artist Accelerator</span></div>
+		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="7" data-out="11" style="--delay: 0s; --dur: .2s">Someone to support the artists</span><span class="p" data-step="11" style="--delay: .75s">Artist Accelerator</span></div>
 	</div>
 	<div class="need-row" data-step="8" data-class="12:prog" style="top: 512px; --delay: .1s">
-		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="8" data-out="12" style="--delay: .1s">Access to the industry</span><span class="p" data-step="12" style="--delay: .45s">Monaco Music Week</span></div>
+		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="8" data-out="12" style="--delay: 0s; --dur: .2s">Access to the industry</span><span class="p" data-step="12" style="--delay: .75s">Monaco Music Week</span></div>
 	</div>
 	<div class="need-row" data-step="9" data-class="13:prog" style="top: 690px; --delay: .1s">
-		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="9" data-out="13" style="--delay: .1s">A showcase for Monaco</span><span class="p" data-step="13" style="--delay: .45s">Export Office</span></div>
+		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="9" data-out="13" style="--delay: 0s; --dur: .2s">A showcase for Monaco</span><span class="p" data-step="13" style="--delay: .75s">Export Office</span></div>
 	</div>
 
 	<!-- Step 14 · the line that sums it up -->
