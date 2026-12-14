@@ -58,9 +58,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* a soft dark band under the running head so it always reads over the noise */
 .topshade { position: absolute; left: 0; top: 0; width: 1920px; height: 230px; pointer-events: none; background: linear-gradient(to bottom, rgba(0,0,0,.92) 0, rgba(0,0,0,.7) 45%, rgba(0,0,0,0) 100%); }
 
-/* lost in the noise, her smile goes: the despair drawing crossfades in */
-.emblem .portrait img.despair { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease .6s; }
-.emblem.confused .portrait img.despair { opacity: 1; }
+/* the despair drawing stays hidden: the client wants her own face kept, only the question marks around it */
+.emblem .portrait img.despair { position: absolute; inset: 0; opacity: 0; }
 
 /* she arrives from slide 2 already in place: no second entrance */
 .emblem.instant[data-step]:not(.on) { opacity: 1; transform: none; }
@@ -287,7 +286,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		for (let r = 0; r < 6; r++) {
 			for (let c = 0; c < 10; c++) {
 				const x = 170 + c * 175, y = 180 + r * 150;
-				const centre = x > 600 && x < 1320 && y > 300 && y < 780;
+				const centre = x > 560 && x < 1360 && y > 300 && y < 800;   // room around her and the quote, now the logos are bigger
 				const heading = x < 760 && y < 280;
 				if (!centre && !heading) cells.push({x, y, k: rnd()});
 			}
@@ -298,7 +297,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		for (let i = 0; i < total; i++) {
 			const chip = i >= LOGOS.length * 2 ? CHIPS[i - LOGOS.length * 2] : null;
 			const x = cells[i].x + (rnd() - .5) * 70, y = cells[i].y + (rnd() - .5) * 50;
-			const size = Math.round(52 + rnd() * 52), d = rnd();
+			const size = Math.round(78 + rnd() * 58), d = rnd();   // logos a good deal bigger (client)
 			const el = document.createElement('div');
 			el.className = 'mess-item';
 			el.dataset.step = '1';
@@ -542,14 +541,33 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		return true;
 	};
 
-	// one artist: a small portrait in a ring, or a dot when too small to read
+	// a soft glow sprite per colour, so every far-away artist can shine without a per-dot blur
+	const GLOW = {};
+	const glowOf = (col) => {
+		if (GLOW[col]) return GLOW[col];
+		const g = document.createElement('canvas'); g.width = g.height = 64;
+		const gc = g.getContext('2d'), gr = gc.createRadialGradient(32, 32, 0, 32, 32, 32);
+		gr.addColorStop(0, col); gr.addColorStop(.25, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+		gc.globalAlpha = .55; gc.fillStyle = gr; gc.fillRect(0, 0, 64, 64);
+		return (GLOW[col] = g);
+	};
+	// one artist: a small portrait in a ring, or a glowing dot when too small to read.
+	// Between the two (radius 6 to 10) they cross-fade, so nothing pops while the camera pulls back.
 	const glyph = (c, x, y, rr, col, alpha, hair, fillBg, face) => {
-		c.globalAlpha = alpha;
-		if (rr < 7) {
+		const toDot = Math.max(0, Math.min(1, (10 - rr) / 4));
+		if (toDot > 0) {
+			const dr = Math.max(1.4, Math.min(rr, 10) * .62);
+			c.globalAlpha = alpha * toDot;
 			c.fillStyle = col;
-			c.beginPath(); c.arc(x, y, Math.max(1.4, rr * .62), 0, Math.PI * 2); c.fill();
-			return;
+			c.beginPath(); c.arc(x, y, dr, 0, Math.PI * 2); c.fill();
+			c.globalCompositeOperation = 'lighter';           // the light glow around each far-away artist
+			c.globalAlpha = alpha * toDot * .9;
+			const gs = dr * 6.5;
+			c.drawImage(glowOf(col), x - gs / 2, y - gs / 2, gs, gs);
+			c.globalCompositeOperation = 'source-over';
+			if (toDot >= 1) return;
 		}
+		c.globalAlpha = alpha * (1 - toDot);
 		if (portrait(c, x, y, rr, face, col)) return;
 		c.lineWidth = Math.max(1.2, rr * .07);
 		c.strokeStyle = col;
