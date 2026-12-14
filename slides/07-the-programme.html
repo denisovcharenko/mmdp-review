@@ -228,6 +228,10 @@ section.slide.light.burg { background: var(--burgundy); }
 /* when the programme is all there, she becomes the rock star: the client's transformation, then the star drawing stays */
 .emblem .portrait .rise, .emblem .portrait .star { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease-in-out); will-change: opacity; }
 .emblem .portrait .rise.play, .emblem .portrait .star.show { opacity: 1; }
+/* the programme's name: white from the first frame, and it lands with weight (word by word, out of a blur) */
+.slide .mmdp-title, .slide .mmdp-title b { color: var(--ivory) !important; transition: none !important; }
+.mmdp-title .line { overflow: visible; }
+.mmdp-title .w { display: inline-block; font-style: normal; }
 /* a slide that opens on its title alone: the title is said big in the middle first, then settles into its place as the rest comes in */
 .intro-title { transform-origin: 0 0; transform: translateY(300px) scale(1.5); transition: transform 1.3s var(--ease-in-out); }
 .intro-title.settle { transform: none; }
@@ -256,8 +260,8 @@ section.slide.light.burg { background: var(--burgundy); }
 	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
 		<div class="line" data-step="6" data-out="10" style="--delay: .5s"><span>Monaco is missing <b>a bridge to industry.</b></span></div>
 	</div>
-	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
-		<div class="line" data-step="10" data-out="15" style="--delay: .6s"><span>Monaco Music Development <b>Programme</b></span></div>
+	<div class="abs headline mmdp-title" style="left: var(--margin); top: 150px; font-size: 76px">
+		<div class="line" data-step="10" data-out="15" style="--delay: 0s; --dur: .01s"><span><i class="w">Monaco</i> <i class="w">Music</i> <i class="w">Development</i> <b><i class="w">Programme</i></b></span></div>
 	</div>
 	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
 		<div class="line" data-step="15" style="--delay: .5s"><span>Back to <b>our songwriter.</b></span></div>
@@ -268,16 +272,16 @@ section.slide.light.burg { background: var(--burgundy); }
 	<div class="abs" data-step="1" style="left: calc(var(--margin) - 100px); width: 400px; text-align: center; top: 726px; --delay: .3s"><span class="pill">Songwriter</span></div>
 	<!-- Steps 2–4 · her road, one stop per click; Step 5 · every stop ticked -->
 	<div class="path draw linear" data-step="2" data-w1="96" style="left: 244px; top: 599.25px; width: 176px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="2" data-x1="340" style="left: 420px; top: 600px; --delay: .8s; --dur: .53s"></div>
-	<div class="node-label" data-step="2" data-x1="340" style="left: 420px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">Académie Rainier III</div></div>
+	<div class="node pop" data-step="2" data-x1="340" style="left: 420px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
+	<div class="node-label" data-step="2" data-x1="340" style="left: 420px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">Académie Rainier III</div></div>
 	<div class="tick pop" data-step="5" data-x1="340" style="left: 420px; top: 558px; --delay: 0.10s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
 	<div class="path draw linear" data-step="3" data-x1="340" data-w1="260" style="left: 420px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="3" data-x1="600" style="left: 685px; top: 600px; --delay: .8s; --dur: .53s"></div>
-	<div class="node-label" data-step="3" data-x1="600" style="left: 685px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">A grant for a first EP</div></div>
+	<div class="node pop" data-step="3" data-x1="600" style="left: 685px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
+	<div class="node-label" data-step="3" data-x1="600" style="left: 685px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">A grant for a first EP</div></div>
 	<div class="tick pop" data-step="5" data-x1="600" style="left: 685px; top: 558px; --delay: 0.35s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
 	<div class="path draw linear" data-step="4" data-x1="600" data-w1="260" style="left: 685px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="4" data-x1="860" style="left: 950px; top: 600px; --delay: .8s; --dur: .53s"></div>
-	<div class="node-label" data-step="4" data-x1="860" style="left: 950px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">On stage</div><div class="s">Les Talents du Fort</div><div class="s">Expo 2027 Belgrade</div></div>
+	<div class="node pop" data-step="4" data-x1="860" style="left: 950px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
+	<div class="node-label" data-step="4" data-x1="860" style="left: 950px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">On stage</div><div class="s">Les Talents du Fort</div><div class="s">Expo 2027 Belgrade</div></div>
 	<div class="tick pop" data-step="5" data-x1="860" style="left: 950px; top: 558px; --delay: 0.60s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
 
 	<!-- Step 6 · and then the gap: what is missing, and a career out of reach -->
@@ -481,6 +485,20 @@ section.slide.light.burg { background: var(--burgundy); }
 		if (jump || step > 13) { rise.pause(); rise.classList.remove('play'); star.classList.add('show'); return; }
 		star.classList.remove('show');
 		timer = setTimeout(() => { rise.currentTime = 0; rise.classList.add('play'); rise.play().catch(() => star.classList.add('show')); }, 1400);
+	});
+})();
+</script>
+<script>
+(() => {
+	const words = [...document.querySelectorAll('.mmdp-title .w')];
+	let last = -1;
+	document.addEventListener('slidestep', (e) => {
+		const {step, jump} = e.detail, fwd = step > last; last = step;
+		gsap.killTweensOf(words);
+		if (step === 10 && fwd && !jump) {
+			gsap.fromTo(words, {yPercent: 60, opacity: 0, scale: 1.25, filter: 'blur(18px)', letterSpacing: '0.08em'},
+				{yPercent: 0, opacity: 1, scale: 1, filter: 'blur(0px)', letterSpacing: '0em', duration: 1.5, ease: 'expo.out', stagger: .14, delay: .35, clearProps: 'filter,letterSpacing'});
+		} else gsap.set(words, {clearProps: 'all'});
 	});
 })();
 </script>
