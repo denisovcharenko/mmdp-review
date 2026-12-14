@@ -116,3 +116,50 @@ const bleed = () => {
 	addEventListener('load', copy);
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bleed); else bleed();
+
+/* ───────── Highlight text (after Osmo's Highlight Text on Scroll, played in time instead of on scroll) ─────────
+   Whenever text comes in on a step, its letters arrive faded (20%) and light up one after another, left to right.
+   Words stay whole when lines wrap; text that a script rewrites (counters) is left as it is. */
+const highlightText = () => {
+	if (!window.gsap) return;
+	const FADE = .2, SKIP = 'svg, script, style, canvas, iframe, video, .meta, [data-count], .count, .mmdp-title, .tag';
+	const split = (el) => {
+		if (el._chars) return el._chars;
+		const chars = [];
+		const walk = (node) => {
+			for (const n of [...node.childNodes]) {
+				if (n.nodeType === 1) {
+					if (n.matches(SKIP) || (n !== el && n.hasAttribute('data-step'))) continue;
+					walk(n);
+				} else if (n.nodeType === 3 && n.textContent.trim()) {
+					const frag = document.createDocumentFragment();
+					n.textContent.split(/(\s+)/).forEach((part) => {
+						if (!part) return;
+						if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+						const w = document.createElement('span');
+						w.className = 'hl-w'; w.style.whiteSpace = 'nowrap';
+						for (const ch of part) { const c = document.createElement('span'); c.className = 'hl-c'; c.textContent = ch; w.appendChild(c); chars.push(c); }
+						frag.appendChild(w);
+					});
+					n.replaceWith(frag);
+				}
+			}
+		};
+		if (!el.matches(SKIP) && !el.closest('svg') && !el.closest('[data-count]')) walk(el);
+		return (el._chars = chars);
+	};
+	const delayOf = (el) => parseFloat(getComputedStyle(el).getPropertyValue('--delay')) || 0;
+	let last = -1;
+	document.addEventListener('slidestep', (e) => {
+		const {step, jump} = e.detail, fwd = step > last; last = step;
+		document.querySelectorAll('[data-step]').forEach((el) => {
+			const chars = split(el);
+			if (!chars.length) return;
+			gsap.killTweensOf(chars);
+			if (jump || !fwd || +el.dataset.step !== step) { gsap.set(chars, {clearProps: 'opacity'}); return; }
+			const each = Math.min(.035, 1.1 / chars.length);
+			gsap.fromTo(chars, {opacity: FADE}, {opacity: 1, duration: .35, ease: 'none', stagger: each, delay: delayOf(el) + .15, clearProps: 'opacity'});
+		});
+	});
+};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', highlightText); else highlightText();
