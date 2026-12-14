@@ -236,8 +236,9 @@ section.slide.light.burg { background: var(--burgundy); }
 .slide.burg .gap-box.prog { background: transparent; box-shadow: inset 0 0 0 2.5px var(--ivory); }
 .need-row { box-shadow: inset 0 0 0 0 transparent; }
 .slide.burg .need-row:not(.prog) { box-shadow: inset 0 0 0 1.5px rgba(255, 246, 238, .3); }
-.circles .disc, .circles .ring { transition: fill 1s var(--ease-in-out), stroke 1s var(--ease-in-out); }
-.slide.burg .circles .disc { fill: transparent; }
+/* the circles are outlines only on this slide, already on white, so nothing fades out when it turns burgundy */
+.circles .ring { transition: stroke 1s var(--ease-in-out); }
+.slide .circles .disc { fill: none !important; }
 .slide.burg .circles .ring { stroke: var(--rose); stroke-opacity: 1; }
 /* when the programme is all there, she becomes the rock star: the client's transformation, then the star drawing stays */
 .emblem .portrait .rise, .emblem .portrait .star { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s var(--ease-in-out); will-change: opacity; }
