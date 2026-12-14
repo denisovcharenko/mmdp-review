@@ -181,7 +181,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .me { position: absolute; width: 200px; height: 200px; }
 .tick { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--success); display: grid; place-items: center; }
 .tick svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.gap-box { position: absolute; left: 1150px; top: 330px; width: 560px; height: 540px; border-radius: 10px;
+.gap-box { position: absolute; left: 1050px; top: 330px; width: 660px; height: 540px; border-radius: 10px;
 	background: repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px) top / 100% 2px no-repeat,
 		repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px) bottom / 100% 2px no-repeat,
 		repeating-linear-gradient(0deg, var(--burgundy) 0 8px, transparent 8px 16px) left / 2px 100% no-repeat,
@@ -191,20 +191,39 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .gap-box.prog { background: #fff; box-shadow: inset 0 0 0 2.5px var(--rose); }
 .prog-label { position: absolute; left: 1150px; width: 560px; top: 348px; text-align: center; font-family: var(--font-accent); font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
 /* what is missing, then what the programme brings, then what it brought her: one burgundy row each, in the brand's type */
-.need-row { position: absolute; left: 1180px; width: 500px; height: 140px; border-radius: 8px; padding: 0 36px; box-sizing: border-box;
+.need-row { position: absolute; left: 1054px; width: 652px; height: 174px; border-radius: 7px; padding: 0 44px; box-sizing: border-box;
 	display: grid; align-items: center; background-color: var(--burgundy); transition: background-color .8s var(--ease-in-out); }
-.need-row.prog { background-color: var(--rose); }
+.need-row.prog { background-color: var(--success); }
+.need-row { grid-template-columns: auto 1fr; column-gap: 0; transition: background-color .8s var(--ease-in-out), column-gap .6s var(--ease-in-out); }
+.need-row.prog { column-gap: 22px; }
+.need-row .ok { width: 0; height: 44px; border-radius: 50%; background: var(--ivory); display: grid; place-items: center; overflow: hidden; transform: scale(0); transition: width .6s var(--ease-in-out), transform .5s var(--ease) .3s; }
+.need-row.prog .ok { width: 44px; transform: scale(1); }
+.need-row .ok svg { width: 22px; height: 22px; fill: none; stroke: var(--success); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .need-row .tx { display: grid; align-items: center; }
 .need-row .tx > * { grid-area: 1 / 1; }
-.need-row .tx span { font-size: 34px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 400; color: var(--ivory); }
+.need-row .tx span { font-size: 40px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 400; color: var(--ivory); }
 .need-row .tx span.p { font-weight: 700; }
-.need-row .tx small { display: block; margin-bottom: 8px; font-family: var(--font-accent); font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 246, 238, .7); }
+.need-row .tx small { display: block; margin-bottom: 10px; font-family: var(--font-accent); font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 246, 238, .7); }
 .caption { position: absolute; left: 0; width: 1920px; top: 935px; text-align: center; font-family: var(--font-accent); font-size: 40px; letter-spacing: -0.02em; color: var(--burgundy); }
 .caption b { color: var(--rose); }
 /* her road ends where she wanted it to: the career, reached (the deck's green for a win, as on slide 2) */
 .career.ghost.won { background: var(--success); border-color: var(--success); transition: background-color .9s ease, border-color .9s ease; }
 .career-label.ghost.won { color: var(--success); transition: color .9s ease; }
 .path.pale.won { background: var(--success) !important; transition: background .9s ease; }
+/* the programme step: the slide turns to the brand burgundy (steps 10–14), back to white for her */
+section.slide { transition: background-color 1s var(--ease-in-out); }
+section.slide.light.burg { background: var(--burgundy); }
+.slide .meta div, .slide .meta .name, .slide .headline, .slide .headline b, .node-label, .node-label .s, .caption, .caption b { transition: color 1s var(--ease-in-out); }
+.slide .path, .slide .node { transition: background-color 1s var(--ease-in-out); }
+.slide.burg .meta div, .slide.burg .meta .name, .slide.burg .headline, .slide.burg .headline b, .slide.burg .node-label, .slide.burg .caption, .slide.burg .caption b { color: var(--ivory); }
+.slide.burg .node-label .s { color: rgba(255, 246, 238, .6); }
+.slide.burg .path:not(.dash):not(.pale), .slide.burg .node { background-color: var(--rose); }
+.slide.burg .path.dash { background: repeating-linear-gradient(90deg, var(--rose) 0 8px, transparent 8px 16px); }
+.slide.burg .gap-box.prog { background: transparent; }
+.need-row { box-shadow: inset 0 0 0 0 transparent; }
+.slide.burg .need-row:not(.prog) { box-shadow: inset 0 0 0 1.5px rgba(255, 246, 238, .3); }
+.slide.burg .circles .disc { fill: rgba(255, 255, 255, .03); }
+.slide.burg .circles .ring { stroke: rgba(255, 255, 255, .08); }
 /* a slide that opens on its title alone: the title is said big in the middle first, then settles into its place as the rest comes in */
 .intro-title { transform-origin: 0 0; transform: translateY(300px) scale(1.5); transition: transform 1.3s var(--ease-in-out); }
 .intro-title.settle { transform: none; }
@@ -231,7 +250,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<div class="line" data-step="0" data-out="6" style="--delay: 0s; --dur: .01s"><span>Everything is <b>already here.</b></span></div>
 	</div>
 	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
-		<div class="line" data-step="6" data-out="15" style="--delay: .5s"><span>Monaco is missing <b>a bridge to industry.</b></span></div>
+		<div class="line" data-step="6" data-out="10" style="--delay: .5s"><span>Monaco is missing <b>a bridge to industry.</b></span></div>
+	</div>
+	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
+		<div class="line" data-step="10" data-out="15" style="--delay: .6s"><span>Monaco Music Development <b>Programme</b></span></div>
 	</div>
 	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 76px">
 		<div class="line" data-step="15" style="--delay: .5s"><span>Back to <b>our songwriter.</b></span></div>
@@ -241,42 +263,40 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<div class="abs" style="left: var(--margin); top: 500px; width: 200px; height: 200px"><div class="me emblem has-photo" data-step="1" data-class="15:happy" style="left: 0; top: 0; --delay: .1s"><div class="portrait"><img src="assets/singer.svg" alt=""></div></div></div>
 	<div class="abs" data-step="1" style="left: calc(var(--margin) - 100px); width: 400px; text-align: center; top: 726px; --delay: .3s"><span class="pill">Songwriter</span></div>
 	<!-- Steps 2–4 · her road, one stop per click; Step 5 · every stop ticked -->
-	<div class="path draw linear" data-step="2" style="left: 244px; top: 599.25px; width: 176px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="2" style="left: 420px; top: 600px; --delay: .8s; --dur: .53s"></div>
-	<div class="node-label" data-step="2" style="left: 420px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">Académie Rainier III</div></div>
-	<div class="tick pop" data-step="5" style="left: 420px; top: 558px; --delay: 0.10s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
-	<div class="path draw linear" data-step="3" style="left: 420px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="3" style="left: 685px; top: 600px; --delay: .8s; --dur: .53s"></div>
-	<div class="node-label" data-step="3" style="left: 685px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">A grant for a first EP</div></div>
-	<div class="tick pop" data-step="5" style="left: 685px; top: 558px; --delay: 0.35s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
-	<div class="path draw linear" data-step="4" style="left: 685px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="4" style="left: 950px; top: 600px; --delay: .8s; --dur: .53s"></div>
-	<div class="node-label" data-step="4" style="left: 950px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">On stage</div><div class="s">Les Talents du Fort</div><div class="s">Expo 2027 Belgrade</div></div>
-	<div class="tick pop" data-step="5" style="left: 950px; top: 558px; --delay: 0.60s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<div class="path draw linear" data-step="2" data-w1="96" style="left: 244px; top: 599.25px; width: 176px; --delay: 0s; --dur: .9s"></div>
+	<div class="node pop" data-step="2" data-x1="340" style="left: 420px; top: 600px; --delay: .8s; --dur: .53s"></div>
+	<div class="node-label" data-step="2" data-x1="340" style="left: 420px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">Académie Rainier III</div></div>
+	<div class="tick pop" data-step="5" data-x1="340" style="left: 420px; top: 558px; --delay: 0.10s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<div class="path draw linear" data-step="3" data-x1="340" data-w1="260" style="left: 420px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
+	<div class="node pop" data-step="3" data-x1="600" style="left: 685px; top: 600px; --delay: .8s; --dur: .53s"></div>
+	<div class="node-label" data-step="3" data-x1="600" style="left: 685px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">A grant for a first EP</div></div>
+	<div class="tick pop" data-step="5" data-x1="600" style="left: 685px; top: 558px; --delay: 0.35s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<div class="path draw linear" data-step="4" data-x1="600" data-w1="260" style="left: 685px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
+	<div class="node pop" data-step="4" data-x1="860" style="left: 950px; top: 600px; --delay: .8s; --dur: .53s"></div>
+	<div class="node-label" data-step="4" data-x1="860" style="left: 950px; top: 628px; --delay: .8s; --dur: .67s"><div class="t">On stage</div><div class="s">Les Talents du Fort</div><div class="s">Expo 2027 Belgrade</div></div>
+	<div class="tick pop" data-step="5" data-x1="860" style="left: 950px; top: 558px; --delay: 0.60s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
 
 	<!-- Step 6 · and then the gap: what is missing, and a career out of reach -->
-	<div class="path dash draw linear" data-step="6" style="left: 950px; top: 599.25px; width: 200px; --delay: 0s; --dur: .5s"></div>
-	<div class="gap-box fade" data-step="6" data-class="10:prog" style="--delay: .4s"></div>
-	<div class="path pale draw linear" data-step="6" data-class="19:won" style="left: 1710px; top: 599.25px; width: 114px; background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); --delay: .8s; --dur: .5s"></div>
+	<div class="path dash draw linear" data-step="6" style="left: 860px; top: 599.25px; width: 190px; --delay: .8s; --dur: .5s"></div>
+	<div class="gap-box fade" data-step="6" data-class="10:prog" style="--delay: 1s"></div>
+	<div class="path pale draw linear" data-step="6" data-class="19:won" style="--delay: 1.2s; left: 1710px; top: 599.25px; width: 114px; background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); --delay: .8s; --dur: .5s"></div>
 	<div class="career ghost pop" data-step="6" data-class="19:won@.5" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"></div>
 	<div class="career-label ghost" data-step="6" data-class="19:won@.5" style="left: 1782px; top: 622px; --delay: 1.2s; --dur: .67s">Career</div>
 
-	<!-- Step 10 · the gap is the programme -->
-	<div class="prog-label" data-step="10" style="--delay: .5s">Monaco Music Development Programme</div>
 
 	<!-- Steps 7–9 · what is missing, one per click; 11–13 · what the programme brings for each; 16–18 · what it brought her -->
-	<div class="need-row" data-step="7" data-class="11:prog" style="top: 395px; --delay: .1s">
-		<div class="tx"><span data-step="7" data-out="11" style="--delay: .1s">Someone to support the artists</span><span class="p" data-step="11" data-out="16" style="--delay: .45s">Artist Accelerator</span><span data-step="16" style="--delay: .45s"><small>Artist Accelerator</small>Songs reworked with producers</span></div>
+	<div class="need-row" data-step="7" data-class="11:prog" style="top: 334px; --delay: .1s">
+		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="7" data-out="11" style="--delay: .1s">Someone to support the artists</span><span class="p" data-step="11" data-out="16" style="--delay: .45s">Artist Accelerator</span><span data-step="16" style="--delay: .45s"><small>Artist Accelerator</small>Songs reworked with producers</span></div>
 	</div>
-	<div class="need-row" data-step="8" data-class="12:prog" style="top: 550px; --delay: .1s">
-		<div class="tx"><span data-step="8" data-out="12" style="--delay: .1s">Access to the industry</span><span class="p" data-step="12" data-out="17" style="--delay: .45s">Monaco Music Week</span><span data-step="17" style="--delay: .45s"><small>Monaco Music Week</small>Labels met in Monaco</span></div>
+	<div class="need-row" data-step="8" data-class="12:prog" style="top: 512px; --delay: .1s">
+		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="8" data-out="12" style="--delay: .1s">Access to the industry</span><span class="p" data-step="12" data-out="17" style="--delay: .45s">Monaco Music Week</span><span data-step="17" style="--delay: .45s"><small>Monaco Music Week</small>Labels met in Monaco</span></div>
 	</div>
-	<div class="need-row" data-step="9" data-class="13:prog" style="top: 705px; --delay: .1s">
-		<div class="tx"><span data-step="9" data-out="13" style="--delay: .1s">A showcase for Monaco</span><span class="p" data-step="13" data-out="18" style="--delay: .45s">Monaco artists, everywhere</span><span data-step="18" style="--delay: .45s"><small>Monaco artists, everywhere</small>Monaco’s name with her</span></div>
+	<div class="need-row" data-step="9" data-class="13:prog" style="top: 690px; --delay: .1s">
+		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="9" data-out="13" style="--delay: .1s">A showcase for Monaco</span><span class="p" data-step="13" data-out="18" style="--delay: .45s">Export Office</span><span data-step="18" style="--delay: .45s"><small>Export Office</small>Monaco’s name with her</span></div>
 	</div>
 
 	<!-- Step 14 · the line that sums it up -->
-	<div class="caption" data-step="14" data-out="15" style="--delay: .2s">We don’t replace labels, <b>we get artists ready for them.</b></div>
+	<div class="caption" data-step="14" data-out="15" style="--delay: .2s">The programme does not replace labels, <b>it gets artists ready for them.</b></div>
 	<!-- Step 19 · her career, reached -->
 
 	<!-- running head -->
@@ -429,5 +449,20 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 })();
 </script>
 
+<script>
+(() => {
+	const sec = document.querySelector('section.slide');
+	const road = [...document.querySelectorAll('[data-x1], [data-w1]')].map(el => ({el, x0: parseFloat(el.style.left), w0: parseFloat(el.style.width) || null,
+		x1: el.dataset.x1 ? +el.dataset.x1 : parseFloat(el.style.left), w1: el.dataset.w1 ? +el.dataset.w1 : null}));
+	document.addEventListener('slidestep', (e) => {
+		const {step, jump} = e.detail, on = step >= 6;
+		road.forEach(r => {
+			const to = {left: (on ? r.x1 : r.x0) + 'px'}; if (r.w1) to.width = (on ? r.w1 : r.w0) + 'px';
+			if (jump) gsap.set(r.el, to); else gsap.to(r.el, {...to, duration: .9, ease: 'power2.inOut'});
+		});
+		sec.classList.toggle('burg', step >= 10 && step < 15);
+	});
+})();
+</script>
 </body>
 </html>
