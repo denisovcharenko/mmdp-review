@@ -207,9 +207,24 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .caption { position: absolute; left: 0; width: 1920px; top: 935px; text-align: center; font-family: var(--font-accent); font-size: 40px; letter-spacing: -0.02em; color: var(--burgundy); }
 .caption b { color: var(--rose); }
 /* her road ends where she wanted it to: the career, reached (the deck's green for a win, as on slide 2) */
-.career.ghost.won { background: var(--success); border-color: var(--success); transition: background-color .9s ease, border-color .9s ease; }
-.career-label.ghost.won { color: var(--success); transition: color .9s ease; }
-.path.pale.won { background: var(--success) !important; transition: background .9s ease; }
+/* her career, reached: the dot turns into a star, white and shining on the burgundy, burgundy on white */
+.career .star { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 0; transform: scale(.3) rotate(-40deg);
+	transition: opacity .6s ease, transform 1s cubic-bezier(.34, 1.56, .64, 1), filter 1s ease; }
+.career .star path { fill: var(--burgundy); transition: fill .9s ease; }
+.career.ghost.won { border-color: transparent; transition: border-color .4s ease; }
+.career.won .star { opacity: 1; transform: none; }
+.career-label.ghost.won { color: var(--burgundy); transition: color .9s ease, text-shadow 1s ease; }
+.path.pale.won { background: var(--burgundy) !important; transition: background .9s ease; }
+.slide.burg .career .star path { fill: var(--ivory); }
+.slide.burg .career.won .star { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .9)) drop-shadow(0 0 22px rgba(255, 255, 255, .6)); }
+.slide.burg .career-label.ghost.won { color: var(--ivory); text-shadow: 0 0 14px rgba(255, 255, 255, .7), 0 0 34px rgba(255, 255, 255, .4); }
+.slide.burg .path.pale.won { background: var(--ivory) !important; box-shadow: 0 0 10px rgba(255, 255, 255, .8); }
+/* the moment it all comes together (steps 13–14): the title, her, her pill and the programme's white frame shine */
+.mmdp-title .line span, .me, .pill, .gap-box { transition: text-shadow 1.2s ease, filter 1.2s ease, box-shadow 1.2s ease; }
+.slide.shine .mmdp-title .line span { text-shadow: 0 0 18px rgba(255, 255, 255, .55), 0 0 46px rgba(255, 255, 255, .3); }
+.slide.shine .me { filter: drop-shadow(0 0 14px rgba(255, 255, 255, .75)) drop-shadow(0 0 36px rgba(255, 255, 255, .4)); }
+.slide.shine .pill { box-shadow: 0 0 16px rgba(255, 255, 255, .55), 0 0 36px rgba(255, 255, 255, .3); }
+.slide.shine .gap-box.prog { box-shadow: inset 0 0 0 2.5px var(--ivory), 0 0 18px rgba(255, 255, 255, .7), 0 0 48px rgba(255, 255, 255, .35); }
 /* the programme step: the slide turns to the brand burgundy (steps 10–14), back to white for her */
 section.slide { transition: background-color 1s var(--ease-in-out); }
 section.slide.light.burg { background: var(--burgundy); }
@@ -288,7 +303,7 @@ section.slide.light.burg { background: var(--burgundy); }
 	<div class="path dash draw linear" data-step="6" style="left: 860px; top: 599.25px; width: 190px; --delay: .8s; --dur: .5s"></div>
 	<div class="gap-box fade" data-step="6" data-class="10:prog" style="--delay: 1s"></div>
 	<div class="path pale draw linear" data-step="6" data-class="13:won@.8" style="--delay: 1.2s; left: 1710px; top: 599.25px; width: 114px; background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); --delay: .8s; --dur: .5s"></div>
-	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"></div>
+	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s">><svg class="star" viewBox="0 0 24 24"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z"/></svg></div>
 	<div class="career-label ghost" data-step="6" data-class="13:won@1.2" style="left: 1782px; top: 622px; --delay: 1.2s; --dur: .67s">Career</div>
 
 
@@ -469,6 +484,7 @@ section.slide.light.burg { background: var(--burgundy); }
 			if (jump) gsap.set(r.el, to); else gsap.to(r.el, {...to, duration: .9, ease: 'power2.inOut'});
 		});
 		sec.classList.toggle('burg', step >= 10 && step < 15);
+		sec.classList.toggle('shine', step >= 13 && step < 15);
 	});
 })();
 </script>
