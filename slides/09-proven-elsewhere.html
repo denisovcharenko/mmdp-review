@@ -51,6 +51,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	text-transform: uppercase; white-space: nowrap; line-height: 1;
 }
 .row { display: flex; align-items: center; gap: 14px; }
+.stat .row { zoom: 1.1; }   /* flags and country tags 10% bigger (client) */
 .flag { display: inline-block; flex-shrink: 0; overflow: hidden; border-radius: 2.4px; box-shadow: 0 0 0 1px rgba(17, 17, 17, .18); }
 .flag svg { display: block; width: 100%; height: 100%; }
 .hair { position: absolute; height: 1.5px; background: var(--hairline); }
@@ -185,9 +186,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* song camps */
 .camp { position: absolute; top: 400px; width: 860px; }
 .camp .faces { display: flex; }
-.camp .face { width: 260px; height: 260px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 4px #6A1A2E; background: var(--sphere-rose); display: grid; place-items: center;
-	color: #fff; font-size: 64px; font-weight: 300; letter-spacing: -0.02em; }
-.camp .face + .face { margin-left: -46px; }
+.camp .face { width: 312px; height: 312px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 4px #6A1A2E; background: var(--sphere-rose); display: grid; place-items: center;
+	color: #fff; font-size: 77px; font-weight: 300; letter-spacing: -0.02em; }
+.camp .face + .face { margin-left: -55px; }   /* portraits 20% bigger (client) */
 .camp .face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .camp .face.ini { background: var(--sphere-burgundy); }
 .camp .names { margin-top: 40px; font-size: 50px; color: #fff; }
@@ -223,9 +224,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<div class="abs" data-step="0" data-out="4" style="left: var(--margin); top: 260px; font-size: 28px; color: var(--ash); --delay: 2.73s">Even very small countries fund the bridge from talent to market.</div>
 
 	<!-- the booklet's translucent figure circles, one per country -->
-	<div class="circle swell" data-step="1" data-out="4" style="left: -5px; background: var(--sphere-deep)"></div>
-	<div class="circle swell" data-step="2" data-out="4" style="left: 544px; background: var(--sphere-burgundy)"></div>
-	<div class="circle swell" data-step="3" data-out="4" style="left: 1170px; background: var(--sphere-rose)"></div>
+	<div class="circle swell" data-step="1" data-out="4" style="left: 35px; background: var(--sphere-deep)"></div>
+	<div class="circle swell" data-step="2" data-out="4" style="left: 660px; background: var(--sphere-burgundy)"></div>
+	<div class="circle swell" data-step="3" data-out="4" style="left: 1286px; background: var(--sphere-rose)"></div>
 
 	<!-- one country per step -->
 	<div class="stat" style="left: var(--margin)">
