@@ -188,6 +188,11 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the line is said first on its own, then the collage of our artists takes the whole screen over it (no text laid over the photos) */
 .collage-frame.c1:not(.c2) { transition-delay: 2.2s, 0s; }
 .jump .collage-frame { transition: none; }
+/* the way into the collage: a wave of the booklet's pattern tiles (squares with quarter and half circles, as in the collage)
+   sweeps left to right; behind each column the collage is already there when the tiles melt away (after Osmo's pixelated wave) */
+.tilewave { position: absolute; inset: 0; z-index: 6; pointer-events: none; display: grid; grid-template-columns: repeat(12, 160px); grid-auto-rows: 160px; overflow: hidden; }
+.tilewave i { position: relative; display: block; background: var(--a); opacity: 0; overflow: hidden; }
+.tilewave i::after { content: ""; position: absolute; width: 100%; height: 100%; background: var(--b); border-radius: var(--r); }
 .collage-frame iframe { width: 1920px; height: 1080px; border: 0; display: block; pointer-events: none; }
 .headline .over { background: var(--burgundy); padding: 6px 22px 10px; margin-left: -22px; }
 .amb-grid { position: absolute; left: var(--margin); top: 300px; width: calc(1920px - 2 * var(--margin)); display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 34px; }
@@ -423,6 +428,49 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		const mine = d.getElementById('bMine'); if (mine) mine.click();
 		f.contentWindow.dispatchEvent(new Event('resize'));
 		setTimeout(() => f.contentWindow.dispatchEvent(new Event('resize')), 300);
+	});
+})();
+</script>
+
+<script>
+/* the pattern-tile wave into the collage, played when step 2 (and step 4) brings the collage in going forward */
+(() => {
+	const frame = document.querySelector('.collage-frame');
+	const COLS = 12, ROWS = 7, SIZE = 160;
+	const PAL = ['#C2214C', '#EA4D4D', '#871735', '#5C1628'];
+	const SHAPES = ['100% 0 0 0', '0 100% 0 0', '0 0 100% 0', '0 0 0 100%', '50%', '100% 100% 0 0', '0 0 100% 100%'];
+	let tl = null, wave = null;
+	const stop = () => { if (tl) tl.kill(); tl = null; if (wave) wave.remove(); wave = null; frame.style.cssText = ''; };
+	function play(wait) {
+		stop();
+		wave = document.createElement('div');
+		wave.className = 'tilewave';
+		const cols = Array.from({length: COLS}, () => []);
+		for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+			const i = document.createElement('i');
+			const a = PAL[Math.floor(Math.random() * PAL.length)];
+			let b = PAL[Math.floor(Math.random() * PAL.length)]; if (b === a) b = PAL[(PAL.indexOf(a) + 1) % PAL.length];
+			i.style.cssText = `--a:${a};--b:${b};--r:${SHAPES[Math.floor(Math.random() * SHAPES.length)]}`;
+			wave.appendChild(i); cols[c].push(i);
+		}
+		document.querySelector('.slide').appendChild(wave);
+		// the collage shows up column by column behind the tiles
+		const clip = (n) => `inset(0 ${1920 - n * SIZE}px 0 0)`;
+		frame.style.cssText = `transition: none; opacity: 1; visibility: visible; clip-path: ${clip(0)}`;
+		const IN = .45, STEP = .11, HOLD = .12;
+		tl = gsap.timeline({delay: wait, onComplete: stop});
+		cols.forEach((cells, c) => {
+			const t = c * STEP;
+			tl.fromTo(cells, {opacity: 0, scale: .55}, {opacity: 1, scale: 1, duration: IN, ease: 'sine.out', stagger: {amount: .18, from: 'random'}}, t)
+				.set(frame, {clipPath: clip(c + 1)}, t + IN + .05)
+				.to(cells, {opacity: 0, scale: .85, duration: IN, ease: 'sine.inOut', stagger: {amount: .18, from: 'random'}}, t + IN + HOLD);
+		});
+	}
+	let last = -1;
+	document.addEventListener('slidestep', (e) => {
+		const {step, jump} = e.detail, forward = step > last; last = step;
+		if (!jump && forward && (step === 2 || step === 4)) play(step === 2 ? 2.1 : .3);
+		else stop();
 	});
 })();
 </script>
