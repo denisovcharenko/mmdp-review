@@ -109,9 +109,8 @@
 			// carries straight on out over the whole slide, gathering speed (the second tween takes over before the first ends)
 			// a disc that is already white (the lens that found her) goes straight out from the size it has
 			if (o.hero && keep) tl.to(p, {rad: far, duration: 1, ease: 'power2.in', onUpdate: paint}, 0);
-			else if (o.hero) { const r0 = p.rad; p.rad = 0; paint();
-				tl.to(p, {rad: r0, duration: .5, ease: 'power3.out', onUpdate: paint}, 0)
-					.to(p, {rad: far, duration: 1.05, ease: 'power3.in', onUpdate: paint}, .38); }
+			// one tween, one ease: no stop at the disc's own size (two tweens there read as a hold)
+			else if (o.hero) { p.rad = 0; paint(); tl.to(p, {rad: far, duration: 1.25, ease: 'power2.in', onUpdate: paint}, 0); }
 			else tl.to(p, keep ? {rad: far, duration: 1.7, ease: 'power2.inOut', onUpdate: paint} : {rad: far, duration: 1.35, ease: 'power3.inOut', onUpdate: paint}, keep ? 0 : .3);
 		}
 		tl.to(slide.querySelector('.meta'), {opacity: 0, duration: .4, ease: 'power1.in'}, .5);
