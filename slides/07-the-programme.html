@@ -188,7 +188,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 @property --dash { syntax: '<color>'; inherits: true; initial-value: #871735; }
 @property --dash-line { syntax: '<color>'; inherits: true; initial-value: #C2214C; }
 @property --pale { syntax: '<color>'; inherits: true; initial-value: #E4D6D9; }
-section.slide { --dash: var(--burgundy); --dash-line: var(--rose); --pale: #E4D6D9; transition: --dash 1s cubic-bezier(.65, 0, .35, 1), --dash-line 1s cubic-bezier(.65, 0, .35, 1), --pale 1s cubic-bezier(.65, 0, .35, 1); }
+section.slide { --dash: var(--burgundy); --dash-line: var(--burgundy); --pale: #E4D6D9; transition: --dash 1s cubic-bezier(.65, 0, .35, 1), --dash-line 1s cubic-bezier(.65, 0, .35, 1), --pale 1s cubic-bezier(.65, 0, .35, 1); }
 section.slide.burg { --dash: var(--ivory); --dash-line: var(--ivory); --pale: var(--ivory); }
 /* the songwriter's road from slide 2 carries on here, on white like slide 2: every stop she made ticked,
    then a dashed gap where her career stalled, and the gap fills with what is missing, then with the programme */
@@ -260,6 +260,8 @@ section.slide.light.burg { background: transparent !important; }
 .slide .path, .slide .node { transition: background-color 1s var(--ease-in-out); }
 .slide.burg .meta div, .slide.burg .meta .name, .slide.burg .headline, .slide.burg .headline b, .slide.burg .node-label, .slide.burg .caption, .slide.burg .caption b { color: var(--ivory); }
 .slide.burg .node-label .s { color: rgba(255, 246, 238, .6); }
+/* the road in the box's burgundy (client): one colour with the frame and the rows, not rose beside them */
+.slide .path:not(.dash):not(.pale), .slide .node { background-color: var(--burgundy); }
 .slide.burg .path:not(.dash):not(.pale), .slide.burg .node { background-color: var(--ivory); }
 .slide .path.pale:not(.won) { background: repeating-linear-gradient(90deg, var(--pale) 0 8px, transparent 8px 16px) !important; }
 .slide.burg .career.ghost:not(.won) { border-color: var(--ivory); }
