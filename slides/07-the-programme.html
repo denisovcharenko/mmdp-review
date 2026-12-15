@@ -179,7 +179,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the songwriter's road from slide 2 carries on here, on white like slide 2: every stop she made ticked,
    then a dashed gap where her career stalled, and the gap fills with what is missing, then with the programme */
 .me { position: absolute; width: 200px; height: 200px; }
-.tick { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--success); display: grid; place-items: center; }
+.tick { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #EA4D4D; display: grid; place-items: center; }
 .tick svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .gap-box { position: absolute; left: 1050px; top: 330px; width: 660px; height: 539px; border-radius: 10px;
 	background: repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px) top / 100% 2px no-repeat,
@@ -193,17 +193,17 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* what is missing, then what the programme brings, then what it brought her: one burgundy row each, in the brand's type */
 .need-row { position: absolute; left: 1058px; width: 644px; height: 171px; border-radius: 7px; padding: 0 44px; box-sizing: border-box;
 	display: grid; align-items: center; background-color: var(--burgundy); transition: background-color .8s var(--ease-in-out); }
-/* the programme's rows: white, with the deck's green tick and green text, fading in over the burgundy */
-.need-row::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0; transition: opacity .8s var(--ease-in-out); }
+/* the programme's rows: the booklet's coral (#EA4D4D), white text, a white tick, fading in over the burgundy */
+.need-row::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #EA4D4D; opacity: 0; transition: opacity .8s var(--ease-in-out); }
 .need-row.prog::before { opacity: 1; }
 .need-row .tx { position: relative; z-index: 1; }
 .need-row .ok { z-index: 1; }
 .need-row { transition: background-color .8s var(--ease-in-out); }
 .need-row .tx span.p { padding-left: 66px; }
-.need-row .tx span.p, .need-row .tx span.p span { color: var(--success); }   /* room for its tick, so nothing moves */
-.need-row .ok { position: absolute; left: 44px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: var(--success); display: grid; place-items: center; opacity: 0; transform: scale(.4); transition: opacity .3s ease .7s, transform .5s var(--ease) .7s; }
+.need-row .tx span.p, .need-row .tx span.p span { color: #fff; }   /* room for its tick, so nothing moves */
+.need-row .ok { position: absolute; left: 44px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.4); transition: opacity .3s ease .7s, transform .5s var(--ease) .7s; }
 .need-row.prog .ok { opacity: 1; transform: none; }
-.need-row .ok svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.need-row .ok svg { width: 22px; height: 22px; fill: none; stroke: #EA4D4D; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .need-row .tx { display: grid; align-items: center; }
 .need-row .tx > * { grid-area: 1 / 1; }
 .need-row .tx span { font-size: 40px; line-height: 1.12; letter-spacing: -0.02em; font-weight: 400; color: var(--ivory); }
