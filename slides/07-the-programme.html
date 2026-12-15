@@ -89,6 +89,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .path.dash { background: repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px); }
 .node { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--burgundy); }
 .node-label { position: absolute; width: 250px; margin-left: -7px; color: var(--text); --y: 14px; }
+.slide .tick { z-index: 2; }
 .node-label .t { font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
 .node-label .s { font-size: 19px; color: var(--stone); margin-top: 6px; line-height: 1.25; }
 .career { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--burgundy); }
@@ -227,7 +228,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the moment it all comes together (steps 13–14): the title, her, her pill and the programme's white frame shine */
 .mmdp-title .line span, .me, .pill, .gap-box { transition: text-shadow 1.2s ease, filter 1.2s ease, box-shadow 1.2s ease; }
 .slide.shine .mmdp-title .line span { text-shadow: 0 0 18px rgba(255, 255, 255, .55), 0 0 46px rgba(255, 255, 255, .3); }
-.slide.shine .gap-box.prog { box-shadow: inset 0 0 0 3px var(--ivory), 0 0 10px 1px rgba(255, 255, 255, .95), 0 0 30px 4px rgba(255, 255, 255, .6), 0 0 70px 10px rgba(255, 255, 255, .3); }
+.slide.shine .gap-box.prog { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .95)) drop-shadow(0 0 14px rgba(255, 255, 255, .6)); }
 /* the programme step: the slide turns to the brand burgundy (steps 10–14), back to white for her */
 section.slide { transition: background-color 1s var(--ease-in-out); }
 /* the burgundy ground is the booklet's three burgundies as one gradient; it fades in as a layer, then the slide itself takes it (so the window around follows) */
@@ -241,7 +242,11 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 .slide.burg .path:not(.dash):not(.pale), .slide.burg .node { background-color: var(--ivory); }
 .slide.burg .path.dash, .slide.burg .path.pale:not(.won) { background: repeating-linear-gradient(90deg, var(--ivory) 0 8px, transparent 8px 16px) !important; }
 .slide.burg .career.ghost:not(.won) { border-color: var(--ivory); }
-.slide.burg .gap-box.prog { background: transparent; box-shadow: inset 0 0 0 3px var(--ivory); }
+.slide.burg .gap-box.prog { box-shadow: none;
+	background: repeating-linear-gradient(90deg, var(--ivory) 0 8px, transparent 8px 16px) top / 100% 2px no-repeat,
+		repeating-linear-gradient(90deg, var(--ivory) 0 8px, transparent 8px 16px) bottom / 100% 2px no-repeat,
+		repeating-linear-gradient(0deg, var(--ivory) 0 8px, transparent 8px 16px) left / 2px 100% no-repeat,
+		repeating-linear-gradient(0deg, var(--ivory) 0 8px, transparent 8px 16px) right / 2px 100% no-repeat; }
 .need-row { box-shadow: inset 0 0 0 0 transparent; }
 .slide.burg .need-row:not(.prog) { box-shadow: inset 0 0 0 1.5px rgba(255, 246, 238, .3); }
 /* the circles are outlines only on this slide, already on white, so nothing fades out when it turns burgundy */
@@ -292,27 +297,27 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 	</div>
 	<!-- Step 1 · back to the songwriter of slide 2 -->
 	<div class="abs" data-step="1" data-out="10" style="left: var(--margin); top: 260px; font-size: 28px; color: var(--stone); --delay: .5s">The talent is here. The support too.</div>
-	<div class="abs" style="left: var(--margin); top: 500px; width: 200px; height: 200px"><div class="me emblem has-photo" data-step="0" data-class="13:happy" style="left: 0; top: 0; --delay: .1s"><div class="portrait"><img src="assets/singer.svg" alt=""><video class="rise" src="assets/singer-rise.mp4" muted playsinline preload="auto"></video><img class="star" src="assets/singer-star.svg" alt=""></div></div></div>
-	<div class="abs" data-step="0" style="left: calc(var(--margin) - 100px); width: 400px; text-align: center; top: 726px; --delay: .3s"><span class="pill">Songwriter</span></div>
+	<div class="abs her" style="left: var(--margin); top: 500px; width: 200px; height: 200px; transform-origin: 0 50%"><div class="me emblem has-photo" data-step="0" data-class="13:happy" style="left: 0; top: 0; --delay: .1s"><div class="portrait"><img src="assets/singer.svg" alt=""><video class="rise" src="assets/singer-rise.mp4" muted playsinline preload="auto"></video><img class="star" src="assets/singer-star.svg" alt=""></div></div></div>
+	<div class="abs" data-step="0" style="left: calc(var(--margin) - 100px); width: 400px; text-align: center; top: 726px; --delay: .3s"><span class="pill her-pill" style="display: inline-block">Songwriter</span></div>
 	<!-- Steps 2–4 · her road, one stop per click; Step 5 · every stop ticked -->
-	<div class="path draw linear" data-step="2" data-w1="96" style="left: 244px; top: 599.25px; width: 176px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="2" data-x1="340" style="left: 420px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
-	<div class="node-label" data-step="2" data-x1="340" style="left: 420px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">Académie Rainier III</div></div>
-	<div class="tick pop" data-step="5" data-x1="340" style="left: 420px; top: 558px; --delay: 0.10s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
-	<div class="path draw linear" data-step="3" data-x1="340" data-w1="260" style="left: 420px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="3" data-x1="600" style="left: 685px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
-	<div class="node-label" data-step="3" data-x1="600" style="left: 685px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">A grant for a first EP</div></div>
-	<div class="tick pop" data-step="5" data-x1="600" style="left: 685px; top: 558px; --delay: 0.35s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
-	<div class="path draw linear" data-step="4" data-x1="600" data-w1="260" style="left: 685px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
-	<div class="node pop" data-step="4" data-x1="860" style="left: 950px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
-	<div class="node-label" data-step="4" data-x1="860" style="left: 950px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">On stage</div><div class="s">Les Talents du Fort</div><div class="s">Expo 2027 Belgrade</div></div>
-	<div class="tick pop" data-step="5" data-x1="860" style="left: 950px; top: 558px; --delay: 0.60s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<div class="path draw linear" data-step="2" data-to="364,599.25,76," style="left: 244px; top: 599.25px; width: 176px; --delay: 0s; --dur: .9s"></div>
+	<div class="node pop" data-step="2" data-to="440,480,," style="left: 420px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
+	<div class="node-label" data-step="2" data-to="477,464,," style="left: 420px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">Académie Rainier III</div></div>
+	<div class="tick pop" data-step="5" data-to="440,480,," style="left: 420px; top: 558px; --delay: 0.10s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<div class="path draw linear" data-step="3" data-to="439.25,480,1.5,120" style="left: 420px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
+	<div class="node pop" data-step="3" data-to="440,600,," style="left: 685px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
+	<div class="node-label" data-step="3" data-to="477,584,," style="left: 685px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">A grant for a first EP</div></div>
+	<div class="tick pop" data-step="5" data-to="440,600,," style="left: 685px; top: 558px; --delay: 0.35s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
+	<div class="path draw linear" data-step="4" data-to="439.25,600,1.5,120" style="left: 685px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
+	<div class="node pop" data-step="4" data-to="440,720,," style="left: 950px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
+	<div class="node-label" data-step="4" data-to="477,704,," style="left: 950px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">On stage</div><div class="s">Les Talents du Fort</div><div class="s">Expo 2027 Belgrade</div></div>
+	<div class="tick pop" data-step="5" data-to="440,720,," style="left: 950px; top: 558px; --delay: 0.60s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
 
 	<!-- Step 6 · and then the gap: what is missing, and a career out of reach -->
-	<div class="path dash draw linear" data-step="6" style="left: 860px; top: 599.25px; width: 190px; --delay: .8s; --dur: .5s"></div>
-	<div class="gap-box fade" data-step="6" data-class="10:prog" style="--delay: 1s"></div>
+	<div class="path dash draw linear" data-step="6" style="left: 760px; top: 599.25px; width: 290px; --delay: 1s; --dur: .5s"></div>
+	<div class="gap-box" data-step="6" data-class="10:prog" style="--delay: 0s; --dur: .01s"></div>
 	<div class="path pale draw linear" data-step="6" data-class="13:won@.8" style="--delay: 1.2s; left: 1710px; top: 599.25px; width: 114px; background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); --delay: .8s; --dur: .5s"></div>
-	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s">><svg class="star" viewBox="0 0 24 24"><path d="M12 1.8l2.9 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.3 5.7 21l1.6-7.1L1.9 9.1l7.2-.7z"/></svg></div>
+	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"><svg class="star" viewBox="24 24 52 52"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></svg></div>
 	<div class="career-label ghost" data-step="6" data-class="13:won@1.2" style="left: 1782px; top: 622px; --delay: 1.2s; --dur: .67s">Career</div>
 
 
@@ -484,14 +489,36 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 <script>
 (() => {
 	const sec = document.querySelector('section.slide');
-	const road = [...document.querySelectorAll('[data-x1], [data-w1]')].map(el => ({el, x0: parseFloat(el.style.left), w0: parseFloat(el.style.width) || null,
-		x1: el.dataset.x1 ? +el.dataset.x1 : parseFloat(el.style.left), w1: el.dataset.w1 ? +el.dataset.w1 : null}));
+	// step 6: the road folds into a column (one stop under another), she grows into the room it leaves
+	const road = [...document.querySelectorAll('[data-to]')].map(el => {
+		const k = ['left', 'top', 'width', 'height'], to = el.dataset.to.split(','), from = {}, end = {};
+		k.forEach((p, i) => { if (to[i] !== '') { from[p] = el.style[p] || getComputedStyle(el)[p]; end[p] = to[i] + 'px'; } });
+		return {el, from, end};
+	});
+	const her = document.querySelector('.her'), herPill = document.querySelector('.her-pill');
+	const box = document.querySelector('.gap-box');
+	const W = 660, H = 539;
+	const drawBox = (p) => {   // dashed frame drawn from where the road meets it: left side out from the middle, top and bottom left to right, then the right side
+		const l = Math.min(1, p / .25), t = Math.max(0, Math.min(1, (p - .2) / .6)), r = Math.max(0, Math.min(1, (p - .8) / .2));
+		box.style.backgroundSize = `${W * t}px 2px, ${W * t}px 2px, 2px ${H * l}px, 2px ${H * r}px`;
+		box.style.backgroundPosition = 'left top, left bottom, left center, right center';
+	};
 	document.addEventListener('slidestep', (e) => {
-		const {step, jump} = e.detail, on = step >= 6;
+		const {step, jump} = e.detail, on = step >= 6, D = jump ? 0 : .9;
 		road.forEach(r => {
-			const to = {left: (on ? r.x1 : r.x0) + 'px'}; if (r.w1) to.width = (on ? r.w1 : r.w0) + 'px';
-			if (jump) gsap.set(r.el, to); else gsap.to(r.el, {...to, duration: .9, ease: 'power2.inOut'});
+			const tgt = on ? r.end : r.from;
+			// a segment turning from across to down (or back) first thins to a line, then stretches: never a fat block
+			if ('height' in r.end) {
+				const thin = on ? {width: tgt.width} : {height: tgt.height};
+				const rest = {...tgt}; delete rest[on ? 'width' : 'height'];
+				gsap.timeline({overwrite: 'auto'}).to(r.el, {...thin, duration: D / 2, ease: 'power2.in'}).to(r.el, {...rest, duration: D / 2, ease: 'power2.out'});
+			} else gsap.to(r.el, {...tgt, duration: D, ease: 'power2.inOut', overwrite: 'auto'});
 		});
+		gsap.to(her, {scale: on ? 1.6 : 1, duration: D, ease: 'power2.inOut'});
+		gsap.to(herPill, {scale: on ? 1.6 : 1, x: on ? 60 : 0, y: on ? 58 : 0, duration: D, ease: 'power2.inOut'});
+		if (box._draw) box._draw.kill();
+		if (step === 6 && !jump) { const o = {p: 0}; drawBox(0); box._draw = gsap.to(o, {p: 1, duration: 1.3, delay: 1.4, ease: 'power1.inOut', onUpdate: () => drawBox(o.p)}); }
+		else drawBox(on ? 1 : 0);
 		const burg = step >= 10;
 		sec.classList.toggle('burg', burg);
 		clearTimeout(sec._bd);
