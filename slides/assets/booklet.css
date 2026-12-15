@@ -193,7 +193,7 @@ b { font-weight: var(--accent-weight); }
 
 /* ───────── v3: the path that works turns green (only the career line and the programme's mark) ───────── */
 :root { --success: #2F8A55; }
-.win.on { transition: background-color .9s ease var(--win, 0s), color .9s ease var(--win, 0s), box-shadow .9s ease var(--win, 0s) !important; }  /* only the green; motion.js times the entrance from --delay */
+.win.on { transition: background-color .9s var(--ease-in-out, cubic-bezier(.65, 0, .35, 1)) var(--win, 0s), color .9s var(--ease-in-out, cubic-bezier(.65, 0, .35, 1)) var(--win, 0s), box-shadow .9s var(--ease-in-out, cubic-bezier(.65, 0, .35, 1)) var(--win, 0s) !important; }  /* only the green; motion.js times the entrance from --delay */
 .path.win.on, .node.win.on, .career.win.on { background-color: var(--success); }
 .career.win.on { box-shadow: 0 0 0 8px rgba(47, 138, 85, .18); }
 .career-label.win.on { color: var(--success); }

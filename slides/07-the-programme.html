@@ -95,7 +95,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .node-label .s { font-size: 19px; color: var(--stone); margin-top: 6px; line-height: 1.25; }
 /* at the gap the road tightens: smaller stop names, the details under "On stage" leave */
 .node-label .t { transition: font-size .9s var(--ease-in-out); }
-.node-label .s { transition: opacity .5s ease, color 1s var(--ease-in-out); }
+.node-label .s { transition: opacity .5s var(--ease-in-out), color 1s var(--ease-in-out); }
 .slide.slim .node-label .t { font-size: 19px; }
 .slide.slim .node-label .s { opacity: 0; }
 .career { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--burgundy); }
@@ -215,7 +215,7 @@ section.slide.burg { --dash: var(--ivory); --dash-line: var(--ivory); --pale: va
 .need-row { transition: background-color .8s var(--ease-in-out); }
 .need-row .tx span.p { padding-left: 66px; }
 .need-row .tx span.p, .need-row .tx span.p span { color: #fff; }   /* room for its tick, so nothing moves */
-.need-row .ok { position: absolute; left: 44px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.4); transition: opacity .3s ease .7s, transform .5s var(--ease) .7s; }
+.need-row .ok { position: absolute; left: 44px; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; background: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.4); transition: opacity .3s var(--ease-in-out) .7s, transform .5s var(--ease) .7s; }
 .need-row.prog .ok { opacity: 1; transform: none; }
 .need-row .ok svg { width: 22px; height: 22px; fill: none; stroke: #EA4D4D; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .need-row .tx { display: grid; align-items: center; }
@@ -228,12 +228,12 @@ section.slide.burg { --dash: var(--ivory); --dash-line: var(--ivory); --pale: va
 /* her road ends where she wanted it to: the career, reached (the deck's green for a win, as on slide 2) */
 /* her career, reached: the dot turns into a star, white and shining on the burgundy, burgundy on white */
 .career .star { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 0; transform: scale(.3) rotate(-40deg);
-	transition: opacity .6s ease, transform 1s cubic-bezier(.34, 1.56, .64, 1), filter 1s ease; }
-.career .star path { fill: var(--burgundy); transition: fill .9s ease; }
-.career.ghost.won { border-color: transparent; transition: border-color .4s ease; }
+	transition: opacity .6s var(--ease-in-out), transform 1s cubic-bezier(.34, 1.56, .64, 1), filter 1s var(--ease-in-out); }
+.career .star path { fill: var(--burgundy); transition: fill .9s var(--ease-in-out); }
+.career.ghost.won { border-color: transparent; transition: border-color .4s var(--ease-in-out); }
 .career.won .star { opacity: 1; transform: none; }
-.career-label.ghost.won { color: var(--burgundy); transition: color .9s ease, text-shadow 1s ease; }
-.path.pale.won { background: var(--burgundy) !important; transition: background .9s ease; }
+.career-label.ghost.won { color: var(--burgundy); transition: color .9s var(--ease-in-out), text-shadow 1s var(--ease-in-out); }
+.path.pale.won { background: var(--burgundy) !important; transition: background .9s var(--ease-in-out); }
 .slide.burg .career .star path { fill: var(--ivory); }
 .slide.burg .career.won .star { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .9)) drop-shadow(0 0 22px rgba(255, 255, 255, .6)); }
 /* Career's pulse: star-shaped waves in a thin white line ripple out from the star and fade */
@@ -244,7 +244,7 @@ section.slide.burg { --dash: var(--ivory); --dash-line: var(--ivory); --pale: va
 .slide.burg .career-label.ghost.won { color: var(--ivory); text-shadow: 0 0 14px rgba(255, 255, 255, .7), 0 0 34px rgba(255, 255, 255, .4); }
 .slide.burg .path.pale.won { background: var(--ivory) !important; box-shadow: 0 0 10px rgba(255, 255, 255, .8); }
 /* the moment it all comes together (steps 13–14): the title, her, her pill and the programme's white frame shine */
-.mmdp-title .line span, .me, .pill, .gap-box { transition: text-shadow 1.2s ease, filter 1.2s ease, box-shadow 1.2s ease; }
+.mmdp-title .line span, .me, .pill, .gap-box { transition: text-shadow 1.2s var(--ease-in-out), filter 1.2s var(--ease-in-out), box-shadow 1.2s var(--ease-in-out); }
 .slide.shine .mmdp-title .line span { text-shadow: 0 0 18px rgba(255, 255, 255, .55), 0 0 46px rgba(255, 255, 255, .3); }
 .slide.shine .gap-box.prog { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .95)) drop-shadow(0 0 14px rgba(255, 255, 255, .6)); }
 /* the programme step: the slide turns to the brand burgundy (steps 10–14), back to white for her */

@@ -194,11 +194,11 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 @keyframes qbeat { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.12); } 36% { transform: scale(.97); } 52% { transform: scale(1.06); } 70% { transform: scale(1); } }
 @keyframes qring { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
 /* the artist's line leaves her frame in burgundy and greens smoothly along the way */
-.path.grad::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(47,138,85,0) 0, var(--success) 30%); opacity: 0; transition: opacity 1.4s ease var(--win, 0s); }
+.path.grad::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(47,138,85,0) 0, var(--success) 30%); opacity: 0; transition: opacity 1.4s var(--ease-in-out) var(--win, 0s); }
 .path.grad.win.on { background-color: var(--burgundy); }
 .path.grad.on::after { opacity: 1; }
-.path.won, .node.won, .career.won { background-color: var(--success); transition: background-color .9s ease; }
-.career-label.won { color: var(--success); transition: color .9s ease; }
+.path.won, .node.won, .career.won { background-color: var(--success); transition: background-color .9s var(--ease-in-out); }
+.career-label.won { color: var(--success); transition: color .9s var(--ease-in-out); }
 .path.pale { background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); }
 </style>
 <!-- the booklet identity: palette and type of the manual -->
