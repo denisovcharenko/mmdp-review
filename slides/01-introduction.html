@@ -191,7 +191,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 <body>
 <!-- Slide 1 of 11: Introduction. Press → to play each step, ← to go back. -->
 <div class="stage">
-<section class="slide dark">
+<section class="slide dark" style="background: #6B112A">
 	<svg class="circles" width="1920" height="1080" aria-hidden="true">
 		<g><circle class="disc" cx="1240" cy="1060" r="900"/><circle class="ring" cx="1240" cy="1060" r="900" pathLength="1" transform="rotate(-90 1240 1060)"/></g>
 		<g><circle class="disc" cx="1700" cy="640" r="560"/><circle class="ring" cx="1700" cy="640" r="560" pathLength="1" transform="rotate(-50 1700 640)"/></g>
@@ -424,16 +424,16 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		const fade = 1 - v.zoom;
 		// the globe is solid: the slide's own ground under it, so the background rings pass behind it, not through it
 		const gr = ctx.createLinearGradient(960 - 95, 0, 960 + 95, 1080);   // the ground: 170deg, #5C1628 → #6A1A2E → #7B1F35
-		gr.addColorStop(0, '#5C1628'); gr.addColorStop(.45, '#6A1A2E'); gr.addColorStop(1, '#7B1F35');
+		gr.addColorStop(0, '#6B112A'); gr.addColorStop(1, '#6B112A');   // the cover's ground: the darkest burgundy
 		ctx.globalAlpha = 1;   // solid from the very first frame, even while the globe itself fades in
 		ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(v.x, v.y, v.R, 0, Math.PI * 2); ctx.fill();
 		ctx.globalAlpha = v.a;
 		if (fade > 0) {
 			const g = ctx.createRadialGradient(v.x - v.R * .35, v.y - v.R * .35, v.R * .1, v.x, v.y, v.R);
-			g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,.015)');
+			g.addColorStop(0, 'rgba(194,33,76,.16)'); g.addColorStop(1, 'rgba(194,33,76,0)');
 			ctx.fillStyle = g; ctx.beginPath(); ctx.arc(v.x, v.y, v.R, 0, Math.PI * 2); ctx.fill();
-			ctx.strokeStyle = `rgba(255,255,255,${.35 * fade})`; ctx.lineWidth = 1.5; ctx.stroke();
-			ctx.strokeStyle = `rgba(255,255,255,${.09 * fade})`; ctx.lineWidth = 1;
+			ctx.strokeStyle = `rgba(194,33,76,${.55 * fade})`; ctx.lineWidth = 1.5; ctx.stroke();
+			ctx.strokeStyle = `rgba(194,33,76,${.22 * fade})`; ctx.lineWidth = 1;
 			for (let lon = -180; lon < 180; lon += 30) { ctx.beginPath(); let on = false; for (let lat = -90; lat <= 90; lat += 3) { const q = proj(lon, lat); if (q.z > 0) { on ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); on = true; } else on = false; } ctx.stroke(); }
 			for (let lat = -60; lat <= 60; lat += 30) { ctx.beginPath(); let on = false; for (let lon = -180; lon <= 180; lon += 3) { const q = proj(lon, lat); if (q.z > 0) { on ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); on = true; } else on = false; } ctx.stroke(); }
 		}
@@ -443,7 +443,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 				const q = proj(arr[i], arr[i + 1]);
 				if (q.z <= 0.02 || q.x < -20 || q.x > 1940 || q.y < -20 || q.y > 1100) continue;
 				const b = boost(Math.hypot(q.x - v.x, q.y - v.y), v.t);
-				ctx.fillStyle = b > .05 ? `rgb(255,${Math.round(197 + 34 * b)},${Math.round(208 + 28 * b)})` : '#F2C5D0';
+				ctx.fillStyle = b > .05 ? `rgb(${Math.round(194 + 61 * b)},${Math.round(33 + 180 * b)},${Math.round(76 + 150 * b)})` : '#C2214C';   // land in the booklet's bright burgundy, the wave from Monaco lightens it
 				ctx.globalAlpha = Math.min(1, a * v.a * ((.25 + .6 * q.z) * (q.x < 980 ? Math.max(.1, (q.x - 760) / 220) : 1) + .22 * b));
 				ctx.beginPath(); ctx.arc(q.x, q.y, r * (.6 + .4 * q.z) * (1 + .32 * b), 0, Math.PI * 2); ctx.fill();
 			}
