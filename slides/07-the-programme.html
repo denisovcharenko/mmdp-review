@@ -231,10 +231,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* Career's pulse: star-shaped waves in a thin white line ripple out from the star and fade */
 .career .wave { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 0; pointer-events: none; overflow: visible; }
 .career .wave path { fill: none; stroke: var(--ivory); stroke-width: .7; vector-effect: non-scaling-stroke; }
-.slide.burg .career.won .wave { animation: star-wave 4.2s linear infinite; }
-.slide.burg .career.won .star { animation: star-breathe 4.2s ease-in-out infinite; }
-@keyframes star-wave { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .55; } 100% { transform: scale(3.4); opacity: 0; } }
-@keyframes star-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
+.career.won .star { scale: var(--breath, 1); }
+
 .slide.burg .career-label.ghost.won { color: var(--ivory); text-shadow: 0 0 14px rgba(255, 255, 255, .7), 0 0 34px rgba(255, 255, 255, .4); }
 .slide.burg .path.pale.won { background: var(--ivory) !important; box-shadow: 0 0 10px rgba(255, 255, 255, .8); }
 /* the moment it all comes together (steps 13–14): the title, her, her pill and the programme's white frame shine */
@@ -317,15 +315,15 @@ section.slide.light.burg { background: transparent !important; }
 	<!-- Steps 2–4 · her road, one stop per click; Step 5 · every stop ticked -->
 	<div class="path draw linear" data-step="2" data-to="364,599.25,110," style="left: 244px; top: 599.25px; width: 176px; --delay: 0s; --dur: .9s"></div>
 	<div class="node pop" data-step="2" data-to="474,600,," style="left: 420px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
-	<div class="node-label" data-step="2" data-to="474,628,," style="left: 420px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">Académie Rainier III</div></div>
+	<div class="node-label" data-step="2" data-to="474,628,," style="left: 420px; top: 628px; --delay: 1.44s; --dur: .67s"><div class="t">Académie Rainier III</div></div>
 	<div class="tick pop" data-step="5" data-to="474,558,," style="left: 420px; top: 558px; --delay: 0.10s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
 	<div class="path draw linear" data-step="3" data-to="474,599.25,194," style="left: 420px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
 	<div class="node pop" data-step="3" data-to="668,600,," style="left: 685px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
-	<div class="node-label" data-step="3" data-to="668,628,," style="left: 685px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">A grant for a first EP</div></div>
+	<div class="node-label" data-step="3" data-to="668,628,," style="left: 685px; top: 628px; --delay: 1.44s; --dur: .67s"><div class="t">A grant for a first EP</div></div>
 	<div class="tick pop" data-step="5" data-to="668,558,," style="left: 685px; top: 558px; --delay: 0.35s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
 	<div class="path draw linear" data-step="4" data-to="668,599.25,194," style="left: 685px; top: 599.25px; width: 265px; --delay: 0s; --dur: .9s"></div>
 	<div class="node pop" data-step="4" data-to="862,600,," style="left: 950px; top: 600px; --delay: 0.99s; --dur: .53s"></div>
-	<div class="node-label" data-step="4" data-to="862,628,," style="left: 950px; top: 628px; --delay: 1.14s; --dur: .67s"><div class="t">On stage</div><div class="s">Les Talents du Fort</div><div class="s">Expo 2027 Belgrade</div></div>
+	<div class="node-label" data-step="4" data-to="862,628,," style="left: 950px; top: 628px; --delay: 1.44s; --dur: .67s"><div class="t">On stage</div><div class="s">Les Talents du Fort</div><div class="s">Expo 2027 Belgrade</div></div>
 	<div class="tick pop" data-step="5" data-to="862,558,," style="left: 950px; top: 558px; --delay: 0.60s; --dur: .53s"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div>
 
 	<!-- Step 6 · and then the gap: what is missing, and a career out of reach -->
@@ -578,6 +576,24 @@ section.slide.light.burg { background: transparent !important; }
 			gsap.fromTo(words, {yPercent: 60, opacity: 0, scale: 1.25, filter: 'blur(18px)'},
 				{yPercent: 0, opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.5, ease: 'expo.out', stagger: .14, delay: .35, clearProps: 'filter,transform'});
 		} else gsap.set(words, {clearProps: 'all'});
+	});
+})();
+// Career breathes: a slow in-breath, one or two soft star-shaped waves leave it at the top, a slow out-breath, then rest
+(() => {
+	const sec = document.querySelector('section.slide'), star = document.querySelector('.career .star');
+	const waves = [...document.querySelectorAll('.career .wave')];
+	if (!star || !waves.length) return;
+	gsap.set(waves, {opacity: 0, scale: 1, transformOrigin: '50% 50%'});
+	const tl = gsap.timeline({paused: true, repeat: -1, repeatDelay: 2.2})
+		.to(star, {'--breath': 1.07, duration: 2.2, ease: 'sine.inOut'}, 0)
+		.fromTo(waves[0], {scale: 1, opacity: .5}, {scale: 2.6, opacity: 0, duration: 3.4, ease: 'sine.out'}, 1.7)
+		.fromTo(waves[1], {scale: 1, opacity: .3}, {scale: 2.1, opacity: 0, duration: 3.4, ease: 'sine.out'}, 2.3)
+		.to(star, {'--breath': 1, duration: 2.6, ease: 'sine.inOut'}, 2.2);
+	let wait = 0;
+	document.addEventListener('slidestep', (e) => {
+		clearTimeout(wait);
+		if (e.detail.step >= 13) wait = setTimeout(() => tl.play(0), e.detail.jump ? 300 : 2200);   // after the star has lit up
+		else { tl.pause(0); gsap.set(waves, {opacity: 0}); gsap.set(star, {'--breath': 1}); }
 	});
 })();
 </script>
