@@ -177,7 +177,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 /* ───────── This slide ───────── */
 /* the world map, settling slowly towards Monaco */
-.map { position: absolute; left: 0; top: 210px; width: 1920px; height: 780px; transform-origin: 1625px 409px; animation: settle 10s var(--ease-in-out) both; --map: #9E2C49; }
+.map { position: absolute; left: 0; top: 210px; width: 1920px; height: 780px; --map: #9E2C49; }
+/* the slow zoom lives on its own layer: the map itself has an entrance (GSAP) on transform, and the two snapped against each other */
+.map-zoom { position: absolute; inset: 0; transform-origin: 1625px 409px; animation: settle 10s var(--ease-in-out) both; }
 @keyframes settle { from { transform: scale(1.08); } }
 #map { position: absolute; left: 0; top: 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 74%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 74%, transparent 100%); }
 .arcs { position: absolute; left: 0; top: 0; overflow: visible; }
@@ -213,7 +215,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 <!-- Slide 5 of 11: So they leave. Press → to play each step, ← to go back. -->
 <div class="stage">
 <section class="slide dark" data-exit-to="light" data-exit-shape="wipe">
-	<div class="map fade" data-step="0">
+	<div class="map fade" data-step="0"><div class="map-zoom">
 		<!-- the map picture (assets/map.png) is painted in the --map colour by the script at the end -->
 		<canvas id="map" width="1920" height="780"></canvas>
 
@@ -232,7 +234,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		<!-- Monaco -->
 		<div class="mdot pop" id="mc-dot" data-step="0" style="left: 1618px; top: 402px; width: 14px; height: 14px; background: #fff; box-shadow: 0 0 0 7px rgba(255,255,255,.22); --delay: .73s; --dur: .8s"></div>
 		<div class="abs here" data-step="0" style="left: 1643px; top: 415px; --delay: 1s"><span class="flag" style="width: 25px; height: 20px" title="MC"><svg viewBox="0 0 5 4" preserveAspectRatio="none"><rect width="5" height="2" fill="#CE1126"/><rect y="2" width="5" height="2" fill="#fff"/></svg></span>MONACO</div>
-	</div>
+	</div></div>
 	<div class="shade"></div>
 
 	<div class="abs headline" style="left: var(--margin); top: 150px; font-size: 72px">

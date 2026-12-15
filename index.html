@@ -149,20 +149,28 @@ function open(i, atEnd, cut, rise, wipe, canvas) {
 			const oldMeta = old.contentDocument && old.contentDocument.querySelector('.meta');
 			const newMeta = f.contentDocument && f.contentDocument.querySelector('.meta');
 			const og = old.contentWindow.gsap, ng = f.contentWindow.gsap;
-			if (newMeta && ng) ng.set(newMeta, {x: -far, transition: 'none'});
+			// the heads are held in place from this one tween, in the same frame as the slides move: driven by each
+			// slide's own clock they ran a frame apart from the pan and shuddered at full speed
+			const hold = (meta, el) => { if (meta) meta.style.transform = `translateX(${-gsap.getProperty(el, 'xPercent') / 100 * far}px)`; };
+			if (newMeta) newMeta.style.transition = 'none';
 			if (oldMeta) oldMeta.style.transition = 'none';   // the new head rides exactly where the old one sits
-			go();
+			hold(newMeta, f);
 			const D = 1.5, E = 'power2.inOut';
-			const tl = gsap.timeline({onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
-			tl.to(f, {xPercent: 0, duration: D, ease: E}, 0)
-				.to(old, {xPercent: -100, duration: D, ease: E}, 0);
-			if (oldMeta && og) og.to(oldMeta, {x: far, duration: D, ease: E});
-			if (newMeta && ng) {
-				ng.to(newMeta, {x: 0, duration: D, ease: E});
+			const start = () => {
+				go();
+				const tl = gsap.timeline({onUpdate: () => { hold(newMeta, f); hold(oldMeta, old); },
+					onComplete: () => { if (newMeta) newMeta.style.transform = ''; old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
+				tl.to(f, {xPercent: 0, duration: D, ease: E, force3D: true}, 0)
+					.to(old, {xPercent: -100, duration: D, ease: E, force3D: true}, 0);
 				// only the section label differs: it changes as the canvas settles
-				const lab = newMeta.children[2], oldLab = oldMeta && oldMeta.children[2];
-				if (lab && oldLab) { ng.fromTo(lab, {opacity: 0}, {opacity: 1, duration: .5, delay: D - .45}); og.to(oldLab, {opacity: 0, duration: .45, delay: D - .55}); }
-			}
+				const lab = newMeta && newMeta.children[2], oldLab = oldMeta && oldMeta.children[2];
+				if (lab && oldLab && ng && og) { ng.fromTo(lab, {opacity: 0}, {opacity: 1, duration: .5, delay: D - .45}); og.to(oldLab, {opacity: 0, duration: .45, delay: D - .55}); }
+			};
+			// warm the incoming slide first: its pictures decoded and its layer painted, so the pan never waits on them
+			f.style.willChange = old.style.willChange = 'transform';
+			const imgs = [...f.contentDocument.images].map((im) => im.decode ? im.decode().catch(() => {}) : null);
+			Promise.race([Promise.all(imgs), new Promise((r) => setTimeout(r, 400))])
+				.then(() => requestAnimationFrame(() => requestAnimationFrame(start)));
 			return;
 		}
 		// wipe: once the panel covers the screen, it carries on up and the next slide rises in under it

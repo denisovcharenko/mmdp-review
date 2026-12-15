@@ -77,6 +77,9 @@
 			bloom.style.opacity = 0;
 			const mask = () => { const m = `radial-gradient(circle at ${v.x}px ${v.y}px, transparent ${v.rad}px, #000 ${v.rad + v.soft}px)`; bloom.style.webkitMaskImage = m; bloom.style.maskImage = m; };
 			bloom.style.clipPath = 'none';
+			// the dark lies on the stage, a little past the slide: on the slide itself it missed the last row of
+			// pixels at fractional scales and left a light hairline at the frame's edge. She (z 95) stays in front
+			slide.parentElement.appendChild(bloom); bloom.style.inset = '-6px';
 			mover.style.transition = 'none';   // its CSS transform transition would trail GSAP and hold her back until the dark had come
 			mover.style.zIndex = 95;   // she stays in front; the whole page behind her simply fades to black
 			const cur = getComputedStyle(mover).transform;
