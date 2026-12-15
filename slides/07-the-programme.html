@@ -88,7 +88,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .path { position: absolute; height: 1.5px; background: var(--burgundy); }
 .path.dash { background: repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px); }
 .node { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--burgundy); }
-.node-label { position: absolute; width: 250px; margin-left: -7px; color: var(--text); --y: 14px; }
+.node-label { position: absolute; width: 250px; margin-left: -7px; color: var(--text); --y: 14px; --win: 1; }   /* --win: the entrance keeps its own --delay although the colour transition below replaces the transition list */
 .slide .tick { z-index: 2; }
 .node-label .t { font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
 .node-label .s { font-size: 19px; color: var(--stone); margin-top: 6px; line-height: 1.25; }

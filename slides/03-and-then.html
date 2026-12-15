@@ -509,6 +509,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	document.addEventListener('slidestep', (e) => {
 		step = e.detail.step; still = '';
 		t0 = performance.now() - (e.detail.jump ? 1e7 : 0);
+		window._autoOut = !!e.detail.jump;   // landing here by a jump: wait for → as usual
 	});
 
 	const state = (t) => {
@@ -715,6 +716,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		const t = (now - t0) / 1000;
 		// once everything has settled the picture no longer changes: stop redrawing it
 		const settled = step < 2 || (step === 2 && t > 10.4) || (step === 3 && t > 11.2) || (step > 3 && t > 3);
+		// the lens has turned white: no hold, the next slide opens straight out of it (as if → was pressed)
+		if (step === 3 && t > 11.05 && !window._autoOut && window.parent !== window) { window._autoOut = true; document.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true})); }
 		if (settled && still === `${step}`) return;
 		if (settled) still = `${step}`;
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
