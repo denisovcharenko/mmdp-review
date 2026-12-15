@@ -230,7 +230,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .slide.shine .gap-box.prog { box-shadow: inset 0 0 0 3px var(--ivory), 0 0 10px 1px rgba(255, 255, 255, .95), 0 0 30px 4px rgba(255, 255, 255, .6), 0 0 70px 10px rgba(255, 255, 255, .3); }
 /* the programme step: the slide turns to the brand burgundy (steps 10–14), back to white for her */
 section.slide { transition: background-color 1s var(--ease-in-out); }
-section.slide.light.burg { background: var(--burgundy); }
+/* the burgundy ground is the booklet's three burgundies as one gradient; it fades in as a layer, then the slide itself takes it (so the window around follows) */
+.burg-ground { position: absolute; inset: 0; background: linear-gradient(160deg, #6B112A 0%, #871735 55%, #C2214C 100%); opacity: 0; transition: opacity 1s var(--ease-in-out); pointer-events: none; }
+section.slide.light.burg .burg-ground { opacity: 1; }
+section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, #871735 55%, #C2214C 100%); }
 .slide .meta div, .slide .meta .name, .slide .headline, .slide .headline b, .node-label, .node-label .s, .caption, .caption b { transition: color 1s var(--ease-in-out); }
 .slide .path, .slide .node { transition: background-color 1s var(--ease-in-out); }
 .slide.burg .meta div, .slide.burg .meta .name, .slide.burg .headline, .slide.burg .headline b, .slide.burg .node-label, .slide.burg .caption, .slide.burg .caption b { color: var(--ivory); }
@@ -269,6 +272,7 @@ section.slide.light.burg { background: var(--burgundy); }
 <!-- Slide 7 of 11: The programme. Press → to play each step, ← to go back. -->
 <div class="stage">
 <section class="slide light" data-exit-to="dark" data-exit-from='.gap-box' data-exit-shape="card" data-exit-tint="var(--burgundy)">
+	<div class="burg-ground" aria-hidden="true"></div>
 	<svg class="circles" width="1920" height="1080" aria-hidden="true">
 		<g><circle class="disc" cx="520" cy="620" r="640"/><circle class="ring" cx="520" cy="620" r="640" pathLength="1" transform="rotate(-90 520 620)"/></g>
 		<g><circle class="disc" cx="700" cy="700" r="470"/><circle class="ring" cx="700" cy="700" r="470" pathLength="1" transform="rotate(-50 700 700)"/></g>
@@ -488,7 +492,12 @@ section.slide.light.burg { background: var(--burgundy); }
 			const to = {left: (on ? r.x1 : r.x0) + 'px'}; if (r.w1) to.width = (on ? r.w1 : r.w0) + 'px';
 			if (jump) gsap.set(r.el, to); else gsap.to(r.el, {...to, duration: .9, ease: 'power2.inOut'});
 		});
-		sec.classList.toggle('burg', step >= 10);
+		const burg = step >= 10;
+		sec.classList.toggle('burg', burg);
+		clearTimeout(sec._bd);
+		if (!burg) sec.classList.remove('burg-done');
+		else if (jump) sec.classList.add('burg-done');
+		else sec._bd = setTimeout(() => sec.classList.add('burg-done'), 1000);
 		sec.classList.toggle('shine', step >= 13);
 	});
 })();
