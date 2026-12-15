@@ -568,6 +568,8 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			c.drawImage(glowOf(col), x - gs / 2, y - gs / 2, gs, gs);
 			if (toDot >= 1) return;
 		}
+		// a solid black disc under each artist, so the background circles' lines pass behind the faces, not through them
+		c.globalAlpha = (1 - toDot) * Math.min(1, alpha * 3); c.fillStyle = '#000'; c.beginPath(); c.arc(x, y, rr + 1, 0, Math.PI * 2); c.fill();
 		c.globalAlpha = alpha * (1 - toDot);
 		if (portrait(c, x, y, rr, face, col)) return;
 		c.lineWidth = Math.max(1.2, rr * .07);
