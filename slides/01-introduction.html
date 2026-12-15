@@ -424,13 +424,13 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		const fade = 1 - v.zoom;
 		// the globe is solid: the slide's own ground under it, so the background rings pass behind it, not through it
 		const gr = ctx.createLinearGradient(960 - 95, 0, 960 + 95, 1080);   // the ground: 170deg, #5C1628 → #6A1A2E → #7B1F35
-		gr.addColorStop(0, '#6B112A'); gr.addColorStop(1, '#6B112A');   // the cover's ground: the darkest burgundy
+		gr.addColorStop(0, '#80183A'); gr.addColorStop(1, '#74142F');   // the sphere a shade lighter than the ground (#6B112A), so it reads as a body
 		ctx.globalAlpha = 1;   // solid from the very first frame, even while the globe itself fades in
 		ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(v.x, v.y, v.R, 0, Math.PI * 2); ctx.fill();
 		ctx.globalAlpha = v.a;
 		if (fade > 0) {
 			const g = ctx.createRadialGradient(v.x - v.R * .35, v.y - v.R * .35, v.R * .1, v.x, v.y, v.R);
-			g.addColorStop(0, 'rgba(255,255,255,.035)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+			g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
 			ctx.fillStyle = g; ctx.beginPath(); ctx.arc(v.x, v.y, v.R, 0, Math.PI * 2); ctx.fill();
 			ctx.strokeStyle = `rgba(255,255,255,${.1 * fade})`; ctx.lineWidth = 1.6;   // the rim: like the background circles ctx.stroke();
 			ctx.strokeStyle = `rgba(255,255,255,${.06 * fade})`; ctx.lineWidth = 1;
