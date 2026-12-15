@@ -430,10 +430,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		ctx.globalAlpha = v.a;
 		if (fade > 0) {
 			const g = ctx.createRadialGradient(v.x - v.R * .35, v.y - v.R * .35, v.R * .1, v.x, v.y, v.R);
-			g.addColorStop(0, 'rgba(194,33,76,.16)'); g.addColorStop(1, 'rgba(194,33,76,0)');
+			g.addColorStop(0, 'rgba(255,255,255,.035)'); g.addColorStop(1, 'rgba(255,255,255,0)');
 			ctx.fillStyle = g; ctx.beginPath(); ctx.arc(v.x, v.y, v.R, 0, Math.PI * 2); ctx.fill();
-			ctx.strokeStyle = `rgba(194,33,76,${.55 * fade})`; ctx.lineWidth = 1.5; ctx.stroke();
-			ctx.strokeStyle = `rgba(194,33,76,${.22 * fade})`; ctx.lineWidth = 1;
+			ctx.strokeStyle = `rgba(255,255,255,${.1 * fade})`; ctx.lineWidth = 1.6;   // the rim: like the background circles ctx.stroke();
+			ctx.strokeStyle = `rgba(255,255,255,${.06 * fade})`; ctx.lineWidth = 1;
 			for (let lon = -180; lon < 180; lon += 30) { ctx.beginPath(); let on = false; for (let lat = -90; lat <= 90; lat += 3) { const q = proj(lon, lat); if (q.z > 0) { on ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); on = true; } else on = false; } ctx.stroke(); }
 			for (let lat = -60; lat <= 60; lat += 30) { ctx.beginPath(); let on = false; for (let lon = -180; lon <= 180; lon += 3) { const q = proj(lon, lat); if (q.z > 0) { on ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); on = true; } else on = false; } ctx.stroke(); }
 		}
@@ -443,7 +443,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 				const q = proj(arr[i], arr[i + 1]);
 				if (q.z <= 0.02 || q.x < -20 || q.x > 1940 || q.y < -20 || q.y > 1100) continue;
 				const b = boost(Math.hypot(q.x - v.x, q.y - v.y), v.t);
-				ctx.fillStyle = b > .05 ? `rgb(${Math.round(194 + 61 * b)},${Math.round(33 + 180 * b)},${Math.round(76 + 150 * b)})` : '#C2214C';   // land in the booklet's bright burgundy, the wave from Monaco lightens it
+				ctx.fillStyle = b > .05 ? `rgb(${Math.round(234 + 21 * b)},${Math.round(77 + 150 * b)},${Math.round(77 + 150 * b)})` : '#EA4D4D';   // land in the booklet's coral, the wave from Monaco lightens it
 				ctx.globalAlpha = Math.min(1, a * v.a * ((.25 + .6 * q.z) * (q.x < 980 ? Math.max(.1, (q.x - 760) / 220) : 1) + .22 * b));
 				ctx.beginPath(); ctx.arc(q.x, q.y, r * (.6 + .4 * q.z) * (1 + .32 * b), 0, Math.PI * 2); ctx.fill();
 			}
