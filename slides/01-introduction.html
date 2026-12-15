@@ -430,7 +430,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			return {x: v.x + v.R * cp * Math.sin(l), y: v.y - v.R * (c0 * sp - s0 * cp * cl), z: s0 * sp + c0 * cp * cl};
 		};
 		ctx.globalAlpha = v.a;
-		const fade = 1 - v.zoom;
+		const fz = clamp(v.zoom / .8), fade = 1 - fz * fz * (3 - 2 * fz);   // the sphere's sheen, outline and grid dissolve smoothly as it grows (gone by 80% of the zoom)
 		// the globe is solid: the slide's own ground under it, so the background rings pass behind it, not through it
 		const gr = ctx.createLinearGradient(960 - 95, 0, 960 + 95, 1080);   // the ground: 170deg, #5C1628 → #6A1A2E → #7B1F35
 		gr.addColorStop(0, C.sphereTop); gr.addColorStop(1, C.sphereBottom);   // the sphere a shade lighter than the ground (#6B112A), so it reads as a body
@@ -439,7 +439,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		ctx.globalAlpha = v.a;
 		if (fade > 0) {
 			const g = ctx.createRadialGradient(v.x - v.R * .35, v.y - v.R * .35, v.R * .1, v.x, v.y, v.R);
-			g.addColorStop(0, `rgba(255,255,255,${C.shine})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+			g.addColorStop(0, `rgba(255,255,255,${C.shine * fade})`); g.addColorStop(1, 'rgba(255,255,255,0)');
 			ctx.fillStyle = g; ctx.beginPath(); ctx.arc(v.x, v.y, v.R, 0, Math.PI * 2); ctx.fill();
 			ctx.strokeStyle = rgba(C.rim, C.rimAlpha * fade); ctx.lineWidth = 1.6; ctx.stroke();   // the rim: like the background circles
 			ctx.strokeStyle = rgba(C.grid, C.gridAlpha * fade); ctx.lineWidth = 1;
