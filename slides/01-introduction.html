@@ -191,7 +191,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 <body>
 <!-- Slide 1 of 11: Introduction. Press → to play each step, ← to go back. -->
 <div class="stage">
-<section class="slide dark" style="background: #6B112A">
+<section class="slide dark" style="background: linear-gradient(170deg, #5C1628 0%, #6A1A2E 45%, #7B1F35 100%)">
 	<svg class="circles" width="1920" height="1080" aria-hidden="true">
 		<g><circle class="disc" cx="1240" cy="1060" r="900"/><circle class="ring" cx="1240" cy="1060" r="900" pathLength="1" transform="rotate(-90 1240 1060)"/></g>
 		<g><circle class="disc" cx="1700" cy="640" r="560"/><circle class="ring" cx="1700" cy="640" r="560" pathLength="1" transform="rotate(-50 1700 640)"/></g>
@@ -391,9 +391,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	const dive = {k: 1, fade: 1};     // the outro's extra zoom and the map's fade
 	// the globe's colours, in one place (tools/globe-tuner.js edits them live on localhost with ?tune)
 	const C = window.GLOBE_COLORS = Object.assign({
-		sphereTop: '#80183A', sphereBottom: '#74142F', shine: .07,
-		rim: '#FFFFFF', rimAlpha: .1, grid: '#FFFFFF', gridAlpha: .06,
-		dots: '#EA4D4D', dotsAlpha: 1, wave: '#FFE3E3',
+		sphereTop: '#5C1628', sphereBottom: '#7B1F35', shine: .07,   // as in the highlight version the client liked
+		rim: '#FFFFFF', rimAlpha: .35, grid: '#FFFFFF', gridAlpha: .09,
+		dots: '#F2C5D0', dotsAlpha: 1, wave: '#FFE7EC',
 	}, window.GLOBE_COLORS || {});
 	const rgb = (h) => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
 	const rgba = (h, a) => `rgba(${rgb(h).join(',')},${a})`;
