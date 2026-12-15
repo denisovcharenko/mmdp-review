@@ -77,6 +77,7 @@
 			bloom.style.opacity = 0;
 			const mask = () => { const m = `radial-gradient(circle at ${v.x}px ${v.y}px, transparent ${v.rad}px, #000 ${v.rad + v.soft}px)`; bloom.style.webkitMaskImage = m; bloom.style.maskImage = m; };
 			bloom.style.clipPath = 'none';
+			mover.style.transition = 'none';   // its CSS transform transition would trail GSAP and hold her back until the dark had come
 			mover.style.zIndex = 95;   // she stays in front; the whole page behind her simply fades to black
 			const cur = getComputedStyle(mover).transform;
 			const tl2 = gsap.timeline({onComplete: done});

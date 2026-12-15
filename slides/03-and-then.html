@@ -703,11 +703,17 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2;
 			ctx.beginPath(); ctx.arc(L.x, L.y, R, 0, Math.PI * 2); ctx.stroke();
 		}
-		// the handle, glass too
-		const hx = L.x + R * .72, hy = L.y + R * .72;
-		ctx.lineCap = 'round';
-		ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 22;
-		ctx.beginPath(); ctx.moveTo(hx + 6, hy + 6); ctx.lineTo(hx + 86, hy + 86); ctx.stroke();
+		// the handle, frosted glass: the crowd behind it blurred, under a faint white tint
+		const hx = L.x + R * .72, hy = L.y + R * .72, a = Math.PI / 4, hr = 11;
+		const ax = hx + 6, ay = hy + 6, bx = hx + 86, by = hy + 86;
+		ctx.save();
+		ctx.beginPath(); ctx.arc(ax, ay, hr, a + Math.PI / 2, a + Math.PI * 1.5); ctx.arc(bx, by, hr, a - Math.PI / 2, a + Math.PI / 2); ctx.closePath();
+		ctx.clip();
+		ctx.filter = 'blur(7px)';
+		ctx.drawImage(canvas, ax - 40, ay - 40, 120, 120, ax - 40, ay - 40, 120, 120);   // the canvas itself, behind the handle
+		ctx.filter = 'none';
+		ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(ax - 20, ay - 20, 120, 120);
+		ctx.restore();
 		ctx.restore();
 	};
 
