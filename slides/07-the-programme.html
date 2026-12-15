@@ -181,17 +181,17 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .me { position: absolute; width: 200px; height: 200px; }
 .tick { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--success); display: grid; place-items: center; }
 .tick svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.gap-box { position: absolute; left: 1050px; top: 330px; width: 660px; height: 540px; border-radius: 10px;
+.gap-box { position: absolute; left: 1050px; top: 330px; width: 660px; height: 539px; border-radius: 10px;
 	background: repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px) top / 100% 2px no-repeat,
 		repeating-linear-gradient(90deg, var(--burgundy) 0 8px, transparent 8px 16px) bottom / 100% 2px no-repeat,
 		repeating-linear-gradient(0deg, var(--burgundy) 0 8px, transparent 8px 16px) left / 2px 100% no-repeat,
 		repeating-linear-gradient(0deg, var(--burgundy) 0 8px, transparent 8px 16px) right / 2px 100% no-repeat, #fff;
 	box-shadow: inset 0 0 0 0 var(--rose); transition: box-shadow .9s var(--ease-in-out), opacity 1s var(--ease-in-out), transform 1s var(--ease-in-out); }
 /* the gap becomes the programme: a solid frame in the brand rose */
-.gap-box.prog { background: #fff; box-shadow: inset 0 0 0 2.5px var(--rose); }
+.gap-box.prog { background: #fff; box-shadow: inset 0 0 0 3px var(--rose); }
 .prog-label { position: absolute; left: 1150px; width: 560px; top: 348px; text-align: center; font-family: var(--font-accent); font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
 /* what is missing, then what the programme brings, then what it brought her: one burgundy row each, in the brand's type */
-.need-row { position: absolute; left: 1054px; width: 652px; height: 174px; border-radius: 7px; padding: 0 44px; box-sizing: border-box;
+.need-row { position: absolute; left: 1058px; width: 644px; height: 171px; border-radius: 7px; padding: 0 44px; box-sizing: border-box;
 	display: grid; align-items: center; background-color: var(--burgundy); transition: background-color .8s var(--ease-in-out); }
 /* the programme's rows: white, with the deck's green tick and green text, fading in over the burgundy */
 .need-row::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0; transition: opacity .8s var(--ease-in-out); }
@@ -241,7 +241,7 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 .slide.burg .path:not(.dash):not(.pale), .slide.burg .node { background-color: var(--ivory); }
 .slide.burg .path.dash, .slide.burg .path.pale:not(.won) { background: repeating-linear-gradient(90deg, var(--ivory) 0 8px, transparent 8px 16px) !important; }
 .slide.burg .career.ghost:not(.won) { border-color: var(--ivory); }
-.slide.burg .gap-box.prog { background: transparent; box-shadow: inset 0 0 0 2.5px var(--ivory); }
+.slide.burg .gap-box.prog { background: transparent; box-shadow: inset 0 0 0 3px var(--ivory); }
 .need-row { box-shadow: inset 0 0 0 0 transparent; }
 .slide.burg .need-row:not(.prog) { box-shadow: inset 0 0 0 1.5px rgba(255, 246, 238, .3); }
 /* the circles are outlines only on this slide, already on white, so nothing fades out when it turns burgundy */
@@ -271,7 +271,7 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 <body>
 <!-- Slide 7 of 11: The programme. Press → to play each step, ← to go back. -->
 <div class="stage">
-<section class="slide light" data-exit-to="dark" data-exit-from='.gap-box' data-exit-shape="card" data-exit-tint="var(--burgundy)">
+<section class="slide light" data-exit-to="dark" data-exit-shape="wipe">
 	<div class="burg-ground" aria-hidden="true"></div>
 	<svg class="circles" width="1920" height="1080" aria-hidden="true">
 		<g><circle class="disc" cx="520" cy="620" r="640"/><circle class="ring" cx="520" cy="620" r="640" pathLength="1" transform="rotate(-90 520 620)"/></g>
@@ -317,10 +317,10 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 
 
 	<!-- Steps 7–9 · what is missing, one per click; 11–13 · what the programme brings for each; 16–18 · what it brought her -->
-	<div class="need-row" data-step="7" data-class="11:prog" style="top: 334px; --delay: .1s">
+	<div class="need-row" data-step="7" data-class="11:prog" style="top: 338px; --delay: .1s">
 		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="7" data-out="11" style="--delay: 0s; --dur: .2s">Someone to support the artists</span><span class="p" data-step="11" style="--delay: .75s">Artist Accelerator</span></div>
 	</div>
-	<div class="need-row" data-step="8" data-class="12:prog" style="top: 512px; --delay: .1s">
+	<div class="need-row" data-step="8" data-class="12:prog" style="top: 514px; --delay: .1s">
 		<div class="ok"><svg viewBox="0 0 16 16"><path d="M3.5 8.5 L6.8 11.5 L12.5 4.8"/></svg></div><div class="tx"><span data-step="8" data-out="12" style="--delay: 0s; --dur: .2s">Access to the industry</span><span class="p" data-step="12" style="--delay: .75s">Monaco Music Week</span></div>
 	</div>
 	<div class="need-row" data-step="9" data-class="13:prog" style="top: 690px; --delay: .1s">
