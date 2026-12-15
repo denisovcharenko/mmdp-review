@@ -94,20 +94,24 @@
 		}
 		const tl = gsap.timeline({onComplete: done});
 		const keep = slide.hasAttribute('data-exit-keep');   // keep the scene: the next slide opens out of the lens over it
-		if (!keep) tl.to(rest, {opacity: 0, duration: .6, ease: 'power1.inOut'}, 0);
-		if (o.el && !card) tl.to(o.el, {scale: 1.06, duration: .5, ease: 'sine.inOut', transformOrigin: '50% 50%'}, 0);
+		if (!keep) tl.to(rest, {opacity: 0, duration: .5, ease: 'power2.inOut'}, 0);
+		if (o.el && !card) tl.to(o.el, {scale: 1.04, duration: .4, ease: 'power2.out', transformOrigin: '50% 50%'}, 0);
 		if (card) {
 			// the colour first fills the card in its own shape (its arch included), then morphs out to the full screen
+			// one movement: the colour floods the card quickly and, before it has settled, the card is already opening out
 			tl.set(bloom, {opacity: 0}, 0)
-				.to(bloom, {opacity: 1, duration: 1, ease: 'sine.inOut'}, .2)
-				.to(p, {t: 0, l: 0, b: 0, r: 0, c1: 0, c2: 0, c3: 0, c4: 0, duration: 1.3, ease: 'power3.inOut', onUpdate: paint}, 1.05)
-			if (melt) tl.to(melt, {opacity: 1, duration: .8, ease: 'sine.inOut'}, 2.2);
+				.to(bloom, {opacity: 1, duration: .45, ease: 'power2.out'}, .05)
+				.to(p, {t: 0, l: 0, b: 0, r: 0, c1: 0, c2: 0, c3: 0, c4: 0, duration: 1.1, ease: 'expo.inOut', onUpdate: paint}, .3);
+			if (melt) tl.to(melt, {opacity: 1, duration: .55, ease: 'power1.inOut'}, 1.1);
 		} else {
 			// out of her white disc: the white settles on her first, then opens out gently over the whole slide
-			if (o.hero) tl.set(bloom, {opacity: 0}, 0).to(bloom, {opacity: 1, duration: 1.1, ease: 'sine.inOut'}, 0)
-				.to(p, {rad: far, duration: 2, ease: 'power2.inOut', onUpdate: paint}, .9);
+			// one movement, no fade and no hold: solid white wells up from the centre of the disc, fills it, and
+			// carries straight on out over the whole slide, gathering speed (the second tween takes over before the first ends)
+			if (o.hero) { const r0 = p.rad; p.rad = 0; paint();
+				tl.to(p, {rad: r0, duration: .5, ease: 'power3.out', onUpdate: paint}, 0)
+					.to(p, {rad: far, duration: 1.05, ease: 'power3.in', onUpdate: paint}, .38); }
 			else tl.to(p, keep ? {rad: far, duration: 1.7, ease: 'power2.inOut', onUpdate: paint} : {rad: far, duration: 1.35, ease: 'power3.inOut', onUpdate: paint}, keep ? 0 : .3);
 		}
-		tl.to(slide.querySelector('.meta'), {opacity: 0, duration: .5}, .8);
+		tl.to(slide.querySelector('.meta'), {opacity: 0, duration: .4, ease: 'power1.in'}, .5);
 	});
 })();

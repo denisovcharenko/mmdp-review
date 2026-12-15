@@ -113,6 +113,9 @@ let frame = null;
 let busy = false;
 const hud = document.getElementById('hud');
 
+// the next slide is fetched ahead, so it is ready the moment its transition ends (no white pause)
+const warmed = new Set();
+const warm = (n) => { const u = SLIDES[n]; if (!u || warmed.has(u)) return; warmed.add(u); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); };
 function open(i, atEnd, cut, rise, wipe, canvas) {
 	if (i < 0 || i >= SLIDES.length || busy) return;
 	busy = true;
@@ -128,12 +131,13 @@ function open(i, atEnd, cut, rise, wipe, canvas) {
 	document.body.insertBefore(f, document.getElementById('bar'));
 	f.addEventListener('load', () => {
 		hook(f);
+		warm(i + 1);
 		f.contentWindow.focus();
 		const go = () => f.contentWindow && f.contentWindow.postMessage({mmdp: 'go'}, '*');
 		if (!old) { go(); busy = false; return; }
 		// a cut: the old slide has ended on the same ground the next one starts on (cover: white), so just fade in
 		if (cut) {
-			gsap.to(f, {opacity: 1, duration: .7, ease: 'sine.inOut', onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
+			gsap.to(f, {opacity: 1, duration: .4, ease: 'power1.out', onComplete: () => { old.remove(); gsap.set(f, {clearProps: 'all'}); busy = false; }});
 			go();
 			return;
 		}
@@ -304,6 +308,7 @@ function jump(i, cover, k = 0) {
 	document.body.insertBefore(f, document.getElementById('bar'));
 	f.addEventListener('load', () => {
 		hook(f);
+		warm(i + 1);
 		f.contentWindow.focus();
 		if (old) old.remove();
 		gsap.to(cover, {opacity: 0, duration: .45, delay: .15, onComplete: () => { cover.remove(); busy = false; }});
