@@ -228,6 +228,13 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .path.pale.won { background: var(--burgundy) !important; transition: background .9s ease; }
 .slide.burg .career .star path { fill: var(--ivory); }
 .slide.burg .career.won .star { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .9)) drop-shadow(0 0 22px rgba(255, 255, 255, .6)); }
+/* Career's pulse: star-shaped waves in a thin white line ripple out from the star and fade */
+.career .wave { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 0; pointer-events: none; overflow: visible; }
+.career .wave path { fill: none; stroke: var(--ivory); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.slide.burg .career.won .wave { animation: star-wave 2.4s cubic-bezier(.2, .6, .35, 1) infinite; }
+.slide.burg .career.won .star { animation: star-breathe 2.4s ease-in-out infinite; }
+@keyframes star-wave { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes star-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
 .slide.burg .career-label.ghost.won { color: var(--ivory); text-shadow: 0 0 14px rgba(255, 255, 255, .7), 0 0 34px rgba(255, 255, 255, .4); }
 .slide.burg .path.pale.won { background: var(--ivory) !important; box-shadow: 0 0 10px rgba(255, 255, 255, .8); }
 /* the moment it all comes together (steps 13–14): the title, her, her pill and the programme's white frame shine */
@@ -322,7 +329,7 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 	<div class="path dash draw linear" data-step="6" style="left: 862px; top: 599.25px; width: 188px; --delay: 1s; --dur: .5s"></div>
 	<div class="gap-box" data-step="6" data-class="10:prog" style="--delay: 0s; --dur: .01s"></div>
 	<div class="path pale draw linear" data-step="6" data-class="13:won@.8" style="--delay: 1.2s; left: 1710px; top: 599.25px; width: 114px; background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); --delay: .8s; --dur: .5s"></div>
-	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"><svg class="star" viewBox="24 24 52 52"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></svg></div>
+	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"><svg class="star" viewBox="14 14 72 72"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 0.0s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 0.8s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 1.6s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg></div>
 	<div class="career-label ghost" data-step="6" data-class="13:won@1.2" style="left: 1782px; top: 622px; --delay: 1.2s; --dur: .67s">Career</div>
 
 
