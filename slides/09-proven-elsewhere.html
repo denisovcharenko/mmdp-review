@@ -200,9 +200,12 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .camp .face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .camp .face.ini { background: var(--sphere-burgundy); }
 .camp .face img.logo { width: 62%; height: auto; object-fit: contain; }
-@keyframes drift1 { from { translate: -6px 10px; } to { translate: 8px -12px; } }
-@keyframes drift2 { from { translate: 7px -10px; } to { translate: -6px 12px; } }
-@keyframes drift3 { from { translate: -8px -8px; } to { translate: 6px 12px; } }
+/* the bubbles drift (with their words) only once all three are in, and start from where they stand: no jumps */
+.slide .circle[style*="--drift"] { animation: none; }   /* no float while they swell in */
+.slide.drift .circle[style*="--drift"], .slide.drift .stat { animation: var(--drift) ease-in-out infinite alternate; }
+@keyframes drift1 { 0% { translate: 0 0; } 50% { translate: -6px 10px; } 100% { translate: 8px -12px; } }
+@keyframes drift2 { 0% { translate: 0 0; } 50% { translate: 7px -10px; } 100% { translate: -6px 12px; } }
+@keyframes drift3 { 0% { translate: 0 0; } 50% { translate: -8px -8px; } 100% { translate: 6px 12px; } }
 .camp .names { margin-top: 40px; font-size: 50px; color: #fff; }
 .camp .names span { color: var(--on-burgundy-soft, #F2C5D0); font-weight: 300; }
 .camp .what { margin-top: 14px; font-size: 17px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--on-burgundy-soft, #F2C5D0); }
@@ -236,24 +239,24 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 	<div class="abs" data-step="0" data-out="4" style="left: var(--margin); top: 260px; font-size: 28px; color: var(--ash); --delay: 2.73s">Even very small countries fund the bridge from talent to market.</div>
 
 	<!-- the booklet's translucent figure circles, one per country -->
-	<div class="circle swell" data-step="1" data-out="4" style="animation: drift1 9s ease-in-out infinite alternate; left: 35px; background: var(--sphere-deep)"></div>
-	<div class="circle swell" data-step="2" data-out="4" style="animation: drift2 11s ease-in-out infinite alternate; left: 660px; background: var(--sphere-burgundy)"></div>
-	<div class="circle swell" data-step="3" data-out="4" style="animation: drift3 10s ease-in-out infinite alternate; left: 1286px; background: var(--sphere-rose)"></div>
+	<div class="circle swell" data-step="1" data-out="4" style="--drift: drift1 9s; left: 35px; background: var(--sphere-deep)"></div>
+	<div class="circle swell" data-step="2" data-out="4" style="--drift: drift2 11s; left: 660px; background: var(--sphere-burgundy)"></div>
+	<div class="circle swell" data-step="3" data-out="4" style="--drift: drift3 10s; left: 1286px; background: var(--sphere-rose)"></div>
 
 	<!-- one country per step -->
-	<div class="stat" style="left: var(--margin); animation: drift1 9s ease-in-out infinite alternate">
+	<div class="stat" style="left: var(--margin); --drift: drift1 9s">
 		<div class="row" data-step="1" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 42px; height: 30px" title="IS"><svg viewBox="0 0 25 18"><rect width="25" height="18" fill="#02529C"/><rect x="7" width="4" height="18" fill="#fff"/><rect y="7" width="25" height="4" fill="#fff"/><rect x="8" width="2" height="18" fill="#DC1E35"/><rect y="8" width="25" height="2" fill="#DC1E35"/></svg></span><span class="pill" style="color: var(--ash)">Iceland</span></div>
 		<div class="number" data-step="1" data-out="4" style="--delay: .2s"><span data-count="223" data-delay=".27">0</span></div>
 		<div class="desc" data-step="1" data-out="4" style="--delay: .67s">music projects supported in 2025</div>
 		<div class="org" data-step="1" data-out="4" style="--delay: .93s">Iceland Music Fund</div>
 	</div>
-	<div class="stat" style="left: 669px; animation: drift2 11s ease-in-out infinite alternate">
+	<div class="stat" style="left: 669px; --drift: drift2 11s">
 		<div class="row" data-step="2" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 30px; height: 30px" title="CH"><svg viewBox="0 0 32 32"><rect width="32" height="32" fill="#DA291C"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/></svg></span><span class="pill" style="color: var(--ash)">Switzerland</span></div>
 		<div class="number" data-step="2" data-out="4" style="--delay: .2s"><span data-count="32" data-delay=".27">0</span></div>
 		<div class="desc" data-step="2" data-out="4" style="--delay: .67s">artists and 2 labels supported</div>
 		<div class="org" data-step="2" data-out="4" style="--delay: .93s">Swiss Music Export · Pro Helvetia · Fondation SUISA</div>
 	</div>
-	<div class="stat" style="left: 1295px; animation: drift3 10s ease-in-out infinite alternate">
+	<div class="stat" style="left: 1295px; --drift: drift3 10s">
 		<div class="row" data-step="3" data-out="4" style="margin-top: 28px"><span class="flag" style="width: 50px; height: 30px" title="LU"><svg viewBox="0 0 5 3" preserveAspectRatio="none"><rect width="5" height="1" fill="#EA141D"/><rect y="1" width="5" height="1" fill="#fff"/><rect y="2" width="5" height="1" fill="#51ADDA"/></svg></span><span class="pill" style="color: var(--ash)">Luxembourg</span></div>
 		<div class="number" data-step="3" data-out="4" style="--delay: .2s"><small>40<svg class="arrow" viewBox="0 0 40 24" aria-label="to"><path d="M3 12 H36 M25 3 L36 12 L25 21"/></svg></small><span data-count="400" data-from="40" data-delay=".27">40</span></div>
 		<div class="desc" data-step="3" data-out="4" style="--delay: .67s">international concerts in two years</div>
@@ -428,6 +431,15 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 			void stage.offsetWidth; // settle the hidden starting picture first, so step 0 animates in
 			setTimeout(begin, 30);
 		});
+})();
+(() => {
+	const sec = document.querySelector('section.slide');
+	document.addEventListener('slidestep', (e) => {
+		const {step, jump} = e.detail;
+		clearTimeout(sec._dr);
+		if (step === 3 && !jump) sec._dr = setTimeout(() => sec.classList.add('drift'), 1700);   // after the third bubble has swelled in
+		else sec.classList.toggle('drift', step >= 3);
+	});
 })();
 </script>
 
