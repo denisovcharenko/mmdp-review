@@ -85,11 +85,12 @@
 			// 1 · she walks to the centre; 2 · around her, a crossfade to black (after Osmo's Cross Fade:
 			//     the page fades out 0.5s power1.in while the black fades in 0.75s power1.inOut, both at once)
 			bloom.style.webkitMaskImage = bloom.style.maskImage = 'none';
-			tl2.to(rest, {opacity: 0, duration: 1.2, ease: 'sine.inOut'}, 0)
-				.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x + m0.e, y: ty - o.y + m0.f, scale: ts, duration: 1.8, ease: 'power2.inOut'}, .2)
-				.to(slide.querySelector('.meta'), {autoAlpha: 0, duration: .5, ease: 'power1.in'}, 1.9)
-				.fromTo(bloom, {opacity: 0}, {opacity: 1, duration: .75, ease: 'power1.inOut', immediateRender: false}, 1.9)
-				.to({}, {duration: .3});
+			// all in the same moment (client): she sets off while the page around her crossfades straight into black
+			tl2.fromTo(mover, {transform: cur === 'none' ? 'translate(0px,0px)' : cur}, {x: tx - o.x + m0.e, y: ty - o.y + m0.f, scale: ts, duration: 1.8, ease: 'power2.inOut'}, 0)
+				.to(rest, {opacity: 0, duration: 1.1, ease: 'power1.in'}, 0)
+				.fromTo(bloom, {opacity: 0}, {opacity: 1, duration: 1.6, ease: 'power1.inOut', immediateRender: false}, 0)
+				.to(slide.querySelector('.meta'), {autoAlpha: 0, duration: .8, ease: 'power1.in'}, .6)
+				.to({}, {duration: .2});
 			return;
 		}
 		const tl = gsap.timeline({onComplete: done});

@@ -86,7 +86,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 
 /* Career path: lines, dots and labels */
 .path { position: absolute; height: 1.5px; background: var(--burgundy); }
-.path.dash { background: repeating-linear-gradient(90deg, var(--dash) 0 8px, transparent 8px 16px); }
+.slide .path.dash { background: repeating-linear-gradient(90deg, var(--dash-line) 0 8px, transparent 8px 16px); }   /* .slide: booklet.css loads later and painted it rose for good */
 .node { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--burgundy); }
 .node-label { position: absolute; width: 250px; margin-left: -7px; color: var(--text); --y: 14px; --win: 1; }   /* --win: the entrance keeps its own --delay although the colour transition below replaces the transition list */
 .path, .node, .tick, .career, .career-label { --win: 1; }   /* the same for the dots, ticks and Career: line first, then dot, then name */
@@ -186,9 +186,10 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* dashed lines are gradients, which cannot fade: their colours are registered custom properties, which can.
    They turn white together with the ground, so no dash ever sits white on white */
 @property --dash { syntax: '<color>'; inherits: true; initial-value: #871735; }
+@property --dash-line { syntax: '<color>'; inherits: true; initial-value: #C2214C; }
 @property --pale { syntax: '<color>'; inherits: true; initial-value: #E4D6D9; }
-section.slide { --dash: var(--burgundy); --pale: #E4D6D9; transition: --dash 1s cubic-bezier(.65, 0, .35, 1), --pale 1s cubic-bezier(.65, 0, .35, 1); }
-section.slide.burg { --dash: var(--ivory); --pale: var(--ivory); }
+section.slide { --dash: var(--burgundy); --dash-line: var(--rose); --pale: #E4D6D9; transition: --dash 1s cubic-bezier(.65, 0, .35, 1), --dash-line 1s cubic-bezier(.65, 0, .35, 1), --pale 1s cubic-bezier(.65, 0, .35, 1); }
+section.slide.burg { --dash: var(--ivory); --dash-line: var(--ivory); --pale: var(--ivory); }
 /* the songwriter's road from slide 2 carries on here, on white like slide 2: every stop she made ticked,
    then a dashed gap where her career stalled, and the gap fills with what is missing, then with the programme */
 .me { position: absolute; width: 200px; height: 200px; }
@@ -247,7 +248,7 @@ section.slide.burg { --dash: var(--ivory); --pale: var(--ivory); }
 .slide.shine .mmdp-title .line span { text-shadow: 0 0 18px rgba(255, 255, 255, .55), 0 0 46px rgba(255, 255, 255, .3); }
 .slide.shine .gap-box.prog { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .95)) drop-shadow(0 0 14px rgba(255, 255, 255, .6)); }
 /* the programme step: the slide turns to the brand burgundy (steps 10–14), back to white for her */
-section.slide { transition: background-color 1s var(--ease-in-out); }
+section.slide { transition: background-color 1s var(--ease-in-out), --dash 1s var(--ease-in-out), --dash-line 1s var(--ease-in-out), --pale 1s var(--ease-in-out); }
 /* the burgundy ground is the booklet's three burgundies as one gradient; it fades in as a layer, then the slide itself takes it (so the window around follows) */
 .burg-ground { position: absolute; inset: 0; background: linear-gradient(160deg, #6B112A 0%, #871735 55%, #C2214C 100%); opacity: 0; transition: opacity 1s var(--ease-in-out); pointer-events: none; }
 section.slide.light.burg .burg-ground { opacity: 1; }
