@@ -72,7 +72,7 @@
 		if (clips) { a.clipPath = from.clipPath; z.clipPath = to.clipPath; }
 		const tw = gsap.fromTo(t, a,
 			{...z, duration: len, delay: to.delay,
-				ease: easeFor(el, appearing), overwrite: true, clearProps: PROPS, onComplete: () => live.delete(tw)});
+				ease: easeFor(el, appearing), overwrite: true, clearProps: PROPS, data: lastStep, onComplete: () => live.delete(tw)});
 		live.add(tw);
 	}
 
@@ -88,6 +88,12 @@
 			live.clear();
 			gsap.set(els.map(target), {clearProps: PROPS});
 		} else {
+			// moving on before the last step finished arriving: whatever of it is still waiting comes in now, in its order
+			if (!back) {
+				const waiting = [...live].filter((tw) => tw.data !== step && tw.progress() === 0)
+					.map((tw) => ({tw, left: tw.startTime() - tw.parent.time()})).filter((w) => w.left > .05).sort((a, b) => a.left - b.left);
+				waiting.forEach((w, i) => w.tw.delay(Math.max(0, w.tw.delay() - w.left) + .06 * i));
+			}
 			for (const el of els) {
 				const was = prev.get(el) || {on: false, off: false};
 				const now = stateOf(el);

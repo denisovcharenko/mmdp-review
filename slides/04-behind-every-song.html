@@ -226,6 +226,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 /* the card comes in first, the text turns white only once it has ground under it (together they washed out mid-way) */
 .focus .pcard { transition-duration: .6s; }
 .focus .partner .glist { transition: color .4s var(--ease-in-out) .2s; }   /* rows turn white with the card, no lag (client) */
+.motion .glist li { transition: none; }   /* the rows only inherit their colour: their own entrance --delay (up to 6s) must not hold the white back */
 .focus .partner .gtitle { transition-property: opacity, transform, color, background-color, border-color; transition-delay: var(--delay, 0s), var(--delay, 0s), .2s, .2s, .2s; }
 .focus .partner .gnode { transition-delay: var(--delay, 0s), var(--delay, 0s), .2s, .2s, .2s; }
 /* Step 3 · the partnership is missing in Monaco */

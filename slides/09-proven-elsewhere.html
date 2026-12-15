@@ -200,12 +200,13 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .camp .face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .camp .face.ini { background: var(--sphere-burgundy); }
 .camp .face img.logo { width: 62%; height: auto; object-fit: contain; }
-/* the bubbles drift (with their words) only once all three are in, and start from where they stand: no jumps */
+/* the bubbles drift (with their words) only once all three are in, and start from where they stand: no jumps.
+   Margins, not translate: GSAP folds a CSS translate into its own transform when the bubbles leave, which made them jump */
 .slide .circle[style*="--drift"] { animation: none; }   /* no float while they swell in */
 .slide.drift .circle[style*="--drift"], .slide.drift .stat { animation: var(--drift) ease-in-out infinite alternate; }
-@keyframes drift1 { 0% { translate: 0 0; } 50% { translate: -6px 10px; } 100% { translate: 8px -12px; } }
-@keyframes drift2 { 0% { translate: 0 0; } 50% { translate: 7px -10px; } 100% { translate: -6px 12px; } }
-@keyframes drift3 { 0% { translate: 0 0; } 50% { translate: -8px -8px; } 100% { translate: 6px 12px; } }
+@keyframes drift1 { 0% { margin-left: 0; margin-top: 0; } 50% { margin-left: -6px; margin-top: 10px; } 100% { margin-left: 8px; margin-top: -12px; } }
+@keyframes drift2 { 0% { margin-left: 0; margin-top: 0; } 50% { margin-left: 7px; margin-top: -10px; } 100% { margin-left: -6px; margin-top: 12px; } }
+@keyframes drift3 { 0% { margin-left: 0; margin-top: 0; } 50% { margin-left: -8px; margin-top: -8px; } 100% { margin-left: 6px; margin-top: 12px; } }
 .camp .names { margin-top: 40px; font-size: 50px; color: #fff; }
 .camp .names span { color: var(--on-burgundy-soft, #F2C5D0); font-weight: 300; }
 .camp .what { margin-top: 14px; font-size: 17px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--on-burgundy-soft, #F2C5D0); }
