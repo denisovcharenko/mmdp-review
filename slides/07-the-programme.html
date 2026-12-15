@@ -194,7 +194,7 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 		repeating-linear-gradient(0deg, var(--burgundy) 0 8px, transparent 8px 16px) right / 2px 100% no-repeat, #fff;
 	box-shadow: inset 0 0 0 0 var(--rose); transition: box-shadow .9s var(--ease-in-out), opacity 1s var(--ease-in-out), transform 1s var(--ease-in-out); }
 /* the gap becomes the programme: a solid frame in the brand rose */
-.gap-box.prog { background: #fff; box-shadow: inset 0 0 0 3px var(--rose); }
+.slide:not(.burg) .gap-box.prog { background: #fff; box-shadow: inset 0 0 0 3px var(--rose); }
 .prog-label { position: absolute; left: 1150px; width: 560px; top: 348px; text-align: center; font-family: var(--font-accent); font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--rose); }
 /* what is missing, then what the programme brings, then what it brought her: one burgundy row each, in the brand's type */
 .need-row { position: absolute; left: 1058px; width: 644px; height: 171px; border-radius: 7px; padding: 0 44px; box-sizing: border-box;
@@ -230,11 +230,11 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .slide.burg .career.won .star { filter: drop-shadow(0 0 8px rgba(255, 255, 255, .9)) drop-shadow(0 0 22px rgba(255, 255, 255, .6)); }
 /* Career's pulse: star-shaped waves in a thin white line ripple out from the star and fade */
 .career .wave { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 0; pointer-events: none; overflow: visible; }
-.career .wave path { fill: none; stroke: var(--ivory); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-.slide.burg .career.won .wave { animation: star-wave 2.4s cubic-bezier(.2, .6, .35, 1) infinite; }
-.slide.burg .career.won .star { animation: star-breathe 2.4s ease-in-out infinite; }
-@keyframes star-wave { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
-@keyframes star-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.08; } }
+.career .wave path { fill: none; stroke: var(--ivory); stroke-width: .7; vector-effect: non-scaling-stroke; }
+.slide.burg .career.won .wave { animation: star-wave 4.2s linear infinite; }
+.slide.burg .career.won .star { animation: star-breathe 4.2s ease-in-out infinite; }
+@keyframes star-wave { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .55; } 100% { transform: scale(3.4); opacity: 0; } }
+@keyframes star-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
 .slide.burg .career-label.ghost.won { color: var(--ivory); text-shadow: 0 0 14px rgba(255, 255, 255, .7), 0 0 34px rgba(255, 255, 255, .4); }
 .slide.burg .path.pale.won { background: var(--ivory) !important; box-shadow: 0 0 10px rgba(255, 255, 255, .8); }
 /* the moment it all comes together (steps 13–14): the title, her, her pill and the programme's white frame shine */
@@ -246,7 +246,10 @@ section.slide { transition: background-color 1s var(--ease-in-out); }
 /* the burgundy ground is the booklet's three burgundies as one gradient; it fades in as a layer, then the slide itself takes it (so the window around follows) */
 .burg-ground { position: absolute; inset: 0; background: linear-gradient(160deg, #6B112A 0%, #871735 55%, #C2214C 100%); opacity: 0; transition: opacity 1s var(--ease-in-out); pointer-events: none; }
 section.slide.light.burg .burg-ground { opacity: 1; }
-section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, #871735 55%, #C2214C 100%); }
+/* on burgundy the slide lets the window's own ground show through: one fade, one gradient, edge to edge */
+html, body { background: #fff; }
+section.slide.light.burg { background: transparent !important; }
+.burg-ground { display: none; }
 .slide .meta div, .slide .meta .name, .slide .headline, .slide .headline b, .node-label, .node-label .s, .caption, .caption b { transition: color 1s var(--ease-in-out); }
 .slide .path, .slide .node { transition: background-color 1s var(--ease-in-out); }
 .slide.burg .meta div, .slide.burg .meta .name, .slide.burg .headline, .slide.burg .headline b, .slide.burg .node-label, .slide.burg .caption, .slide.burg .caption b { color: var(--ivory); }
@@ -254,7 +257,7 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 .slide.burg .path:not(.dash):not(.pale), .slide.burg .node { background-color: var(--ivory); }
 .slide.burg .path.dash, .slide.burg .path.pale:not(.won) { background: repeating-linear-gradient(90deg, var(--ivory) 0 8px, transparent 8px 16px) !important; }
 .slide.burg .career.ghost:not(.won) { border-color: var(--ivory); }
-.slide.burg .gap-box.prog { box-shadow: none;
+.slide.burg .gap-box { box-shadow: none; transition: none;
 	background: repeating-linear-gradient(90deg, var(--ivory) 0 8px, transparent 8px 16px) top / 100% 2px no-repeat,
 		repeating-linear-gradient(90deg, var(--ivory) 0 8px, transparent 8px 16px) bottom / 100% 2px no-repeat,
 		repeating-linear-gradient(0deg, var(--ivory) 0 8px, transparent 8px 16px) left / 2px 100% no-repeat,
@@ -329,7 +332,7 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 	<div class="path dash draw linear" data-step="6" style="left: 862px; top: 599.25px; width: 188px; --delay: 1s; --dur: .5s"></div>
 	<div class="gap-box" data-step="6" data-class="10:prog" style="--delay: 0s; --dur: .01s"></div>
 	<div class="path pale draw linear" data-step="6" data-class="13:won@.8" style="--delay: 1.2s; left: 1710px; top: 599.25px; width: 114px; background: repeating-linear-gradient(90deg, #E4D6D9 0 8px, transparent 8px 16px); --delay: .8s; --dur: .5s"></div>
-	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"><svg class="star" viewBox="14 14 72 72"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 0.0s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 0.8s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 1.6s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg></div>
+	<div class="career ghost pop" data-step="6" data-class="13:won@1.2" style="left: 1824px; top: 600px; --delay: 1.2s; --dur: .67s"><svg class="star" viewBox="14 14 72 72"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 0s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 1.05s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 2.1s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg><svg class="wave" viewBox="14 14 72 72" style="animation-delay: 3.15s"><g transform="rotate(45 50 50)"><path transform="translate(0,-952.36218)" d="m 73.875892,978.48784 c -8.133772,15.46831 -8.866794,31.45506 -0.429157,47.32136 -15.866098,-8.4376 -31.852884,-7.7047 -47.321078,0.4289 8.136875,-15.4654 8.86603,-31.45563 0.427304,-47.32265 15.867151,8.4387 31.857459,7.70941 47.322931,-0.42761 z"/></g></svg></div>
 	<div class="career-label ghost" data-step="6" data-class="13:won@1.2" style="left: 1782px; top: 622px; --delay: 1.2s; --dur: .67s">Career</div>
 
 
@@ -509,6 +512,11 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 	});
 	const her = document.querySelector('.her'), herPill = document.querySelector('.her-pill');
 	const box = document.querySelector('.gap-box');
+	// the window around the slide turns burgundy in step with the slide (no light edges flashing while it fades)
+	const winGround = document.createElement('div');
+	winGround.style.cssText = 'position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1s cubic-bezier(.65, 0, .35, 1); background: linear-gradient(160deg, #6B112A 0%, #871735 55%, #C2214C 100%)';
+	document.body.prepend(winGround);
+	document.querySelector('.stage').style.zIndex = 1;
 	const W = 660, H = 539;
 	const drawBox = (p) => {   // dashed frame drawn from where the road meets it: left side out from the middle, top and bottom left to right, then the right side
 		const l = Math.min(1, p / .25), t = Math.max(0, Math.min(1, (p - .2) / .6)), r = Math.max(0, Math.min(1, (p - .8) / .2));
@@ -534,6 +542,7 @@ section.slide.light.burg-done { background: linear-gradient(160deg, #6B112A 0%, 
 		sec.classList.toggle('slim', on);
 		const burg = step >= 10;
 		sec.classList.toggle('burg', burg);
+		winGround.style.transition = jump ? 'none' : 'opacity 1s cubic-bezier(.65, 0, .35, 1)'; winGround.style.opacity = burg ? 1 : 0;
 		clearTimeout(sec._bd);
 		if (!burg) sec.classList.remove('burg-done');
 		else if (jump) sec.classList.add('burg-done');

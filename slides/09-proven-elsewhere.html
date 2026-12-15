@@ -188,6 +188,9 @@ b { font-family: var(--font-accent); font-weight: 400; font-size: .92em; letter-
 .stat .row { justify-content: center; }
 .stat .desc { max-width: 400px; margin-left: auto; margin-right: auto; font-size: 28px; }
 .stat .org { max-width: 380px; margin-left: auto; margin-right: auto; }
+/* in the bubbles: the country tags a little higher, the words under the number a little lower (client) */
+.stat .row { position: relative; top: -26px; }
+.stat .desc { margin-top: 42px; }
 /* song camps */
 .camp { position: absolute; top: 400px; width: 860px; }
 .camp .faces { display: flex; }
